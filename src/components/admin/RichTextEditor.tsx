@@ -141,7 +141,7 @@ export default function RichTextEditor({ content, onChange }: { content: string;
     content: prepareArticleContentForEditor(content),
     editorProps: {
       attributes: {
-        class: 'prose prose-sm md:prose-base max-w-full focus:outline-none min-h-[350px] md:min-h-[500px] p-3 md:p-8 text-[#28242b] leading-loose overflow-x-hidden',
+        class: 'fbl-editor-prose focus:outline-none min-h-[350px] md:min-h-[500px] p-4 md:p-10 text-[#28242b] leading-loose overflow-x-hidden',
       },
     },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),

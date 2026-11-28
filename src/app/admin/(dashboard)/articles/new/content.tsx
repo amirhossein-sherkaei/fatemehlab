@@ -4,6 +4,7 @@ import { ArrowRight, Loader2, UploadCloud, Image as ImageIcon, X } from 'lucide-
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import ArticleAIDraftPanel, { type GeneratedArticleDraft } from '@/components/admin/ArticleAIDraftPanel';
 import dynamic from 'next/dynamic';
 const RichTextEditor = dynamic(() => import('@/components/admin/RichTextEditor'), { ssr: false, loading: () => <div className="h-[400px] bg-gray-100 animate-pulse rounded-xl" /> });
 
@@ -12,6 +13,7 @@ export default function NewArticlePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [aiWriting, setAiWriting] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   
   const [formData, setFormData] = useState({ 
@@ -168,6 +170,23 @@ export default function NewArticlePage() {
             <span className="w-6 h-6 rounded-full bg-sage/10 text-sage flex items-center justify-center text-xs font-bold">۳</span>
             محتوای مقاله
           </h2>
+          <ArticleAIDraftPanel
+            title={formData.title}
+            category={formData.category}
+            excerpt={formData.excerpt}
+            currentContent={formData.content}
+            onGeneratingChange={setAiWriting}
+            onGenerated={(draft: GeneratedArticleDraft) => setFormData((previous) => ({
+              ...previous,
+              title: previous.title || draft.title,
+              slug: previous.slug || draft.slug,
+              excerpt: draft.excerpt || previous.excerpt,
+              content: draft.content,
+              seoTitle: draft.seoTitle || previous.seoTitle,
+              seoDescription: draft.seoDescription || previous.seoDescription,
+              status: 'draft',
+            }))}
+          />
           <RichTextEditor content={formData.content} onChange={(html) => setFormData(prev => ({ ...prev, content: html }))} />
           <p className="text-xs text-muted">💡 هر پاراگراف با Enter از هم جدا می‌شود.</p>
         </div>
@@ -222,7 +241,7 @@ export default function NewArticlePage() {
         {/* دکمه‌های عملیات */}
         <div className="bg-white border border-line rounded-2xl shadow-sm p-4 flex justify-end gap-3 sticky bottom-4 z-10">
           <Link href="/admin/articles" className="px-6 py-2.5 text-sm font-medium hover:bg-chalk rounded-lg transition-colors">انصراف</Link>
-          <button type="submit" disabled={loading || uploading} className="px-8 py-2.5 text-sm font-bold bg-sage text-white rounded-lg shadow-sm flex items-center gap-2 disabled:opacity-50 hover:bg-sage/90 transition-colors">
+          <button type="submit" disabled={loading || uploading || aiWriting} className="px-8 py-2.5 text-sm font-bold bg-sage text-white rounded-lg shadow-sm flex items-center gap-2 disabled:opacity-50 hover:bg-sage/90 transition-colors">
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> در حال ذخیره...</> : 'ذخیره مقاله'}
           </button>
         </div>

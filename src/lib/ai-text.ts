@@ -1,11 +1,16 @@
+import 'server-only';
 // سرویس اصلی: LLM7.io
 const LLM7_ENDPOINT = 'https://api.llm7.io/v1/chat/completions';
 const LLM7_MODEL = 'default';
-const LLM7_TOKEN = process.env.LLM7_API_KEY || 'unused';
+const LLM7_TOKEN = process.env.LLM7_API_KEY || '';
 
-// سرویس پشتیبان: Cloudflare
-const CF_ENDPOINT = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast`;
+// سرویس اصلی در Production فعلی: Cloudflare Workers AI
+const CF_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || '';
+const CF_ENDPOINT = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${CF_MODEL}`;
 const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN || '';
+
+type AIProvider = 'llm7' | 'cloudflare';
 
 interface ChatOpts {
   temperature?: number;
@@ -13,6 +18,7 @@ interface ChatOpts {
   retries?: number;
   timeoutMs?: number;
   preserveSourceText?: boolean;
+  onProvider?: (provider: AIProvider) => void;
 }
 
 function cleanPersianText(text: string): string {
@@ -72,37 +78,45 @@ async function makeCFRequest(system: string, user: string, opts: ChatOpts): Prom
   return opts.preserveSourceText ? output : cleanPersianText(output);
 }
 
-async function aiChat(system: string, user: string, opts: ChatOpts = {}): Promise<string> {
+async function aiChatWithProvider(system: string, user: string, opts: ChatOpts = {}): Promise<{ text: string; provider: AIProvider }> {
   const { retries = 1 } = opts;
 
-  // تلاش اول: LLM7.io
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      return await makeLLM7Request(system, user, opts);
-    } catch (e: any) {
-      console.warn(`  [LLM7] تلاش ${attempt + 1} ناموفق: ${String(e.message).substring(0, 80)}`);
-      if (attempt < retries) await new Promise(r => setTimeout(r, 1000));
+  // Do not make doomed requests with a placeholder token. Production currently
+  // has Cloudflare configured, while LLM7 is an optional higher-priority provider.
+  if (LLM7_TOKEN) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const text = await makeLLM7Request(system, user, opts);
+        return { text, provider: 'llm7' };
+      } catch (error) {
+        console.warn(`[LLM7] attempt ${attempt + 1} failed: ${String((error as Error)?.message || error).slice(0, 100)}`);
+        if (attempt < retries) await new Promise((resolve) => setTimeout(resolve, 800));
+      }
     }
   }
 
-  // تلاش دوم: Cloudflare
-  if (!CF_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) {
-    throw new Error('هیچ سرویس هوش مصنوعی برای بازبینی محتوا پیکربندی نشده است.');
+  if (!CF_TOKEN || !CLOUDFLARE_ACCOUNT_ID) {
+    throw new Error('AI_NOT_CONFIGURED');
   }
 
-  console.warn(`  [هشدار] LLM7 وصل نشد. تلاش با Cloudflare...`);
-  const cloudflareAttempts = opts.preserveSourceText ? 1 : 2;
+  const cloudflareAttempts = opts.preserveSourceText ? 1 : Math.max(1, retries + 1);
   for (let attempt = 0; attempt < cloudflareAttempts; attempt++) {
     try {
       const text = await makeCFRequest(system, user, opts);
-      return opts.preserveSourceText ? text : cleanPersianText(text);
-    } catch (e: any) {
-      console.warn(`  [Cloudflare] تلاش ${attempt + 1} ناموفق: ${String(e.message).substring(0, 80)}`);
-      if (attempt + 1 < cloudflareAttempts) await new Promise(r => setTimeout(r, 1500));
+      return { text: opts.preserveSourceText ? text : cleanPersianText(text), provider: 'cloudflare' };
+    } catch (error) {
+      console.warn(`[Cloudflare AI] attempt ${attempt + 1} failed: ${String((error as Error)?.message || error).slice(0, 100)}`);
+      if (attempt + 1 < cloudflareAttempts) await new Promise((resolve) => setTimeout(resolve, 900));
     }
   }
 
-  throw new Error('اتصال به همه سرویس‌ها ناموفق بود.');
+  throw new Error('AI_UPSTREAM_UNAVAILABLE');
+}
+
+async function aiChat(system: string, user: string, opts: ChatOpts = {}): Promise<string> {
+  const result = await aiChatWithProvider(system, user, opts);
+  opts.onProvider?.(result.provider);
+  return result.text;
 }
 
 function extractJSON(raw: any): any {
@@ -143,21 +157,29 @@ async function aiJSON<T>(system: string, user: string, opts: ChatOpts = {}): Pro
   return extractJSON(raw);
 }
 
-const STYLE_GUIDE = `You are a senior Persian content writer for "فاطمه بیوتی لند" (Fatemeh Beauty Land), a premium Iranian beauty shop.
+const STYLE_GUIDE = `You are the lead Persian-language editor and beauty journalist for "فاطمه بیوتی لند", a premium Iranian beauty publication.
 
-CRITICAL LANGUAGE RULES:
-- WRITE ONLY IN PERSIAN (FARSI). Absolutely NO English, Spanish, Vietnamese, Turkish, Chinese, or any other language mixed in.
-- Do NOT use machine-translated or formal government style. Write like a popular Persian lifestyle blogger.
-- Use: "می‌شود", "دقت کنید", "احتمالاً", "در واقع", "باید بدانید", "ممکن است".
-- Avoid: "می‌باشد", "لذا", "علی‌رغم", "در ادامه مطلب", "قبل از هر چیز".
+LANGUAGE AND VOICE:
+- Write natural, fluent, contemporary Persian (Farsi) only. Keep established product and ingredient names when needed; do not randomly mix English into Persian sentences.
+- Sound like an experienced, warm beauty editor: precise, perceptive, elegant and genuinely helpful. Never sound like a generic chatbot, a translated manual, an advertisement, or a government brochure.
+- Vary sentence rhythm. Prefer clear, vivid, human phrasing over filler, repeated introductions and stock transitions.
+- Avoid: "می‌باشد", "لذا", "علی‌رغم", "در ادامه مطلب", "قبل از هر چیز", "همان‌طور که می‌دانید" and empty phrases such as "دنیای زیبایی پر از شگفتی است".
 
-QUALITY RULES:
-- Provide specific facts, numbers, and actionable advice. No vague claims.
-- Never make medical claims without qualification.
-- Paragraphs should be 3-5 sentences, varied in length.
+EDITORIAL QUALITY:
+- Every paragraph must add a distinct insight, explanation, comparison or practical step. Remove repetition and generic padding.
+- Explain the why as well as the what. Use concrete examples and useful cautions, but never invent precise numbers, studies, statistics, citations, product formulas or test results.
+- Never claim a product cures, treats or guarantees a result. Distinguish general cosmetic guidance from medical advice; qualify uncertain claims and advise professional help for persistent or severe concerns.
+- Do not invent details about Fatemeh Beauty Land products. Use only facts supplied in the brief; otherwise stay general.
+- Keep the reader's needs central. Include balanced trade-offs, suitability, common mistakes and realistic expectations when relevant.
 
-FORMAT — ONLY these HTML tags:
-<p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>`;
+PREMIUM MAGAZINE STRUCTURE:
+- Open with a compelling, specific lead that makes the reader want to continue; do not begin with "در این مقاله".
+- Build a logical progression with meaningful section headings, useful subheadings and varied paragraph lengths.
+- Use lists only when they genuinely improve scanning. Use strong emphasis sparingly for important terms or practical takeaways.
+- Close with a thoughtful, useful conclusion, not a repetitive summary. Add concise FAQs only when they answer real reader questions.
+- Never inflate the article with repeated headings or decorative fluff.
+
+HTML: Return only a clean HTML fragment using <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote>, <a> and <br>. No Markdown or scripts.`;
 
 export interface ArticleMetadata {
   title: string; slug: string; excerpt: string; seoTitle: string; seoDescription: string; keywords: string[]; sections: string[];
@@ -167,12 +189,12 @@ const CATEGORY_LABELS: Record<string, string> = {
   education: 'آموزش', 'buying-guide': 'راهنمای خرید', skincare: 'مراقبت پوست', haircare: 'مراقبت مو', makeup: 'آرایشی',
 };
 
-export async function generateMetadata(topic: string, category: string, targetKeywords: string[] = []): Promise<ArticleMetadata> {
+export async function generateMetadata(topic: string, category: string, targetKeywords: string[] = [], options: Pick<ChatOpts, 'onProvider'> = {}): Promise<ArticleMetadata> {
   const catLabel = CATEGORY_LABELS[category] || category;
-  const system = `${STYLE_GUIDE}\n\nYour job: create an SEO-optimized article outline. Return ONLY valid JSON.`;
+  const system = `${STYLE_GUIDE}\n\nCreate publication-ready article metadata and a useful 5-7 point outline. The slug MUST use lowercase English ASCII letters, digits and hyphens only. SEO title and description must be natural Persian, accurate and not clickbait. Return ONLY valid JSON.`;
   const keywordsHint = targetKeywords.length > 0 ? targetKeywords.join('، ') : '(خودت ۴-۶ کلمه کلیدی مرتبط پیشنهاد بده)';
   const user = `موضوع: "${topic}"\nدسته‌بندی: ${catLabel}\nکلمات کلیدی: ${keywordsHint}\n\nJSON:\n{\n  "title": "...",\n  "slug": "...",\n  "excerpt": "...",\n  "seoTitle": "...",\n  "seoDescription": "...",\n  "keywords": ["..."],\n  "sections": ["...", "...", "...", "...", "...", "..."]\n}`;
-  const meta = await aiJSON<ArticleMetadata>(system, user, { temperature: 0.4, maxTokens: 1200 });
+  const meta = await aiJSON<ArticleMetadata>(system, user, { temperature: 0.35, maxTokens: 1400, timeoutMs: 25000, retries: 0, preserveSourceText: true, onProvider: options.onProvider });
   
   // فیلتر ایمنی: پاک کردن هرگونه تگ HTML از عنوان بخش‌ها
   if (meta.sections && Array.isArray(meta.sections)) {
@@ -223,27 +245,114 @@ export function assembleArticle(intro: string, sections: { title: string; conten
   }
   return html;
 }
-export async function generateFullContent(title: string, category: string, excerpt: string): Promise<string> {
+export async function generateFullContent(
+  title: string,
+  category: string,
+  excerpt: string,
+  brief = '',
+  options: Pick<ChatOpts, 'onProvider'> = {},
+): Promise<string> {
   const catLabel = CATEGORY_LABELS[category] || category;
   const system = `${STYLE_GUIDE}
 
-Your job: write a COMPLETE 2000-word article in Persian.
-RULES:
-- Start with an engaging intro (no heading).
-- Include 6-8 main sections using <h2> tags.
-- Inside sections, use <h3>, <ul>, <li>, and <strong>.
-- End with a conclusion section under <h2>نتیجه‌گیری</h2>.
-- DO NOT repeat the article title in the body.
-- DO NOT use markdown, code blocks, or <html> tags. Return ONLY the HTML content.
-CRITICAL: Return ONLY valid HTML.`;
+Write a complete, genuinely useful Persian beauty-magazine article of approximately 1,500-1,900 words.
 
-  const user = `عنوان: "${title}"
-دسته: ${catLabel}
-خلاصه: ${excerpt}
+REQUIRED STRUCTURE:
+- Start with 2-3 engaging introductory paragraphs. No heading before the introduction.
+- Write 5-7 substantial main sections using <h2>. Use <h3> only for useful subsections.
+- Give each section a distinct purpose; do not repeat the same advice under different headings.
+- Include practical steps, balanced explanations and realistic cautions where relevant.
+- End with a concise, thoughtful <h2>نتیجه‌گیری</h2> and 3-5 genuinely useful FAQs under <h2>سؤالات متداول</h2>.
+- Do not repeat the exact article title as a heading.
 
-محتوای کامل مقاله را بنویس.`;
-  
-  return aiChat(system, user, { temperature: 0.7, maxTokens: 4000 });
+FACTUAL SAFETY:
+- Do not fabricate sources, research, percentages, statistics, product ingredients, product availability or brand claims.
+- Do not turn uncertain beauty guidance into medical advice. Avoid guarantees and absolute claims.
+- If the brief does not provide product-specific facts, do not make product-specific assertions.
+
+OUTPUT: valid semantic HTML only. No Markdown fences, JSON, preamble or afterword.`;
+  const user = `عنوان مقاله: "${title}"
+دسته‌بندی: ${catLabel}
+خلاصه یا زمینه: ${excerpt || 'برای این موضوع یک مقاله جامع و کاربردی تهیه کن.'}
+راهنمای اختصاصی مدیر: ${brief || 'ندارد'}
+
+یک مقاله کامل، عمیق، منسجم و آماده ویرایش تولید کن.`;
+
+  const html = await aiChat(system, user, {
+    temperature: 0.72,
+    maxTokens: 5200,
+    retries: 0,
+    timeoutMs: 50000,
+    preserveSourceText: true,
+    onProvider: options.onProvider,
+  });
+  return html.replace(/^```(?:html)?\s*/i, '').replace(/\s*```$/, '').trim();
+}
+
+function normalizeGeneratedSlug(value: unknown, title: string): string {
+  const raw = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  const modelSlug = raw.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
+  if (modelSlug.length >= 2) return modelSlug;
+
+  const transliteration: Record<string, string> = {
+    'ا':'a','آ':'a','ب':'b','پ':'p','ت':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh',
+    'د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z',
+    'ع':'a','غ':'gh','ف':'f','ق':'gh','ک':'k','ك':'k','گ':'g','ل':'l','م':'m','ن':'n','و':'v','ه':'h','ی':'y','ي':'y',
+  };
+  const fallback = Array.from(title.toLowerCase()).map((char) => transliteration[char] ?? char).join('')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+  return fallback.length >= 2 ? fallback : `article-${Date.now().toString(36)}`;
+}
+
+export interface GeneratedArticleDraft {
+  title: string;
+  slug: string;
+  excerpt: string;
+  seoTitle: string;
+  seoDescription: string;
+  content: string;
+  provider: string;
+  model: string;
+}
+
+/** Generate an unsaved draft. This function never writes to the database. */
+export async function generateArticleDraft(input: {
+  title: string;
+  category: string;
+  excerpt?: string;
+  brief?: string;
+  targetKeywords?: string[];
+}): Promise<GeneratedArticleDraft> {
+  const providers = new Set<AIProvider>();
+  const onProvider = (provider: AIProvider) => providers.add(provider);
+  const metadataTopic = [input.title, input.brief ? `راهنمای مدیر: ${input.brief}` : ''].filter(Boolean).join('\n');
+  const context = [input.excerpt, input.brief].filter((part) => Boolean(part?.trim())).join('\n\n') || 'موضوع مقاله و دسته‌بندی برای نگارش کافی است.';
+
+  // Run metadata and article body in parallel to keep the request within the
+  // Hobby function duration while still returning a complete editorial package.
+  const [metadata, content] = await Promise.all([
+    generateMetadata(metadataTopic, input.category, input.targetKeywords || [], { onProvider }),
+    generateFullContent(input.title, input.category, context, input.brief || '', { onProvider }),
+  ]);
+
+  if (!content || content.trim().length < 1200) throw new Error('AI_GENERATED_CONTENT_TOO_SHORT');
+  const provider = providers.has('llm7') && providers.has('cloudflare')
+    ? 'LLM7 + Cloudflare Workers AI'
+    : providers.has('llm7') ? 'LLM7' : 'Cloudflare Workers AI';
+  const model = providers.has('llm7') && !providers.has('cloudflare')
+    ? LLM7_MODEL
+    : CF_MODEL;
+
+  return {
+    title: input.title.trim(),
+    slug: normalizeGeneratedSlug(metadata?.slug, input.title),
+    excerpt: typeof metadata?.excerpt === 'string' ? metadata.excerpt.trim() : (input.excerpt || '').trim(),
+    seoTitle: typeof metadata?.seoTitle === 'string' ? metadata.seoTitle.trim() : input.title.trim(),
+    seoDescription: typeof metadata?.seoDescription === 'string' ? metadata.seoDescription.trim() : '',
+    content: content.trim(),
+    provider,
+    model,
+  };
 }
 
 /**
@@ -252,35 +361,45 @@ CRITICAL: Return ONLY valid HTML.`;
  */
 export async function formatArticleStructureOnly(title: string, category: string, currentHtml: string): Promise<string> {
   const catLabel = CATEGORY_LABELS[category] || category;
-  const system = `You are the structural editor for the Persian beauty publication "فاطمه بیوتی لند".
+  const system = `You are the lead Persian-language editorial designer for the premium beauty publication "فاطمه بیوتی لند".
 
-TASK: improve ONLY the HTML structure and reading layout of the supplied Persian article.
+MISSION:
+Transform the supplied article into a polished, high-end editorial reading experience through HTML structure alone. Think of the calm hierarchy, rhythm, and precision of a world-class beauty magazine: elegant section architecture, intentional emphasis, concise visual pauses, and effortless scanning.
 
-NON-NEGOTIABLE CONTENT INTEGRITY RULES:
-- Do not add, remove, rewrite, summarize, translate, correct, or reorder any visible words, sentences, numbers, product names, claims, punctuation, or factual statements.
-- Every visible text character must remain in the exact same order. You may only wrap existing consecutive text in semantic HTML tags.
-- Do not invent section titles. A heading may only reuse an exact phrase already present in the article, without changing its characters.
-- Do not add sources, citations, links, medical advice, warnings, FAQs, or conclusions.
-- If the supplied content cannot be structured without changing its text, return it unchanged.
+ABSOLUTE CONTENT INTEGRITY — THESE RULES OVERRIDE EVERY STYLE INSTRUCTION:
+- Preserve every visible Persian character, word, number, product name, URL, claim, and punctuation mark. Do not add, delete, correct, rewrite, translate, summarize, or reorder content. Keep all existing visible language exactly as supplied.
+- You may only wrap existing consecutive text in semantic HTML elements and split paragraphs at existing sentence boundaries. Preserve the original reading order exactly.
+- Never invent a heading. Use h2/h3 only when an exact phrase already exists in the source and clearly functions as a section heading.
+- Never turn an ordinary sentence into a new heading merely to make the layout look fuller.
+- Never invent facts, references, citations, ingredients, dosage, benefits, warnings, FAQs, conclusions, or calls to action.
+- Keep every existing image and link, including its URL and order. Do not fabricate image captions.
+- If a structural change risks changing any visible text, leave that part untouched.
 
-ALLOWED TAGS ONLY: <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote>, <br>, <hr>, <a>, <img>, <figure>, <figcaption>.
-- Split very long prose into readable paragraphs at existing sentence boundaries.
-- Use h2/h3 only for short, clearly existing section labels or exact phrases already present in the source.
-- Convert existing numbered or bullet-style steps into lists without changing item wording or order.
-- Keep a natural Persian RTL editorial rhythm; avoid excessive headings and decoration.
-- Keep all existing image and link URLs exactly as supplied.
+EDITORIAL ART DIRECTION:
+- Create a clear hierarchy: h2 for major sections, h3 for genuine subsections, p for prose.
+- Break dense paragraphs only at existing sentence boundaries. Prefer natural 2–4 sentence paragraphs; keep short intentional paragraphs short.
+- Convert existing numbered steps and unmistakable bullet sequences into ol/ul with li. Do not turn unrelated prose into lists.
+- Use strong sparingly for already-existing, meaningful phrases such as a key term or a short practical takeaway. Never bold entire paragraphs or repeatedly emphasize everything.
+- Use em only for an existing term that genuinely deserves a gentle editorial accent.
+- Use blockquote only when the source already contains a clearly distinct quotation or standalone emphasis sentence; do not manufacture a quote.
+- Preserve the article opening as prose; do not promote its first sentence into a heading.
+- Avoid repetitive headings, excessive lists, decorative separators, and a mechanical template. Restraint is part of premium design.
+- Maintain natural Persian RTL reading rhythm and keep the original wording intact.
 
-Return ONLY the HTML fragment. No markdown fences, explanations, or JSON.`;
-  const user = `مقاله: ${title}
+ALLOWED TAGS ONLY:
+<p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote>, <br>, <hr>, <a>, <img>, <figure>, <figcaption>.
+
+Return ONLY the HTML fragment. No Markdown fences, notes, or JSON.`;
+  const user = `عنوان مقاله: ${title}
 دسته‌بندی: ${catLabel}
 
-HTML فعلی مقاله (متن آن باید دقیقاً حفظ شود):
+محتوای فعلی مقاله (باید از نظر متن و ترتیب دقیقاً حفظ شود):
 ${currentHtml}`;
   const result = await aiChat(system, user, {
-    temperature: 0.1,
-    maxTokens: 5000,
+    temperature: 0.05,
+    maxTokens: 6000,
     retries: 0,
-    timeoutMs: 12000,
+    timeoutMs: 18000,
     preserveSourceText: true,
   });
   return result.replace(/^```(?:html)?\s*/i, '').replace(/\s*```$/, '').trim();

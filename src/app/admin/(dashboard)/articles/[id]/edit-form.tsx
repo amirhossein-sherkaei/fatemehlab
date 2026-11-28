@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import dynamic from 'next/dynamic';
+import ArticleAIDraftPanel, { type GeneratedArticleDraft } from '@/components/admin/ArticleAIDraftPanel';
 const RichTextEditor = dynamic(() => import('@/components/admin/RichTextEditor'), { ssr: false, loading: () => <div className="h-[400px] bg-gray-100 animate-pulse rounded-xl" /> });
 
 
@@ -14,6 +15,8 @@ export default function EditForm({ article }: { article: any }) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [aiWriting, setAiWriting] = useState(false);
+  const [aiDraftPendingReview, setAiDraftPendingReview] = useState(false);
   const [qualityLoading, setQualityLoading] = useState(false);
   const [restoreLoading, setRestoreLoading] = useState(false);
   const [qualityReport, setQualityReport] = useState<any>(null);
@@ -133,6 +136,7 @@ export default function EditForm({ article }: { article: any }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (aiDraftPendingReview && formData.status === 'published' && !window.confirm('این مقاله منتشرشده است و متن جدید با هوش مصنوعی ساخته شده. با تأیید ذخیره، متن جدید روی نسخه منتشرشده قرار می‌گیرد. آیا پس از بازبینی کامل صحت محتوا، ذخیره را تأیید می‌کنید؟')) return;
     setLoading(true);
     const payload = { ...formData, coverImage: imageUrl };
 
@@ -165,7 +169,7 @@ export default function EditForm({ article }: { article: any }) {
           <Link href={`/journal/${article.slug}`} target="_blank" className="hidden sm:flex items-center gap-1.5 px-3 py-2 bg-chalk text-ink text-xs font-bold rounded-lg border border-line hover:bg-white transition-colors">
             <Eye size={14} /> پیش‌نمایش
           </Link>
-          <button type="submit" disabled={loading || uploading || generating} className="flex items-center gap-2 px-5 py-2 bg-ink text-white text-xs md:text-sm font-bold rounded-lg shadow-sm disabled:opacity-50 hover:bg-ink/90 transition-colors">
+          <button type="submit" disabled={loading || uploading || generating || aiWriting} className="flex items-center gap-2 px-5 py-2 bg-ink text-white text-xs md:text-sm font-bold rounded-lg shadow-sm disabled:opacity-50 hover:bg-ink/90 transition-colors">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save size={16} />}
             ذخیره مقاله
           </button>
@@ -199,6 +203,24 @@ export default function EditForm({ article }: { article: any }) {
               <label className="text-sm font-bold text-ink flex items-center gap-2"><FileText size={16} className="text-sage"/> محتوای اصلی *</label>
               <span className="text-xs text-muted">{formData.content.split(/\s+/).length.toLocaleString('fa-IR')} کلمه</span>
             </div>
+            <ArticleAIDraftPanel
+              title={formData.title}
+              category={formData.category}
+              excerpt={formData.excerpt}
+              currentContent={formData.content}
+              onGeneratingChange={setAiWriting}
+              onGenerated={(draft: GeneratedArticleDraft) => {
+                setFormData((previous) => ({
+                  ...previous,
+                  excerpt: draft.excerpt || previous.excerpt,
+                  content: draft.content,
+                  seoTitle: draft.seoTitle || previous.seoTitle,
+                  seoDescription: draft.seoDescription || previous.seoDescription,
+                }));
+                setAiDraftPendingReview(true);
+                setQualityReport(null);
+              }}
+            />
             <RichTextEditor content={formData.content} onChange={(html) => setFormData(prev => ({ ...prev, content: html }))} />
           </div>
 
@@ -213,7 +235,7 @@ export default function EditForm({ article }: { article: any }) {
                   <p className="text-xs text-[#77717b] mt-1 leading-6">ساختار، پاراگراف‌ها و خوانایی مقاله را بررسی می‌کند. اصلاح خودکار فقط وقتی مجاز است که متن قابل‌مشاهده دقیقاً حفظ شود.</p>
                 </div>
               </div>
-              <button type="button" onClick={handleQualityCheck} disabled={qualityLoading || loading || uploading || generating} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#c61d70] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#a9155d] disabled:opacity-50">
+              <button type="button" onClick={handleQualityCheck} disabled={qualityLoading || loading || uploading || generating || aiWriting} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#c61d70] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#a9155d] disabled:opacity-50">
                 {qualityLoading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
                 {qualityLoading ? 'در حال بررسی...' : 'بررسی و اصلاح هوشمند'}
               </button>
