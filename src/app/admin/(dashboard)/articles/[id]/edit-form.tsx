@@ -1,7 +1,7 @@
 'use client';
 import { formatPersianDate, formatPersianDateTime } from '@/lib/format';
 import { useState, useEffect } from 'react';
-import { ArrowRight, Loader2, UploadCloud, Image as ImageIcon, X, Save, Eye, Sparkles, Settings, FileText, Globe, Wand2 } from 'lucide-react';
+import { ArrowRight, Loader2, UploadCloud, Image as ImageIcon, X, Save, Eye, Sparkles, Settings, FileText, Globe, Wand2, ShieldCheck, RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -14,6 +14,9 @@ export default function EditForm({ article }: { article: any }) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [qualityLoading, setQualityLoading] = useState(false);
+  const [restoreLoading, setRestoreLoading] = useState(false);
+  const [qualityReport, setQualityReport] = useState<any>(null);
   const [imageUrl, setImageUrl] = useState(article.coverImage || '');
   
   const [formData, setFormData] = useState({ 
@@ -81,6 +84,50 @@ export default function EditForm({ article }: { article: any }) {
       toast.error('خطا در ارتباط با سرور', { id: toastId });
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleQualityCheck = async () => {
+    setQualityLoading(true);
+    const toastId = toast.loading('نگهبان کیفیت در حال بررسی مقاله است...');
+    try {
+      const res = await fetch(`/api/admin/articles/${article.id}/quality-check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'check' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'بررسی کیفیت ناموفق بود.');
+      setQualityReport(data.report);
+      if (data.report?.content) {
+        setFormData((previous) => ({ ...previous, content: data.report.content }));
+      }
+      toast.success(data.report?.updated ? 'ساختار مقاله اصلاح شد؛ متن اصلی حفظ شد.' : 'بررسی مقاله تمام شد.', { id: toastId });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'خطا در بررسی مقاله.', { id: toastId });
+    } finally {
+      setQualityLoading(false);
+    }
+  };
+
+  const handleRestoreQualityVersion = async () => {
+    if (!confirm('نسخه قبلی متن جایگزین نسخه فعلی شود؟')) return;
+    setRestoreLoading(true);
+    try {
+      const res = await fetch(`/api/admin/articles/${article.id}/quality-check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'restore' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'بازگردانی نسخه قبلی ناموفق بود.');
+      setFormData((previous) => ({ ...previous, content: data.content }));
+      setQualityReport(null);
+      toast.success('نسخه قبلی مقاله بازگردانی شد و دوباره در صف بررسی قرار گرفت.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'خطا در بازگردانی نسخه.');
+    } finally {
+      setRestoreLoading(false);
     }
   };
 
@@ -153,6 +200,57 @@ export default function EditForm({ article }: { article: any }) {
               <span className="text-xs text-muted">{formData.content.split(/\s+/).length.toLocaleString('fa-IR')} کلمه</span>
             </div>
             <RichTextEditor content={formData.content} onChange={(html) => setFormData(prev => ({ ...prev, content: html }))} />
+          </div>
+
+          <div className="rounded-2xl border border-[#f2d7e5] bg-gradient-to-br from-white to-[#fff7fb] p-5 md:p-6 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 shrink-0 rounded-xl bg-[#c61d70]/10 text-[#c61d70] grid place-items-center">
+                  <ShieldCheck size={21} />
+                </div>
+                <div>
+                  <h3 className="font-black text-[#28242b]">نگهبان کیفیت مقاله</h3>
+                  <p className="text-xs text-[#77717b] mt-1 leading-6">ساختار، پاراگراف‌ها و خوانایی مقاله را بررسی می‌کند. اصلاح خودکار فقط وقتی مجاز است که متن قابل‌مشاهده دقیقاً حفظ شود.</p>
+                </div>
+              </div>
+              <button type="button" onClick={handleQualityCheck} disabled={qualityLoading || loading || uploading || generating} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#c61d70] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#a9155d] disabled:opacity-50">
+                {qualityLoading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+                {qualityLoading ? 'در حال بررسی...' : 'بررسی و اصلاح هوشمند'}
+              </button>
+            </div>
+
+            {qualityReport ? (
+              <div className="rounded-xl border border-[#eee4eb] bg-white p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#28242b]">
+                    {qualityReport.status === 'clean' || qualityReport.status === 'auto_fixed' ? <CheckCircle2 size={17} className="text-emerald-600" /> : <AlertTriangle size={17} className="text-amber-600" />}
+                    {qualityReport.status === 'clean' ? 'ساختار مناسب' : qualityReport.status === 'auto_fixed' ? 'اصلاح خودکار انجام شد' : qualityReport.status === 'pending' ? 'در صف ادامه بررسی' : 'نیازمند بازبینی سردبیر'}
+                  </div>
+                  <span className="text-sm font-black tabular-nums text-[#c61d70]">امتیاز خوانایی: {Number(qualityReport.score).toLocaleString('fa-IR')} از ۱۰۰</span>
+                </div>
+                <p className="text-xs text-[#77717b] leading-6">{qualityReport.summary}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-lg bg-[#faf8fa] p-2 text-center"><div className="text-base font-black text-[#28242b]">{Number(qualityReport.wordCount).toLocaleString('fa-IR')}</div><div className="text-[10px] text-[#77717b]">کلمه</div></div>
+                  <div className="rounded-lg bg-[#faf8fa] p-2 text-center"><div className="text-base font-black text-[#28242b]">{Number(qualityReport.paragraphCount).toLocaleString('fa-IR')}</div><div className="text-[10px] text-[#77717b]">پاراگراف</div></div>
+                  <div className="rounded-lg bg-[#faf8fa] p-2 text-center"><div className="text-base font-black text-[#28242b]">{Number(qualityReport.headingCount).toLocaleString('fa-IR')}</div><div className="text-[10px] text-[#77717b]">تیتر میانی</div></div>
+                </div>
+                {Array.isArray(qualityReport.issues) && qualityReport.issues.length > 0 && (
+                  <ul className="space-y-2 text-xs text-[#5e5660] leading-6 list-disc pr-5">
+                    {qualityReport.issues.map((issue: string, index: number) => <li key={`${index}-${issue}`}>{issue}</li>)}
+                  </ul>
+                )}
+                {qualityReport.canRestore && (
+                  <button type="button" onClick={handleRestoreQualityVersion} disabled={restoreLoading} className="inline-flex items-center gap-2 rounded-lg border border-[#e9e5eb] px-3 py-2 text-xs font-bold text-[#5e5660] hover:border-[#c61d70]/40 hover:text-[#c61d70] disabled:opacity-50">
+                    {restoreLoading ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+                    بازگردانی متن قبل از اصلاح
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-[#eadce5] bg-white/80 p-3 text-xs text-[#77717b] leading-6">
+                این مقاله پس از هر ذخیره وارد صف بررسی می‌شود و پایش زمان‌بندی‌شده نیز مقالات را دوباره اسکن می‌کند. برای بررسی فوری، دکمه بالا را بزنید.
+              </div>
+            )}
           </div>
 
           <div className="bg-white border border-line rounded-2xl shadow-sm p-5 md:p-6 space-y-4">

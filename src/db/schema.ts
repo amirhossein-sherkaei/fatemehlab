@@ -205,6 +205,22 @@ export const articles = pgTable("articles", {
   categoryIdx: index("articles_category_idx").on(table.category),
 }));
 
+/** Latest quality state and reversible snapshot for each article. */
+export const articleQualityChecks = pgTable("article_quality_checks", {
+  articleId: uuid("article_id").primaryKey().references(() => articles.id, { onDelete: "cascade" }),
+  contentHash: text("content_hash").notNull(),
+  status: text("status").notNull().default("pending"),
+  score: integer("score"),
+  issues: jsonb("issues").$type<string[]>().notNull().default([]),
+  summary: text("summary"),
+  originalContent: text("original_content"),
+  correctedContent: text("corrected_content"),
+  checkedAt: timestamp("checked_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  statusUpdatedIdx: index("article_quality_status_updated_idx").on(table.status, table.updatedAt),
+}));
+
 export const reviews = pgTable("reviews", {
   id: uuid("id").defaultRandom().primaryKey(),
   productId: uuid("product_id").references(() => products.id).notNull(),

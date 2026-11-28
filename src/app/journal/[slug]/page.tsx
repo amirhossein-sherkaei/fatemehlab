@@ -9,6 +9,7 @@ import { ArrowRight, Clock, Calendar, User, BookOpen } from 'lucide-react';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import ReadingProgress from './reading-progress';
+import { extractArticlePlainText, sanitizeArticleContent } from '@/lib/article-content-sanitize';
 
 
 const categoryLabels: Record<string, string> = {
@@ -44,6 +45,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     .limit(1);
 
   if (!article) notFound();
+  const sanitizedArticleContent = sanitizeArticleContent(article.content);
+  const articleContents: { id: string; title: string }[] = [];
+  const safeArticleContent = sanitizedArticleContent.replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, (_match, inner: string) => {
+    const id = `article-section-${articleContents.length + 1}`;
+    const title = extractArticlePlainText(inner);
+    if (title) articleContents.push({ id, title });
+    return `<h2 id="${id}">${inner}</h2>`;
+  });
 
   const related = await db
     .select()
@@ -128,10 +137,22 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
         {/* محتوای مقاله */}
         <section className="px-4 md:px-6 pb-16 md:pb-24">
-          <article 
-            className="journal-article-body max-w-3xl mx-auto text-sm md:text-base"
-            dangerouslySetInnerHTML={{ __html: article.content }}
-          />
+          <div className="max-w-3xl mx-auto">
+            {articleContents.length >= 3 && (
+              <nav className="journal-article-toc" aria-label="فهرست مطالب مقاله">
+                <p className="journal-article-toc-title">در این مقاله می‌خوانید</p>
+                <ol>
+                  {articleContents.map((item) => (
+                    <li key={item.id}><a href={`#${item.id}`}>{item.title}</a></li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+            <article
+              className="journal-article-body text-sm md:text-base"
+              dangerouslySetInnerHTML={{ __html: safeArticleContent }}
+            />
+          </div>
         </section>
 
         {/* مقالات مرتبط */}

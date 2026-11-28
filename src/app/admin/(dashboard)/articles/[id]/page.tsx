@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import AdminGuard from '@/components/admin/AdminGuard';
 import EditForm from './edit-form';
+import { sanitizeArticleContent } from '@/lib/article-content-sanitize';
 
 export const instant = false;
 
@@ -16,7 +17,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [article] = await db.select().from(articles).where(eq(articles.id, id)).limit(1);
   if (!article) notFound();
-  return <EditForm article={article} />;
+  return <EditForm article={{ ...article, content: sanitizeArticleContent(article.content) }} />;
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {

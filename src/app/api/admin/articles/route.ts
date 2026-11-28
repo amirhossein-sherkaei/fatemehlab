@@ -1,10 +1,13 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { validateOrigin, rejectCsrf } from '@/lib/security';
 import { db } from '@/lib/db';
 import { articles } from '@/db/schema';
 import { revalidatePath } from 'next/cache';
 import { verifyAdmin } from '@/lib/auth';
 import { z } from 'zod';
+import { createHash } from 'node:crypto';
+import { articleQualityChecks } from '@/db/schema';
+import { sanitizeArticleContent } from '@/lib/article-content-sanitize';
 
 const articleSchema = z.object({
   title: z.string().min(3, 'عنوان حداقل ۳ حرف باشد'),
@@ -29,13 +32,28 @@ export async function POST(req: Request) {
     await verifyAdmin();
     const body = await req.json();
     const validated = articleSchema.parse(body);
+    const safeContent = sanitizeArticleContent(validated.content);
+    const contentHash = createHash('sha256').update(safeContent, 'utf8').digest('hex');
 
-    const newArticle = await db.insert(articles).values(validated).returning();
+    const createdArticle = await db.transaction(async (tx) => {
+      const [created] = await tx.insert(articles).values({ ...validated, content: safeContent }).returning();
+      await tx.insert(articleQualityChecks).values({
+        articleId: created.id,
+        contentHash,
+        status: 'pending',
+        issues: [],
+        summary: 'مقاله ذخیره شد و در صف بررسی کیفیت قرار گرفت.',
+        checkedAt: null,
+        updatedAt: new Date(),
+      });
+      return created;
+    });
 
     revalidatePath('/journal');
+    revalidatePath(`/journal/${createdArticle.slug}`);
     revalidatePath('/admin/articles');
 
-    return NextResponse.json({ success: true, article: newArticle[0] });
+    return NextResponse.json({ success: true, article: createdArticle, qualityStatus: 'pending' });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED') return NextResponse.json({ message: 'دسترسی غیرمجاز' }, { status: 401 });
     if (error instanceof z.ZodError) return NextResponse.json({ message: error.issues[0].message }, { status: 400 });

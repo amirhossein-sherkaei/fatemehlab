@@ -11,6 +11,8 @@ interface ChatOpts {
   temperature?: number;
   maxTokens?: number;
   retries?: number;
+  timeoutMs?: number;
+  preserveSourceText?: boolean;
 }
 
 function cleanPersianText(text: string): string {
@@ -18,13 +20,14 @@ function cleanPersianText(text: string): string {
 }
 
 async function makeLLM7Request(system: string, user: string, opts: ChatOpts): Promise<string> {
-  const { temperature = 0.7, maxTokens = 2000 } = opts;
+  const { temperature = 0.7, maxTokens = 2000, timeoutMs = 15000 } = opts;
   const response = await fetch(LLM7_ENDPOINT, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${LLM7_TOKEN}`,
       'Content-Type': 'application/json',
     },
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       model: LLM7_MODEL,
       messages: [
@@ -43,13 +46,14 @@ async function makeLLM7Request(system: string, user: string, opts: ChatOpts): Pr
 }
 
 async function makeCFRequest(system: string, user: string, opts: ChatOpts): Promise<string> {
-  const { temperature = 0.7, maxTokens = 2000 } = opts;
+  const { temperature = 0.7, maxTokens = 2000, timeoutMs = 12000 } = opts;
   const response = await fetch(CF_ENDPOINT, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${CF_TOKEN}`,
       'Content-Type': 'application/json',
     },
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       messages: [
         { role: 'system', content: system },
@@ -64,7 +68,8 @@ async function makeCFRequest(system: string, user: string, opts: ChatOpts): Prom
   const data: any = await response.json();
   const resp = data.result?.response ?? data.result ?? data.response;
   if (!resp) throw new Error('Invalid CF response');
-  return typeof resp === 'string' ? resp : JSON.stringify(resp);
+  const output = typeof resp === 'string' ? resp : JSON.stringify(resp);
+  return opts.preserveSourceText ? output : cleanPersianText(output);
 }
 
 async function aiChat(system: string, user: string, opts: ChatOpts = {}): Promise<string> {
@@ -81,14 +86,19 @@ async function aiChat(system: string, user: string, opts: ChatOpts = {}): Promis
   }
 
   // تلاش دوم: Cloudflare
+  if (!CF_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) {
+    throw new Error('هیچ سرویس هوش مصنوعی برای بازبینی محتوا پیکربندی نشده است.');
+  }
+
   console.warn(`  [هشدار] LLM7 وصل نشد. تلاش با Cloudflare...`);
-  for (let attempt = 0; attempt <= 1; attempt++) {
+  const cloudflareAttempts = opts.preserveSourceText ? 1 : 2;
+  for (let attempt = 0; attempt < cloudflareAttempts; attempt++) {
     try {
-      let text = await makeCFRequest(system, user, opts);
-      return cleanPersianText(text);
+      const text = await makeCFRequest(system, user, opts);
+      return opts.preserveSourceText ? text : cleanPersianText(text);
     } catch (e: any) {
       console.warn(`  [Cloudflare] تلاش ${attempt + 1} ناموفق: ${String(e.message).substring(0, 80)}`);
-      if (attempt < 1) await new Promise(r => setTimeout(r, 1500));
+      if (attempt + 1 < cloudflareAttempts) await new Promise(r => setTimeout(r, 1500));
     }
   }
 
@@ -234,4 +244,44 @@ CRITICAL: Return ONLY valid HTML.`;
 محتوای کامل مقاله را بنویس.`;
   
   return aiChat(system, user, { temperature: 0.7, maxTokens: 4000 });
+}
+
+/**
+ * Reformats article markup only. The caller must verify that the visible text is unchanged
+ * before persisting the response; this function must never be used as a factual rewrite.
+ */
+export async function formatArticleStructureOnly(title: string, category: string, currentHtml: string): Promise<string> {
+  const catLabel = CATEGORY_LABELS[category] || category;
+  const system = `You are the structural editor for the Persian beauty publication "فاطمه بیوتی لند".
+
+TASK: improve ONLY the HTML structure and reading layout of the supplied Persian article.
+
+NON-NEGOTIABLE CONTENT INTEGRITY RULES:
+- Do not add, remove, rewrite, summarize, translate, correct, or reorder any visible words, sentences, numbers, product names, claims, punctuation, or factual statements.
+- Every visible text character must remain in the exact same order. You may only wrap existing consecutive text in semantic HTML tags.
+- Do not invent section titles. A heading may only reuse an exact phrase already present in the article, without changing its characters.
+- Do not add sources, citations, links, medical advice, warnings, FAQs, or conclusions.
+- If the supplied content cannot be structured without changing its text, return it unchanged.
+
+ALLOWED TAGS ONLY: <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <blockquote>, <br>, <hr>, <a>, <img>, <figure>, <figcaption>.
+- Split very long prose into readable paragraphs at existing sentence boundaries.
+- Use h2/h3 only for short, clearly existing section labels or exact phrases already present in the source.
+- Convert existing numbered or bullet-style steps into lists without changing item wording or order.
+- Keep a natural Persian RTL editorial rhythm; avoid excessive headings and decoration.
+- Keep all existing image and link URLs exactly as supplied.
+
+Return ONLY the HTML fragment. No markdown fences, explanations, or JSON.`;
+  const user = `مقاله: ${title}
+دسته‌بندی: ${catLabel}
+
+HTML فعلی مقاله (متن آن باید دقیقاً حفظ شود):
+${currentHtml}`;
+  const result = await aiChat(system, user, {
+    temperature: 0.1,
+    maxTokens: 5000,
+    retries: 0,
+    timeoutMs: 12000,
+    preserveSourceText: true,
+  });
+  return result.replace(/^```(?:html)?\s*/i, '').replace(/\s*```$/, '').trim();
 }

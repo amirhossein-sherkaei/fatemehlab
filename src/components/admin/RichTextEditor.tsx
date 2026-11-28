@@ -10,7 +10,8 @@ import Link from '@tiptap/extension-link';
 import Underline from '@tiptap/extension-underline';
 import Highlight from '@tiptap/extension-highlight';
 import { Bold, Italic, Underline as UnderlineIcon, Strikethrough, List, ListOrdered, Image as ImageIcon, AlignRight, AlignCenter, AlignLeft, Heading1, Heading2, Loader2, Link as LinkIcon, Highlighter, Quote, Undo, Redo, Eraser, Palette } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { prepareArticleContentForEditor } from '@/lib/article-content-format';
 import { toast } from 'sonner';
 
 const TooltipBtn = ({ onClick, isActive, title, disabled, children }: any) => (
@@ -137,7 +138,7 @@ export default function RichTextEditor({ content, onChange }: { content: string;
       Underline,
       Highlight.configure({ multicolor: true }),
     ],
-    content,
+    content: prepareArticleContentForEditor(content),
     editorProps: {
       attributes: {
         class: 'prose prose-sm md:prose-base max-w-full focus:outline-none min-h-[350px] md:min-h-[500px] p-3 md:p-8 text-[#28242b] leading-loose overflow-x-hidden',
@@ -145,6 +146,12 @@ export default function RichTextEditor({ content, onChange }: { content: string;
     },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
   });
+
+  useEffect(() => {
+    if (!editor) return;
+    const prepared = prepareArticleContentForEditor(content);
+    if (editor.getHTML() !== prepared) editor.commands.setContent(prepared, false);
+  }, [content, editor]);
 
   return (
     <div className="border border-[#e9e5eb] rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-[#c61d70]/20 focus-within:border-[#c61d70]/50 transition-all flex flex-col shadow-sm">
