@@ -129,12 +129,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fafafc]">
+    <div className="fbl-product-detail-page min-h-screen flex flex-col bg-[#fafafc]">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
       <Header />
-      <main className="flex-1 pb-32 md:pb-12">
+      <main className={`fbl-product-detail-main flex-1 ${isPriced ? 'has-purchase-bar' : ''} pb-32 md:pb-12`}>
         <div className="container-custom px-4 md:px-6 py-6">
           
           <nav className="flex items-center gap-2 text-[11px] text-[#918a95] mb-6 whitespace-nowrap overflow-x-auto">
@@ -263,7 +263,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             )}
           </div>
 
-          <FrequentlyBoughtTogether currentProduct={product} fbtProducts={fbtProducts} />
+          <FrequentlyBoughtTogether key={product.id} currentProduct={product} fbtProducts={fbtProducts} />
 
           <ProductReviews productId={product.id} />
 
@@ -294,16 +294,31 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </main>
 
       {isPriced && (
-        <div className="fbl-product-purchase-bar md:hidden fixed bottom-0 left-0 right-0 z-[75]">
-          <div className="container-custom flex items-center justify-between gap-3 px-4">
-            <div>
-              <span className="block text-[10px] text-[#918a95]">قیمت نهایی</span>
-              <span className="text-base font-black text-[#28242b]">{formatToman(product.price)}</span>
+        <div
+          className="fbl-product-purchase-bar md:hidden"
+          role="region"
+          aria-label={`خرید ${product.name}`}
+        >
+          <div className="fbl-product-purchase-bar__inner container-custom px-4">
+            <div className="fbl-product-purchase-bar__price" aria-live="polite">
+              <div className="fbl-product-purchase-bar__price-top">
+                <span className="fbl-product-purchase-bar__label">قیمت نهایی</span>
+                {hasDiscount && (
+                  <span className="fbl-product-purchase-bar__discount">
+                    {discountPercent.toLocaleString('fa-IR')}٪ تخفیف
+                  </span>
+                )}
+              </div>
+              <strong className="fbl-product-purchase-bar__current-price">
+                {formatToman(product.price)}
+              </strong>
               {hasDiscount && product.compareAtPrice && (
-                <span className="block text-[10px] text-[#a49ba5] line-through">{formatToman(product.compareAtPrice)}</span>
+                <span className="fbl-product-purchase-bar__old-price">
+                  {formatToman(product.compareAtPrice)}
+                </span>
               )}
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="fbl-product-purchase-bar__action">
               {isAvailable ? (
                 <AddToCartButton product={product} showQuantity={false} />
               ) : (

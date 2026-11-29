@@ -24,9 +24,9 @@ export default function ScrollToTop() {
   const circumference = 2 * Math.PI * 22;
 
   return (
-    <button
+    <button type="button"
       onClick={scrollUp}
-      className={`fixed bottom-24 left-4 md:bottom-6 md:left-6 z-30 w-12 h-12 rounded-full bg-white/95 backdrop-blur-xl border border-[#e9e5eb] shadow-xl flex items-center justify-center text-[#c61d70] transition-all duration-300 hover:scale-110 hover:border-[#c61d70] hover:shadow-2xl ${
+      className={`fbl-scroll-to-top fixed bottom-24 left-4 md:bottom-6 md:left-6 z-30 w-12 h-12 rounded-full bg-white/95 backdrop-blur-xl border border-[#e9e5eb] shadow-xl flex items-center justify-center text-[#c61d70] transition-all duration-300 hover:scale-110 hover:border-[#c61d70] hover:shadow-2xl ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
       aria-label="بازگشت به بالای صفحه"
