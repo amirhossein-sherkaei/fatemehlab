@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { House, LayoutGrid, ShoppingCart, Truck, UserRound } from 'lucide-react';
+import { BookOpen, House, LayoutGrid, ShoppingCart, Truck, UserRound } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import { createPortal } from 'react-dom';
@@ -15,11 +15,12 @@ type NavItem = {
   match: 'exact' | 'prefix';
 };
 
-// RTL order: home, categories, cart, order tracking, account.
-// Customer support remains the single separate floating control at the left.
+// RTL order: home, categories, journal, cart, order tracking, account.
+// Journal is a first-class destination on mobile; support remains a separate floating control.
 const ITEMS: NavItem[] = [
   { href: '/', label: 'خانه', icon: House, match: 'exact' },
   { href: '/products', label: 'دسته‌بندی‌ها', icon: LayoutGrid, match: 'prefix' },
+  { href: '/journal', label: 'مجله و مقالات', icon: BookOpen, match: 'prefix' },
   { href: '/cart', label: 'سبد خرید', icon: ShoppingCart, match: 'prefix' },
   { href: '/track', label: 'رهگیری سفارش', icon: Truck, match: 'prefix' },
   { href: '/account', label: 'حساب کاربری', icon: UserRound, match: 'prefix' },
@@ -58,18 +59,22 @@ export default function BottomNav() {
     : 0;
 
   // The account area has its own purpose-built navigation. Checkout is kept focused.
-  // The dock remains available on cart and product-detail pages.
+  // The dock remains available on the main storefront, catalog, cart, journal, and tracking routes.
+  const isProductDetail = pathname.startsWith('/products/') && pathname !== '/products';
   const isHidden =
     pathname.startsWith('/admin') ||
     pathname === '/checkout' ||
     pathname.startsWith('/checkout/') ||
-    pathname.startsWith('/account');
+    pathname.startsWith('/account') ||
+    // Product details have a dedicated sticky purchase bar; showing both docks
+    // would stack two fixed controls over the same high-priority action area.
+    isProductDetail;
 
   if (!mounted || isHidden) return null;
 
   return createPortal(
     <nav
-      className="fbl-digikala-grade-dock-v9 md:hidden"
+      className="fbl-digikala-grade-dock-v9 fbl-bottom-nav-managed md:hidden"
       dir="rtl"
       aria-label="ناوبری اصلی فروشگاه"
     >

@@ -70,7 +70,15 @@ export default function Header() {
             </span>
             <span className="fbl-store-brand-copy fbl-brand-copy-couture flex flex-col whitespace-nowrap">
               <span className="text-sm font-black text-[#28242b] leading-tight">فاطمه بیوتی لند</span>
-              <span className="text-[8px] font-bold tracking-widest text-[#a49ba5]" dir="ltr">FATEMEH BEAUTY LAND</span>
+              <span className="fbl-header-brand-en hidden md:block text-[8px] font-bold tracking-widest text-[#a49ba5]" dir="ltr">FATEMEH BEAUTY LAND</span>
+            <Link
+              href="/journal"
+              className="fbl-mobile-journal-brand-link md:hidden"
+              aria-label="رفتن به مجله و مقالات فاطمه بیوتی لند"
+              aria-current={pathname.startsWith('/journal') ? 'page' : undefined}
+            >
+              مجله و مقالات
+            </Link>
             </span>
           </Link>
 

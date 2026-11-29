@@ -192,12 +192,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     </span>
                   )}
                 </div>
-                <div className="hidden md:flex gap-3 items-stretch">
-                  <div className="flex-1">
+                <div className="hidden md:grid gap-3">
+                  <div className="w-full min-w-0">
                     {isAvailable ? <AddToCartButton product={product} /> : <StockNotifyButton productId={product.id} />}
                   </div>
-                  <WishlistButton productId={product.id} variant="button" className="min-w-[140px]" />
-                  <ShareButton title={product.name} />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <WishlistButton productId={product.id} variant="button" className="min-h-12 min-w-[140px] flex-1" />
+                    <ShareButton title={product.name} />
+                  </div>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#f1e9ef] pt-4 text-[10px] font-medium text-[#77717b]">
                   <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> وضعیت موجودی محصول</span>
@@ -292,8 +294,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </main>
 
       {isPriced && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#e9e5eb] p-4 z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] pb-safe">
-          <div className="flex items-center justify-between gap-3">
+        <div className="fbl-product-purchase-bar md:hidden fixed bottom-0 left-0 right-0 z-[75]">
+          <div className="container-custom flex items-center justify-between gap-3 px-4">
             <div>
               <span className="block text-[10px] text-[#918a95]">قیمت نهایی</span>
               <span className="text-base font-black text-[#28242b]">{formatToman(product.price)}</span>
@@ -301,9 +303,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <span className="block text-[10px] text-[#a49ba5] line-through">{formatToman(product.compareAtPrice)}</span>
               )}
             </div>
-            <div className="flex-1 max-w-[220px]">
+            <div className="min-w-0 flex-1">
               {isAvailable ? (
-                <AddToCartButton product={product} />
+                <AddToCartButton product={product} showQuantity={false} />
               ) : (
                 <StockNotifyButton productId={product.id} />
               )}

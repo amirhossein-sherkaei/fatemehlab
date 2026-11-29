@@ -71,7 +71,7 @@ export default function PwaInstallPrompt() {
   if (!showPrompt || shouldHide) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:w-96 z-[90] animate-in slide-in-from-bottom-10 fade-in duration-500">
+    <div className="fbl-pwa-install-prompt fixed bottom-20 left-4 right-4 md:bottom-6 md:left-auto md:right-6 md:w-96 z-[90] animate-in slide-in-from-bottom-10 fade-in duration-500">
       <div className="bg-white/95 backdrop-blur-2xl rounded-3xl border border-[#f2d7e5] shadow-2xl shadow-[#c61d70]/20 p-4 flex items-center gap-4 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-[#c61d70]/10 to-transparent rounded-bl-full pointer-events-none" />
         

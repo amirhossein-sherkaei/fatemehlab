@@ -12759,3 +12759,284 @@ body {
   .journal-article-body a,
   .journal-article-body li { transition: none !important; }
 }
+
+/* FBL MOBILE NAV + PURCHASE CTA COORDINATION V1
+   One fixed-control contract for storefront pages. The existing Atelier glass
+   treatment remains intact; this layer owns only position, clearance and sizing. */
+@media (max-width: 767px) {
+  body:has(nav.fbl-bottom-nav-managed) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  nav.fbl-bottom-nav-managed {
+    position: fixed !important;
+    left: clamp(68px, 11vw, 88px) !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    z-index: 80 !important;
+    pointer-events: none !important;
+  }
+
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__surface {
+    height: 68px !important;
+    min-height: 68px !important;
+    padding: 4px 5px !important;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 0 !important;
+    pointer-events: auto !important;
+  }
+
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__item {
+    min-width: 0 !important;
+    min-height: 58px !important;
+    height: 58px !important;
+    touch-action: manipulation !important;
+  }
+
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__icon {
+    width: min(52px, calc(100% - 2px)) !important;
+    height: 52px !important;
+    flex: 0 1 52px !important;
+  }
+
+  .fbl-support-float.is-above-bottom-nav {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 81 !important;
+  }
+
+  .fbl-support-float.is-above-bottom-nav .fbl-support-trigger {
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+  }
+
+  /* The PWA prompt is a separate layer, deliberately above the nav capsule. */
+  body:has(nav.fbl-bottom-nav-managed) .fbl-pwa-install-prompt {
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 90 !important;
+  }
+
+  /* A product-detail page uses its purchase strip instead of the bottom dock. */
+  .fbl-product-purchase-bar {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 75 !important;
+    padding: 11px 0 max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    border-top: 1px solid rgba(233, 229, 235, .94) !important;
+    background: rgba(255, 255, 255, .97) !important;
+    box-shadow: 0 -12px 34px rgba(40, 25, 36, .085) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+    backdrop-filter: blur(22px) saturate(165%) !important;
+  }
+}
+
+@media (max-width: 350px) {
+  nav.fbl-bottom-nav-managed {
+    left: 68px !important;
+    right: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__surface {
+    padding-inline: 3px !important;
+  }
+
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__icon {
+    width: 44px !important;
+    height: 44px !important;
+    flex-basis: 44px !important;
+  }
+}
+
+.fbl-add-to-cart {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.fbl-add-to-cart__quantity {
+  display: grid;
+  flex: 0 0 124px;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  min-width: 124px;
+  min-height: 56px;
+  padding: 4px;
+  border: 1px solid #eadfe7;
+  border-radius: 17px;
+  background: linear-gradient(180deg, #fff 0%, #faf7fa 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 8px rgba(47,30,42,.035);
+}
+
+.fbl-add-to-cart__stepper-button {
+  display: grid;
+  width: 40px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #766b76;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.fbl-add-to-cart__stepper-button:disabled {
+  color: #c9c1c9;
+  cursor: not-allowed;
+}
+
+.fbl-add-to-cart__stepper-button:not(:disabled):active {
+  transform: scale(.94);
+  background: #fff0f7;
+  color: #c61d70;
+}
+
+.fbl-add-to-cart__quantity-value {
+  min-width: 0;
+  color: #28242b;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.fbl-add-to-cart__submit {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+  border: 1px solid rgba(198, 29, 112, .20);
+  border-radius: 17px;
+  background: linear-gradient(135deg, #d72d83 0%, #c61d70 56%, #a9155d 100%);
+  color: #fff;
+  box-shadow: 0 9px 22px rgba(198, 29, 112, .19), inset 0 1px 0 rgba(255,255,255,.24);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+
+.fbl-add-to-cart__submit:not(:disabled):hover {
+  filter: brightness(1.035) saturate(1.04);
+  box-shadow: 0 11px 26px rgba(198, 29, 112, .24), inset 0 1px 0 rgba(255,255,255,.28);
+  transform: translateY(-1px);
+}
+
+.fbl-add-to-cart__submit:not(:disabled):active {
+  transform: translateY(1px) scale(.99);
+}
+
+.fbl-add-to-cart__submit:focus-visible,
+.fbl-add-to-cart__stepper-button:focus-visible {
+  outline: 3px solid rgba(198, 29, 112, .28);
+  outline-offset: 2px;
+}
+
+.fbl-add-to-cart__submit.is-added {
+  border-color: rgba(16, 145, 91, .2);
+  background: linear-gradient(135deg, #22a879 0%, #15966a 100%);
+  box-shadow: 0 8px 20px rgba(21, 150, 106, .16), inset 0 1px 0 rgba(255,255,255,.24);
+}
+
+.fbl-add-to-cart__submit.is-unavailable,
+.fbl-add-to-cart__submit:disabled:not(.is-added) {
+  border-color: #e8e2e8;
+  background: #eeeaf0;
+  box-shadow: none;
+  color: #918a95;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
+.fbl-add-to-cart.button-only .fbl-add-to-cart__submit {
+  width: 100%;
+  min-height: 56px;
+  padding-inline: 12px;
+  font-size: clamp(11px, 3.2vw, 14px);
+}
+
+@media (max-width: 390px) {
+  .fbl-add-to-cart { gap: 8px; }
+  .fbl-add-to-cart__quantity { flex-basis: 112px; min-width: 112px; grid-template-columns: 36px minmax(0,1fr) 36px; }
+  .fbl-add-to-cart__stepper-button { width: 36px; }
+  .fbl-add-to-cart__submit { padding-inline: 12px; font-size: 12px; gap: 7px; }
+}
+
+@media (min-width: 768px) {
+  .fbl-add-to-cart__submit { min-height: 60px; font-size: 15px; }
+  .fbl-add-to-cart__quantity { min-height: 60px; }
+  .fbl-product-purchase-bar { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-add-to-cart__submit,
+  .fbl-add-to-cart__stepper-button {
+    transition: none !important;
+  }
+}
+
+/* FBL MOBILE JOURNAL ACCESS V1
+   Give the Journal a visible brand-level shortcut and a permanent dock destination.
+   Keep the existing glass dock proportions stable across narrow phone widths. */
+.fbl-mobile-journal-brand-link {
+  display: inline-flex !important;
+  width: fit-content !important;
+  min-height: 13px;
+  align-items: center;
+  color: #c61d70 !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.fbl-mobile-journal-brand-link[aria-current="page"] {
+  color: #a9155d !important;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(198, 29, 112, .32) !important;
+  text-underline-offset: 3px;
+}
+.dark .fbl-mobile-journal-brand-link { color: #f2a6cc !important; }
+.dark .fbl-mobile-journal-brand-link[aria-current="page"] { color: #ffd4e8 !important; }
+
+@media (max-width: 767px) {
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__surface {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__item {
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+}
+
+@media (max-width: 380px) {
+  nav.fbl-bottom-nav-managed .fbl-digikala-grade-dock-v9__icon {
+    width: 38px !important;
+    height: 38px !important;
+    flex-basis: 38px !important;
+  }
+  .fbl-mobile-journal-brand-link { font-size: 8px !important; }
+}
