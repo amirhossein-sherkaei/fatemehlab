@@ -102,14 +102,14 @@ export default function FrequentlyBoughtTogether({
         <div className="fbl-bundle-v4__intro">
           <span className="fbl-bundle-v4__eyebrow">
             <Sparkles size={14} aria-hidden="true" />
-            پیشنهادهای مکمل
+            محصولات پیشنهادی فروشگاه
           </span>
           <h2 id="fbl-bundle-title">ترکیب دلخواهت را بساز</h2>
-          <p>محصول اصلی انتخاب شده؛ مکمل‌ها کاملاً اختیاری‌اند و فقط با انتخاب تو به جمع اضافه می‌شوند.</p>
+          <p>محصول اصلی انتخاب شده؛ گزینه‌های دیگر فقط با انتخاب خودت به ترکیب اضافه می‌شوند.</p>
         </div>
         <div className="fbl-bundle-v4__tools">
           <span className="fbl-bundle-v4__available-count">
-            {recommendations.length.toLocaleString('fa-IR')} پیشنهاد موجود
+            {recommendations.length.toLocaleString('fa-IR')} گزینه برای انتخاب
           </span>
           {recommendations.length > 1 && (
             <button
@@ -126,7 +126,7 @@ export default function FrequentlyBoughtTogether({
       </header>
 
       <div className="fbl-bundle-v4__layout">
-        <div className="fbl-bundle-v4__choices" role="group" aria-label="محصول اصلی و مکمل‌های اختیاری">
+        <div className="fbl-bundle-v4__choices" role="group" aria-label="محصول اصلی و گزینه‌های پیشنهادی">
           <article className="fbl-bundle-v4__main-product">
             <span className="fbl-bundle-v4__main-badge">
               <Check size={13} aria-hidden="true" />
@@ -200,7 +200,7 @@ export default function FrequentlyBoughtTogether({
           <p className="fbl-bundle-v4__summary-note">
             {selectedExtras.length === 0
               ? 'در حال حاضر فقط محصول اصلی در انتخاب توست.'
-              : `${selectedExtras.length.toLocaleString('fa-IR')} محصول مکمل به انتخابت اضافه شده است.`}
+              : `${selectedExtras.length.toLocaleString('fa-IR')} گزینه به ترکیب انتخابی تو اضافه شده است.`}
           </p>
           <button
             type="button"
@@ -209,9 +209,9 @@ export default function FrequentlyBoughtTogether({
             className="fbl-bundle-v4__submit"
           >
             <ShoppingBag size={19} aria-hidden="true" />
-            {selectedExtras.length === 0 ? 'انتخاب یک مکمل برای ادامه' : 'افزودن ترکیب به سبد خرید'}
+            {selectedExtras.length === 0 ? 'انتخاب یک گزینه برای ادامه' : 'افزودن ترکیب به سبد خرید'}
           </button>
-          <span className="fbl-bundle-v4__disclaimer">هیچ محصول مکملی بدون انتخاب تو اضافه نمی‌شود.</span>
+          <span className="fbl-bundle-v4__disclaimer">هیچ گزینه‌ای بدون انتخاب تو به سبد اضافه نمی‌شود.</span>
         </aside>
       </div>
     </section>

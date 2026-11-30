@@ -3,7 +3,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { and, eq, ne, inArray, sql, desc } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
-import { ChevronLeft, ShieldAlert, Sparkles, Droplets, Package, CheckCircle2, Truck, RotateCcw } from 'lucide-react';
+import {
+  ChevronLeft,
+  ShieldCheck,
+  Sparkles,
+  Droplets,
+  Package,
+  CheckCircle2,
+  Truck,
+  RotateCcw,
+  ArrowUpLeft,
+  Leaf,
+  BadgeCheck,
+} from 'lucide-react';
 import { db } from '@/lib/db';
 import { products, orderItems } from '@/db/schema';
 import { formatToman } from '@/lib/currency';
@@ -20,6 +32,10 @@ import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtToget
 import ShareButton from '@/components/storefront/ShareButton';
 import RecentlyViewedTracker from '@/components/storefront/RecentlyViewedTracker';
 
+function safeJsonLd(value: unknown) {
+  return (JSON.stringify(value) ?? 'null').replace(/</g, '\\u003c');
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const [product] = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
@@ -28,7 +44,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://fatemehbeautyland.ir';
   const productUrl = `${baseUrl}/products/${product.slug}`;
   const title = product.name;
-  const description = product.description || `خرید ${product.name} از فاطمه بیوتی لند با تضمین اصالت.`;
+  const description = product.description || `اطلاعات و قیمت ${product.name} در فاطمه بیوتی لند.`;
+  const image = getPublicProductImage(product.mainImage);
 
   return {
     title,
@@ -41,13 +58,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       siteName: 'فاطمه بیوتی لند',
       locale: 'fa_IR',
       type: 'website',
-      images: product.mainImage ? [{ url: product.mainImage, width: 800, height: 800, alt: product.name }] : [],
+      images: image ? [{ url: image, width: 800, height: 800, alt: product.name }] : [],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: product.mainImage ? [product.mainImage] : [],
+      images: image ? [image] : [],
     },
   };
 }
@@ -71,46 +88,54 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     : 0;
   const publicDescription = getPublicProductDescription(product.description);
   const publicMainImage = getPublicProductImage(product.mainImage);
-  const publicGallery = (product.gallery || []).map((img) => getPublicProductImage(img)).filter((img): img is string => Boolean(img));
+  const publicGallery = (product.gallery || [])
+    .map((image) => getPublicProductImage(image))
+    .filter((image): image is string => Boolean(image));
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://fatemehbeautyland.ir';
+  const productImages = Array.from(new Set([publicMainImage, ...publicGallery].filter((image): image is string => Boolean(image))));
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://fatemehbeautyland.ir';
   const jsonLdProduct = {
-    "@context": "https://schema.org",
-    "@type": "Product",
+    '@context': 'https://schema.org',
+    '@type': 'Product',
     name: product.name,
-    image: publicMainImage ? [publicMainImage] : [],
+    image: productImages,
     description: publicDescription || product.name,
     sku: product.sku || product.id,
-    brand: { "@type": "Brand", name: product.brand || "فاطمه بیوتی لند" },
+    brand: { '@type': 'Brand', name: product.brand || 'فاطمه بیوتی لند' },
     offers: isPriced ? {
-      "@type": "Offer",
+      '@type': 'Offer',
       url: `${baseUrl}/products/${product.slug}`,
-      priceCurrency: "IRR",
+      priceCurrency: 'IRR',
       price: product.price,
-      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: "فاطمه بیوتی لند" },
+      availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      seller: { '@type': 'Organization', name: 'فاطمه بیوتی لند' },
     } : undefined,
   };
 
   const jsonLdBreadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "خانه", item: baseUrl },
-      { "@type": "ListItem", position: 2, name: "محصولات", item: `${baseUrl}/products` },
-      { "@type": "ListItem", position: 3, name: product.name, item: `${baseUrl}/products/${product.slug}` },
+      { '@type': 'ListItem', position: 1, name: 'خانه', item: baseUrl },
+      { '@type': 'ListItem', position: 2, name: 'محصولات', item: `${baseUrl}/products` },
+      { '@type': 'ListItem', position: 3, name: product.name, item: `${baseUrl}/products/${product.slug}` },
     ],
   };
 
-  const relatedProducts = await db.select().from(products).where(and(eq(products.status, 'published'), ne(products.id, product.id))).limit(4);
+  const relatedProducts = await db.select().from(products)
+    .where(and(eq(products.status, 'published'), ne(products.id, product.id)))
+    .limit(4);
   const specs = Array.isArray(product.specifications) ? product.specifications : [];
   const hasProductDetails = specs.length > 0 || Boolean(product.ingredients || product.usage || product.warnings);
 
-  // محاسبه هوشمند محصولات خریداری‌شده با هم
+  // Keep the existing co-purchase discovery logic and its graceful fallback intact.
   let fbtProducts: any[] = [];
   try {
-    const ordersWithProduct = await db.select({ orderId: orderItems.orderId }).from(orderItems).where(eq(orderItems.productId, product.id)).limit(50);
-    const orderIds = ordersWithProduct.map(o => o.orderId);
+    const ordersWithProduct = await db.select({ orderId: orderItems.orderId })
+      .from(orderItems)
+      .where(eq(orderItems.productId, product.id))
+      .limit(50);
+    const orderIds = ordersWithProduct.map((order) => order.orderId);
 
     if (orderIds.length > 0) {
       const otherItems = await db.select({ productId: orderItems.productId })
@@ -119,61 +144,90 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         .groupBy(orderItems.productId)
         .orderBy(desc(sql`count(*)`))
         .limit(2);
-      
-      const fbtIds = otherItems.map(i => i.productId);
+
+      const fbtIds = otherItems.map((item) => item.productId);
       if (fbtIds.length > 0) {
-        fbtProducts = await db.select().from(products).where(and(inArray(products.id, fbtIds), eq(products.status, 'published')));
+        fbtProducts = await db.select().from(products)
+          .where(and(inArray(products.id, fbtIds), eq(products.status, 'published')));
       }
     }
 
     if (fbtProducts.length === 0) {
-      fbtProducts = await db.select().from(products).where(and(eq(products.status, 'published'), ne(products.id, product.id))).limit(2);
+      fbtProducts = await db.select().from(products)
+        .where(and(eq(products.status, 'published'), ne(products.id, product.id)))
+        .limit(2);
     }
-  } catch (e) {
-    console.error('FBT Error:', e);
+  } catch (error) {
+    console.error('FBT Error:', error);
   }
 
+  const hasAvailableRecommendations = isAvailable && fbtProducts.some(
+    (recommended) => recommended.id !== product.id && recommended.price > 0 && (recommended.stock ?? 0) > 0,
+  );
+
+  const sections = [
+    ...(specs.length > 0 ? [{ id: 'product-specifications', label: 'مشخصات' }] : []),
+    ...(product.ingredients ? [{ id: 'product-ingredients', label: 'ترکیبات' }] : []),
+    ...(product.usage ? [{ id: 'product-usage', label: 'روش استفاده' }] : []),
+    ...(product.warnings ? [{ id: 'product-warnings', label: 'هشدارها' }] : []),
+    { id: 'product-reviews', label: 'دیدگاه‌ها' },
+  ];
+
   return (
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 min-h-screen flex flex-col bg-[#fafafc]">
+    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdProduct) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
       <Header />
-      <main className={`fbl-product-detail-main flex-1 ${isPriced ? 'has-purchase-bar' : ''} pb-32 md:pb-12`}>
-        <div className="container-custom px-4 md:px-6 py-6">
-          
-          <nav aria-label="مسیر صفحه محصول" className="fbl-product-breadcrumb flex items-center gap-2 text-[11px] text-[#918a95] mb-6 whitespace-nowrap overflow-x-auto">
-            <Link href="/" className="hover:text-[#c61d70]">خانه</Link>
-            <ChevronLeft size={12} />
-            <Link href="/products" className="hover:text-[#c61d70]">محصولات</Link>
-            <ChevronLeft size={12} />
-            <span aria-current="page" className="text-[#28242b] font-bold truncate">{product.name}</span>
+
+      <main className={`fbl-product-detail-main fbl-v7-main flex-1 ${isPriced ? 'has-purchase-bar' : ''}`}>
+        <div className="fbl-v7-container container-custom">
+          <nav aria-label="مسیر صفحه محصول" className="fbl-v7-breadcrumb">
+            <Link href="/">خانه</Link>
+            <ChevronLeft size={13} aria-hidden="true" />
+            <Link href="/products">محصولات</Link>
+            <ChevronLeft size={13} aria-hidden="true" />
+            <span aria-current="page">{product.name}</span>
           </nav>
 
-          <div className="fbl-product-hero grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-            {/* گالری تعاملی محصول */}
-            <ProductGallery
-              key={product.id}
-              mainImage={publicMainImage}
-              gallery={publicGallery}
-              name={product.name}
-            />
+          <section className="fbl-v7-hero" aria-label="معرفی و خرید محصول">
+            <div className="fbl-v7-gallery-column">
+              <div className="fbl-v7-editorial-kicker" aria-hidden="true">
+                <span className="fbl-v7-editorial-kicker__mark">
+                  <Image src="/logo.png" alt="" width={42} height={42} sizes="42px" />
+                </span>
+                <span className="fbl-v7-editorial-kicker__line" />
+                <span className="fbl-v7-editorial-kicker__text">منتخب محصولات مراقبت و زیبایی</span>
+              </div>
+              <ProductGallery
+                key={product.id}
+                mainImage={publicMainImage}
+                gallery={publicGallery}
+                name={product.name}
+              />
+              <div className="fbl-v7-gallery-footnote">
+                <span>جزئیات را از نزدیک ببین</span>
+                <span>تصاویر ثبت‌شدهٔ همین محصول</span>
+              </div>
+            </div>
 
+            <div className="fbl-v7-information">
+              <div className="fbl-v7-product-eyebrow">
+                <span className="fbl-v7-product-eyebrow__dot" />
+                <span>معرفی محصول</span>
+                <span className="fbl-v7-product-eyebrow__rule" />
+              </div>
 
-            {/* اطلاعات و خرید */}
-            <div className="fbl-product-information flex flex-col">
-              {product.brand && (
-                <span className="fbl-product-brand text-[11px] font-bold text-[#c61d70] mb-2">{product.brand}</span>
-              )}
-              <h1 className="fbl-product-title text-2xl md:text-4xl font-black text-[#28242b] leading-[1.4] mb-3">{product.name}</h1>
-              
-              <div className="fbl-product-status-row fbl-product-status-row--v5 flex items-center gap-3 mb-4">
+              {product.brand && <div className="fbl-v7-brand">{product.brand}</div>}
+              <h1 className="fbl-v7-title">{product.name}</h1>
+
+              <div className="fbl-v7-status-line">
                 <span
-                  className={`fbl-product-stock-status ${isAvailable ? 'is-available' : product.stock > 0 ? 'is-unpriced' : 'is-out-of-stock'}`}
+                  className={`fbl-v7-stock ${isAvailable ? 'is-available' : product.stock > 0 ? 'is-unpriced' : 'is-out-of-stock'}`}
                   role="status"
                 >
                   {isAvailable ? (
-                    <><CheckCircle2 size={13} aria-hidden="true" /> موجود در انبار</>
+                    <><CheckCircle2 size={14} aria-hidden="true" /> موجود در انبار</>
                   ) : product.stock > 0 ? (
                     <>قیمت به‌زودی اعلام می‌شود</>
                   ) : (
@@ -181,261 +235,274 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   )}
                 </span>
                 {product.sku && (
-                  <span className="fbl-product-sku" dir="ltr">
-                    <span>SKU</span> {product.sku}
+                  <span className="fbl-v7-sku" dir="ltr">
+                    <span>شناسه</span>{product.sku}
                   </span>
                 )}
               </div>
 
               {publicDescription && (
-                <div className="fbl-product-description-block">
-                  <span className="fbl-product-description-block__label">دربارهٔ محصول</span>
-                  <p className="fbl-product-description text-[#77717b] text-sm leading-loose mb-6">
-                    {publicDescription}
-                  </p>
+                <div className="fbl-v7-description">
+                  <span className="fbl-v7-section-label">دربارهٔ محصول</span>
+                  <p>{publicDescription}</p>
                 </div>
               )}
 
               {(product.skinType || product.countryOfOrigin) && (
-                <div className="fbl-product-facts" aria-label="اطلاعات کلیدی محصول">
+                <div className="fbl-v7-facts" aria-label="اطلاعات کلیدی محصول">
                   {product.skinType && (
-                    <div className="fbl-product-fact">
-                      <span className="fbl-product-fact__label">مناسب برای</span>
-                      <strong className="fbl-product-fact__value">{product.skinType}</strong>
+                    <div className="fbl-v7-fact">
+                      <span className="fbl-v7-fact__icon"><Sparkles size={16} aria-hidden="true" /></span>
+                      <span className="fbl-v7-fact__copy">
+                        <span>نوع پوست</span>
+                        <strong>{product.skinType}</strong>
+                      </span>
                     </div>
                   )}
                   {product.countryOfOrigin && (
-                    <div className="fbl-product-fact">
-                      <span className="fbl-product-fact__label">کشور سازنده</span>
-                      <strong className="fbl-product-fact__value">{product.countryOfOrigin}</strong>
+                    <div className="fbl-v7-fact">
+                      <span className="fbl-v7-fact__icon"><Package size={16} aria-hidden="true" /></span>
+                      <span className="fbl-v7-fact__copy">
+                        <span>کشور سازنده</span>
+                        <strong>{product.countryOfOrigin}</strong>
+                      </span>
                     </div>
                   )}
                 </div>
               )}
 
-              <div className="fbl-product-price-card fbl-product-price-card--v5 bg-white rounded-2xl border border-[#f0dce7] p-5 md:p-6 mb-6 shadow-[0_12px_34px_rgba(67,35,57,.06)]">
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+              <section className="fbl-v7-purchase-card" aria-label="اطلاعات قیمت و خرید">
+                <div className="fbl-v7-price-heading">
                   <div>
-                    <span className="block text-xs text-[#918a95] mb-2">قیمت نهایی محصول</span>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="fbl-product-current-price text-2xl md:text-3xl font-black text-[#28242b]">
-                        {isPriced ? formatToman(product.price) : 'به زودی'}
-                      </span>
+                    <span className="fbl-v7-section-label">قیمت محصول</span>
+                    <div className="fbl-v7-price-line">
+                      <strong className="fbl-v7-current-price">
+                        {isPriced ? formatToman(product.price) : 'به‌زودی'}
+                      </strong>
                       {hasDiscount && product.compareAtPrice && (
-                        <span className="text-sm font-semibold text-[#a49ba5] line-through decoration-rose-300">
-                          {formatToman(product.compareAtPrice)}
-                        </span>
+                        <span className="fbl-v7-old-price">{formatToman(product.compareAtPrice)}</span>
                       )}
                     </div>
                   </div>
                   {hasDiscount && (
-                    <div className="fbl-product-discount-stack">
-                      <span className="inline-flex items-center rounded-full bg-[#fff0f7] px-3 py-1.5 text-xs font-black text-[#c61d70]">
-                        {discountPercent.toLocaleString('fa-IR')}٪ تخفیف
-                      </span>
-                      <span className="fbl-product-savings-note">
-                        صرفه‌جویی {formatToman(savingsAmount)}
-                      </span>
+                    <div className="fbl-v7-discount">
+                      <span>{discountPercent.toLocaleString('fa-IR')}٪ تخفیف</span>
+                      <small>صرفه‌جویی {formatToman(savingsAmount)}</small>
                     </div>
                   )}
                 </div>
-                <div className="fbl-product-actions hidden md:grid gap-3">
-                  <div className="w-full min-w-0">
-                    {isAvailable ? (
-                      <AddToCartButton product={product} />
-                    ) : product.stock > 0 && !isPriced ? (
-                      <div className="fbl-product-unpriced-note" role="status">
-                        قیمت این محصول هنوز ثبت نشده است.
-                      </div>
-                    ) : (
-                      <StockNotifyButton productId={product.id} />
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <WishlistButton productId={product.id} variant="button" className="min-h-12 min-w-[140px] flex-1" />
+
+                <div className="fbl-v7-actions hidden md:grid">
+                  {isAvailable ? (
+                    <AddToCartButton product={product} />
+                  ) : product.stock > 0 && !isPriced ? (
+                    <div className="fbl-v7-unpriced" role="status">قیمت این محصول هنوز ثبت نشده است.</div>
+                  ) : (
+                    <StockNotifyButton productId={product.id} />
+                  )}
+                  <div className="fbl-v7-secondary-actions">
+                    <WishlistButton productId={product.id} variant="button" className="fbl-v7-wishlist" />
                     <ShareButton title={product.name} />
                   </div>
                 </div>
-                <div className="fbl-product-assurance mt-4 grid grid-cols-2 gap-2 border-t border-[#f1e9ef] pt-4 text-[10px] font-medium text-[#77717b]">
-                  <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> وضعیت موجودی محصول</span>
-                  <span className="flex items-center gap-1.5"><ShieldAlert size={13} className="text-[#c61d70]" /> پرداخت از درگاه امن</span>
-                </div>
-                <div className="fbl-product-policy-links" aria-label="اطلاعات ارسال و بازگشت کالا">
-                  <Link href="/policies/shipping" className="fbl-product-policy-link">
-                    <Truck size={16} aria-hidden="true" />
-                    <span>شرایط ارسال</span>
-                    <ChevronLeft size={14} aria-hidden="true" />
-                  </Link>
-                  <Link href="/policies/returns" className="fbl-product-policy-link">
-                    <RotateCcw size={16} aria-hidden="true" />
-                    <span>قوانین بازگشت</span>
-                    <ChevronLeft size={14} aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
 
+                <div className="fbl-v7-trust-row">
+                  <span><ShieldCheck size={15} aria-hidden="true" /> پرداخت آنلاین</span>
+                  <span><BadgeCheck size={15} aria-hidden="true" /> وضعیت موجودی شفاف</span>
+                </div>
+
+                <div className="fbl-v7-policy-row" aria-label="اطلاعات ارسال و بازگشت کالا">
+                  <Link href="/policies/shipping">
+                    <Truck size={17} aria-hidden="true" />
+                    <span><strong>ارسال سفارش</strong><small>مشاهدهٔ شرایط ارسال</small></span>
+                    <ChevronLeft size={15} aria-hidden="true" />
+                  </Link>
+                  <Link href="/policies/returns">
+                    <RotateCcw size={17} aria-hidden="true" />
+                    <span><strong>بازگشت کالا</strong><small>مطالعهٔ قوانین بازگشت</small></span>
+                    <ChevronLeft size={15} aria-hidden="true" />
+                  </Link>
+                </div>
+              </section>
+
+              <div className="fbl-v7-quiet-note">
+                <Leaf size={15} aria-hidden="true" />
+                <span>برای تصمیم دقیق‌تر، ترکیبات و روش استفاده را هم بررسی کن.</span>
+              </div>
             </div>
-          </div>
+          </section>
 
-          <ProductSectionNav
-            sections={[
-              ...(specs.length > 0 ? [{ id: 'product-specifications', label: 'مشخصات' }] : []),
-              ...(product.ingredients ? [{ id: 'product-ingredients', label: 'ترکیبات' }] : []),
-              ...(product.usage ? [{ id: 'product-usage', label: 'روش استفاده' }] : []),
-              ...(product.warnings ? [{ id: 'product-warnings', label: 'هشدارها' }] : []),
-              { id: 'product-reviews', label: 'دیدگاه‌ها' },
-            ]}
-          />
           {hasProductDetails && (
-            <>
-              <div className="fbl-product-content-heading">
-            <span className="fbl-product-content-heading__eyebrow">PRODUCT GUIDE</span>
-            <h2 id="fbl-product-content-title">راهنمای محصول</h2>
-            <p>مشخصات و اطلاعات ثبت‌شدهٔ محصول را پیش از انتخاب بررسی کن.</p>
-          </div>
-
-          <div className="fbl-product-detail-sections fbl-product-detail-sections--v5">
-            {specs.length > 0 && (
-              <section
-                id="product-specifications"
-                className="fbl-product-detail-panel fbl-product-detail-panel--specifications"
-                aria-labelledby="fbl-product-specifications-title"
-              >
-                <div className="fbl-product-detail-panel__heading">
-                  <span className="fbl-product-detail-panel__index">01</span>
-                  <div>
-                    <h2 id="fbl-product-specifications-title">مشخصات محصول</h2>
-                    <p>جزئیات ثبت‌شده برای این محصول</p>
-                  </div>
-                </div>
-                <dl className="fbl-product-spec-list">
-                  {specs.map((spec, i) => (
-                    <div className="fbl-product-spec-row" key={`${spec.key}-${i}`}>
-                      <dt>{spec.key}</dt>
-                      <dd dir="auto">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
-
-            {product.ingredients && (
-              <section
-                id="product-ingredients"
-                className="fbl-product-detail-panel"
-                aria-labelledby="fbl-product-ingredients-title"
-              >
-                <div className="fbl-product-detail-panel__heading">
-                  <span className="fbl-product-detail-panel__index">02</span>
-                  <div>
-                    <h2 id="fbl-product-ingredients-title"><Droplets size={17} aria-hidden="true" /> ترکیبات</h2>
-                    <p>ترکیبات اعلام‌شده برای محصول</p>
-                  </div>
-                </div>
-                <p className="fbl-product-detail-panel__body">{product.ingredients}</p>
-              </section>
-            )}
-
-            {product.usage && (
-              <section
-                id="product-usage"
-                className="fbl-product-detail-panel"
-                aria-labelledby="fbl-product-usage-title"
-              >
-                <div className="fbl-product-detail-panel__heading">
-                  <span className="fbl-product-detail-panel__index">03</span>
-                  <div>
-                    <h2 id="fbl-product-usage-title"><Sparkles size={17} aria-hidden="true" /> روش استفاده</h2>
-                    <p>راهنمای استفادهٔ ثبت‌شده برای محصول</p>
-                  </div>
-                </div>
-                <p className="fbl-product-detail-panel__body">{product.usage}</p>
-              </section>
-            )}
-
-            {product.warnings && (
-              <section
-                id="product-warnings"
-                className="fbl-product-detail-panel fbl-product-detail-panel--warning"
-                aria-labelledby="fbl-product-warnings-title"
-              >
-                <div className="fbl-product-detail-panel__heading">
-                  <span className="fbl-product-detail-panel__index">04</span>
-                  <div>
-                    <h2 id="fbl-product-warnings-title"><ShieldAlert size={17} aria-hidden="true" /> هشدارهای ایمنی</h2>
-                    <p>نکات احتیاطی ثبت‌شده برای محصول</p>
-                  </div>
-                </div>
-                <p className="fbl-product-detail-panel__body">{product.warnings}</p>
-              </section>
-            )}
-              </div>
-            </>
+            <div className="fbl-v7-section-divider" aria-hidden="true">
+              <span>راهنمای محصول</span>
+              <span />
+              <span>جزئیات و دیدگاه‌ها</span>
+            </div>
           )}
 
-          <div id="product-reviews" className="fbl-product-reviews-anchor fbl-product-reviews-anchor--v5">
-            <ProductReviews productId={product.id} />
-          </div>
+          {sections.length > 1 && <ProductSectionNav sections={sections} />}
 
-          <FrequentlyBoughtTogether key={product.id} currentProduct={product} fbtProducts={fbtProducts} />
+          {hasProductDetails && (
+            <section className="fbl-v7-guide" aria-labelledby="fbl-v7-guide-title">
+              <div className="fbl-v7-guide-heading">
+                <div className="fbl-v7-guide-heading__index" aria-hidden="true">۰۱</div>
+                <div>
+                  <span className="fbl-v7-section-label">راهنمای محصول</span>
+                  <h2 id="fbl-v7-guide-title">با جزئیات محصول آشنا شو</h2>
+                  <p>اطلاعات ثبت‌شدهٔ محصول را پیش از خرید با دقت بررسی کن.</p>
+                </div>
+              </div>
 
-          {relatedProducts.length > 0 && (
-            <section className="fbl-related-products mt-16 md:mt-24 border-t border-[#e9e5eb] pt-10" aria-labelledby="fbl-related-title">
-              <h2 id="fbl-related-title" className="fbl-related-products__title text-xl font-black text-[#28242b] mb-6">شاید این محصولات هم برات جالب باشن</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {relatedProducts.map(p => (
-                  <Link key={p.id} href={`/products/${p.slug}`} className="fbl-related-product-card group bg-white rounded-xl border border-[#e9e5eb] overflow-hidden hover:shadow-lg transition-all">
-                    <div className="relative aspect-square bg-[#fafafc]">
-                      {getPublicProductImage(p.mainImage) ? (
-                        <Image src={getPublicProductImage(p.mainImage)!} alt={p.name} fill sizes="(max-width: 767px) 45vw, (max-width: 1024px) 23vw, 280px" className="object-contain p-3" />
-                      ) : (
-                        <Package size={32} className="absolute inset-0 m-auto text-[#c61d70]/20" />
-                      )}
+              <div className="fbl-v7-guide-grid">
+                {specs.length > 0 && (
+                  <section
+                    id="product-specifications"
+                    className="fbl-v7-detail-panel fbl-v7-spec-panel"
+                    aria-labelledby="fbl-v7-spec-title"
+                  >
+                    <div className="fbl-v7-detail-panel__heading">
+                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><Package size={16} /></span>
+                      <div>
+                        <h3 id="fbl-v7-spec-title">مشخصات محصول</h3>
+                        <p>اطلاعات فنی</p>
+                      </div>
                     </div>
-                    <div className="p-3">
-                      <h3 className="text-xs font-bold text-[#28242b] group-hover:text-[#c61d70] truncate">{p.name}</h3>
-                      <span className="text-[11px] font-black text-[#c61d70] mt-1 block">{p.price > 0 ? formatToman(p.price) : 'به زودی'}</span>
+                    <dl className="fbl-v7-spec-list">
+                      {specs.map((spec, index) => (
+                        <div className="fbl-v7-spec-row" key={`${spec.key}-${index}`}>
+                          <dt>{spec.key}</dt>
+                          <dd dir="auto">{spec.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
+
+                {product.ingredients && (
+                  <section
+                    id="product-ingredients"
+                    className="fbl-v7-detail-panel fbl-v7-ingredients-panel"
+                    aria-labelledby="fbl-v7-ingredients-title"
+                  >
+                    <div className="fbl-v7-detail-panel__heading">
+                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><Droplets size={16} /></span>
+                      <div>
+                        <h3 id="fbl-v7-ingredients-title"><Droplets size={17} aria-hidden="true" /> ترکیبات</h3>
+                        <p>ترکیبات ثبت‌شده</p>
+                      </div>
                     </div>
-                  </Link>
-                ))}
+                    <p className="fbl-v7-detail-panel__body">{product.ingredients}</p>
+                  </section>
+                )}
+
+                {product.usage && (
+                  <section
+                    id="product-usage"
+                    className="fbl-v7-detail-panel fbl-v7-usage-panel"
+                    aria-labelledby="fbl-v7-usage-title"
+                  >
+                    <div className="fbl-v7-detail-panel__heading">
+                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><Sparkles size={16} /></span>
+                      <div>
+                        <h3 id="fbl-v7-usage-title"><Sparkles size={17} aria-hidden="true" /> روش استفاده</h3>
+                        <p>نحوهٔ استفاده</p>
+                      </div>
+                    </div>
+                    <p className="fbl-v7-detail-panel__body">{product.usage}</p>
+                  </section>
+                )}
+
+                {product.warnings && (
+                  <section
+                    id="product-warnings"
+                    className="fbl-v7-detail-panel fbl-v7-warning-panel"
+                    aria-labelledby="fbl-v7-warnings-title"
+                  >
+                    <div className="fbl-v7-detail-panel__heading">
+                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><ShieldCheck size={16} /></span>
+                      <div>
+                        <h3 id="fbl-v7-warnings-title"><ShieldCheck size={17} aria-hidden="true" /> هشدارهای ایمنی</h3>
+                        <p>نکات احتیاطی</p>
+                      </div>
+                    </div>
+                    <p className="fbl-v7-detail-panel__body">{product.warnings}</p>
+                  </section>
+                )}
               </div>
             </section>
           )}
 
+          <section id="product-reviews" className="fbl-v7-reviews" aria-label="دیدگاه‌های خریداران">
+            <div className="fbl-v7-reviews-heading">
+              <div>
+                <span className="fbl-v7-section-label">دیدگاه مشتریان</span>
+                <h2>نظر خریداران</h2>
+                <p>دیدگاه‌ها و تجربه‌هایی که برای این محصول ثبت شده‌اند.</p>
+              </div>
+            </div>
+            <ProductReviews productId={product.id} />
+          </section>
+
+          {hasAvailableRecommendations && (
+            <section className="fbl-v7-cross-sell" aria-label="محصولات پیشنهادی فروشگاه">
+              <FrequentlyBoughtTogether key={product.id} currentProduct={product} fbtProducts={fbtProducts} />
+            </section>
+          )}
+
+          {relatedProducts.length > 0 && (
+            <section className="fbl-v7-related" aria-labelledby="fbl-v7-related-title">
+              <div className="fbl-v7-related-heading">
+                <div>
+                  <span className="fbl-v7-section-label">از فروشگاه بیشتر ببین</span>
+                  <h2 id="fbl-v7-related-title">محصولات دیگر فروشگاه</h2>
+                  <p>انتخاب‌های دیگر برای دیدن</p>
+                </div>
+                <Link href="/products" className="fbl-v7-related-all">
+                  همهٔ محصولات <ArrowUpLeft size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="fbl-v7-related-grid">
+                {relatedProducts.map((related) => {
+                  const relatedImage = getPublicProductImage(related.mainImage);
+                  return (
+                    <Link key={related.id} href={`/products/${related.slug}`} className="fbl-v7-related-card">
+                      <div className="fbl-v7-related-card__image">
+                        {relatedImage ? (
+                          <Image
+                            src={relatedImage}
+                            alt={related.name}
+                            fill
+                            sizes="(max-width: 767px) 46vw, (max-width: 1100px) 23vw, 300px"
+                            className="object-contain"
+                          />
+                        ) : (
+                          <Package size={32} aria-hidden="true" />
+                        )}
+                        <span className="fbl-v7-related-card__arrow"><ArrowUpLeft size={16} aria-hidden="true" /></span>
+                      </div>
+                      <div className="fbl-v7-related-card__copy">
+                        <h3>{related.name}</h3>
+                        <span>{related.price > 0 ? formatToman(related.price) : 'به‌زودی'}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
         </div>
       </main>
 
       {isPriced && (
-        <div
-          className="fbl-product-purchase-bar fbl-product-purchase-bar--v5 md:hidden"
-          role="region"
-          aria-label={`خرید ${product.name}`}
-        >
-          <div className="fbl-product-purchase-bar__inner container-custom px-4">
-            <div className="fbl-product-purchase-bar__price" aria-live="polite">
-              <div className="fbl-product-purchase-bar__price-top">
-                <span className="fbl-product-purchase-bar__label">قیمت نهایی</span>
-                {hasDiscount && (
-                  <span className="fbl-product-purchase-bar__discount">
-                    {discountPercent.toLocaleString('fa-IR')}٪ تخفیف
-                  </span>
-                )}
-              </div>
-              <strong className="fbl-product-purchase-bar__current-price">
-                {formatToman(product.price)}
-              </strong>
-              {hasDiscount && product.compareAtPrice && (
-                <span className="fbl-product-purchase-bar__old-price">
-                  {formatToman(product.compareAtPrice)}
-                </span>
-              )}
+        <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید ${product.name}`}>
+          <div className="fbl-v7-mobile-purchase__inner">
+            <div className="fbl-v7-mobile-purchase__price" aria-live="polite">
+              {hasDiscount && <span className="fbl-v7-mobile-purchase__discount">{discountPercent.toLocaleString('fa-IR')}٪ تخفیف</span>}
+              <strong>{formatToman(product.price)}</strong>
+              {hasDiscount && product.compareAtPrice && <del>{formatToman(product.compareAtPrice)}</del>}
             </div>
-            <div className="fbl-product-purchase-bar__action">
-              {isAvailable ? (
-                <AddToCartButton product={product} showQuantity={false} />
-              ) : (
-                <StockNotifyButton productId={product.id} />
-              )}
+            <div className="fbl-v7-mobile-purchase__action">
+              {isAvailable ? <AddToCartButton product={product} showQuantity={false} /> : <StockNotifyButton productId={product.id} />}
             </div>
           </div>
         </div>
