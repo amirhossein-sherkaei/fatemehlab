@@ -18233,3 +18233,206 @@ body {
 .fbl-product-detail-page--v7 .fbl-v7-gallery-footnote span:first-child { color: #604752; }
 .fbl-product-detail-page--v7 .fbl-bundle-v4__product-role { color: #6e5f67; }
 .fbl-product-detail-page--v7 .fbl-bundle-v4__disclaimer { color: #6e5f67; }
+
+/* ============================================================================
+   FATEMEH BEAUTY LAND — PRODUCT UX V7.1 MOBILE ACTIONS & OVERLAP REPAIR
+   Fixes: missing mobile wishlist/share, fixed purchase-rail clearance, floating
+   scroll-to-top over product cards, and cramped mobile product section nav.
+   ============================================================================ */
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  direction: ltr;
+}
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool,
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool > button,
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__share,
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__share > button {
+  box-sizing: border-box !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  flex: 0 0 44px !important;
+}
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool,
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool > button {
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 1px solid #e8d9d7 !important;
+  border-radius: 13px !important;
+  background: #fffdfa !important;
+  color: #765064 !important;
+  box-shadow: 0 3px 10px rgba(62, 42, 49, .045) !important;
+  transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease !important;
+}
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool--wishlist.border-rose-400 {
+  border-color: #d7aab8 !important;
+  background: #fbf0f2 !important;
+  color: #a44f6b !important;
+}
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool svg,
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__share svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+}
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__share > button {
+  display: grid !important;
+  place-items: center !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 1px solid #e8d9d7 !important;
+  border-radius: 13px !important;
+  background: #fffdfa !important;
+  color: #765064 !important;
+  box-shadow: 0 3px 10px rgba(62, 42, 49, .045) !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  white-space: nowrap !important;
+  transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease !important;
+}
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__unpriced {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 5px;
+  border: 1px solid #e3d4e4;
+  border-radius: 13px;
+  background: #f7f1f7;
+  color: #74577c;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool:active,
+.fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__share > button:active {
+  transform: scale(.96);
+  background: #f7edef !important;
+}
+
+/* The old floating arrow was covering related-product cards. The product page
+   already has a persistent purchase rail, so hide this extra layer on mobile. */
+@media (max-width: 767px) {
+  body:has(.fbl-product-detail-page--v7-1) .fbl-scroll-to-top {
+    display: none !important;
+  }
+
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__inner {
+    width: min(100% - 18px, 640px);
+    grid-template-columns: minmax(0, .86fr) auto minmax(0, 1.08fr);
+    align-items: center;
+    gap: 7px;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase {
+    padding: 8px 0 max(9px, env(safe-area-inset-bottom, 0px));
+    border-top-color: rgba(215, 199, 197, .98);
+    box-shadow: 0 -10px 28px rgba(55, 39, 45, .085);
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__price {
+    min-width: 0;
+    gap: 2px;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__price strong {
+    max-width: 100%;
+    font-size: clamp(11px, 3.35vw, 15px);
+    letter-spacing: -.025em;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__action .fbl-add-to-cart__submit,
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__action > button {
+    min-height: 48px !important;
+    height: 48px !important;
+    border-radius: 13px !important;
+    padding-inline: 7px !important;
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.25 !important;
+  }
+
+  /* In the V7 JSX, has-purchase-bar belongs to <main>, not to the outer page.
+     Target the actual element so the fixed rail cannot cover the card/footer. */
+  .fbl-product-detail-page--v7-1 .fbl-v7-main.has-purchase-bar {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* A cleaner, truly horizontal index: no tiny decorative numbers, larger taps. */
+  .fbl-product-detail-page--v7-1 .fbl-v7-section-nav {
+    top: 62px;
+    padding: 10px 11px 8px;
+    border-radius: 15px;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-section-nav__topline {
+    margin-bottom: 5px;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-section-nav__label {
+    color: #604752;
+    font-size: 11px;
+    font-weight: 850;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-section-nav__links {
+    gap: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 1px 5px;
+    scroll-padding-inline: 8px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-section-nav__links a {
+    min-width: max-content;
+    min-height: 44px;
+    gap: 0;
+    padding-inline: 13px;
+    border: 1px solid #eee3e1;
+    border-radius: 12px;
+    background: #fffdfa;
+    color: #66525c;
+    font-size: 11px;
+    font-weight: 800;
+    scroll-snap-align: start;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-section-nav__number {
+    display: none;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-section-nav__links a.is-active {
+    border-color: #d9b8c0;
+    background: #f7ecee;
+    color: #713e53;
+  }
+}
+
+@media (max-width: 380px) {
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__inner {
+    width: min(100% - 14px, 640px);
+    grid-template-columns: minmax(0, .82fr) auto minmax(101px, 1.04fr);
+    gap: 5px;
+  }
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tools { gap: 4px; }
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__price strong { font-size: 11px; }
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__action .fbl-add-to-cart__submit,
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__action > button { font-size: 10px !important; }
+  .fbl-product-detail-page--v7-1 .fbl-v7-main.has-purchase-bar {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool,
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__tool > button,
+  .fbl-product-detail-page--v7-1 .fbl-v7-mobile-purchase__share > button {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

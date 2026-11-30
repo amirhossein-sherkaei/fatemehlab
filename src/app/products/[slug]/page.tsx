@@ -174,13 +174,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   ];
 
   return (
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 min-h-screen flex flex-col">
+    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
       <Header />
 
-      <main className={`fbl-product-detail-main fbl-v7-main flex-1 ${isPriced ? 'has-purchase-bar' : ''}`}>
+      <main className="fbl-product-detail-main fbl-v7-main flex-1 has-purchase-bar">
         <div className="fbl-v7-container container-custom">
           <nav aria-label="مسیر صفحه محصول" className="fbl-v7-breadcrumb">
             <Link href="/">خانه</Link>
@@ -493,20 +493,34 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
       </main>
 
-      {isPriced && (
-        <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید ${product.name}`}>
-          <div className="fbl-v7-mobile-purchase__inner">
-            <div className="fbl-v7-mobile-purchase__price" aria-live="polite">
-              {hasDiscount && <span className="fbl-v7-mobile-purchase__discount">{discountPercent.toLocaleString('fa-IR')}٪ تخفیف</span>}
-              <strong>{formatToman(product.price)}</strong>
-              {hasDiscount && product.compareAtPrice && <del>{formatToman(product.compareAtPrice)}</del>}
-            </div>
-            <div className="fbl-v7-mobile-purchase__action">
-              {isAvailable ? <AddToCartButton product={product} showQuantity={false} /> : <StockNotifyButton productId={product.id} />}
-            </div>
+      <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید و دسترسی سریع ${product.name}`}>
+        <div className="fbl-v7-mobile-purchase__inner">
+          <div className="fbl-v7-mobile-purchase__price" aria-live="polite">
+            {hasDiscount && <span className="fbl-v7-mobile-purchase__discount">{discountPercent.toLocaleString('fa-IR')}٪ تخفیف</span>}
+            <strong>{isPriced ? formatToman(product.price) : 'به‌زودی'}</strong>
+            {hasDiscount && product.compareAtPrice && <del>{formatToman(product.compareAtPrice)}</del>}
+          </div>
+          <div className="fbl-v7-mobile-purchase__tools" role="group" aria-label="عملیات محصول">
+            <WishlistButton
+              productId={product.id}
+              variant="icon"
+              className="fbl-v7-mobile-purchase__tool fbl-v7-mobile-purchase__tool--wishlist"
+            />
+            <span className="fbl-v7-mobile-purchase__share">
+              <ShareButton title={product.name} />
+            </span>
+          </div>
+          <div className="fbl-v7-mobile-purchase__action">
+            {isAvailable ? (
+              <AddToCartButton product={product} showQuantity={false} />
+            ) : product.stock > 0 && !isPriced ? (
+              <div className="fbl-v7-mobile-purchase__unpriced" role="status">قیمت این محصول هنوز ثبت نشده است</div>
+            ) : (
+              <StockNotifyButton productId={product.id} />
+            )}
           </div>
         </div>
-      )}
+      </div>
 
       <Footer />
     </div>
