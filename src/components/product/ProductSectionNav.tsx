@@ -11,9 +11,12 @@ type ProductSectionNavProps = {
   sections: ProductSection[];
 };
 
-/** Scroll-aware section navigation for long product-detail pages. */
+/** A scroll-aware, keyboard-accessible index for product information. */
 export default function ProductSectionNav({ sections }: ProductSectionNavProps) {
-  const sectionKey = useMemo(() => sections.map((section) => section.id).join('|'), [sections]);
+  const sectionKey = useMemo(
+    () => sections.map((section) => section.id).join('|'),
+    [sections],
+  );
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '');
 
   useEffect(() => {
@@ -26,44 +29,60 @@ export default function ProductSectionNav({ sections }: ProductSectionNavProps) 
 
     if (!elements.length) return;
 
-    setActiveId(elements[0].id);
+    let frame = 0;
+    const updateActiveSection = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const activationLine = Math.min(190, Math.max(112, window.innerHeight * 0.22));
+        const passed = elements.filter((element) => element.getBoundingClientRect().top <= activationLine);
+        const next = passed[passed.length - 1] ?? elements[0];
+        if (next?.id) setActiveId((current) => current === next.id ? current : next.id);
+      });
+    };
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-        if (visible[0]?.target instanceof HTMLElement) {
-          setActiveId(visible[0].target.id);
-        }
-      },
+      updateActiveSection,
       {
         root: null,
-        rootMargin: '-112px 0px -68% 0px',
-        threshold: [0, 0.1, 0.25],
+        rootMargin: '-112px 0px -58% 0px',
+        threshold: [0, 0.08, 0.2],
       },
     );
 
     elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection, { passive: true });
+    updateActiveSection();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+    };
   }, [sectionKey]);
 
   if (sections.length === 0) return null;
 
   return (
-    <nav className="fbl-product-quick-nav fbl-product-quick-nav--v4" aria-label="دسترسی سریع به اطلاعات محصول">
-      <span className="fbl-product-quick-nav__label">در این صفحه</span>
-      {sections.map((section) => (
-        <a
-          key={section.id}
-          href={`#${section.id}`}
-          aria-current={activeId === section.id ? 'location' : undefined}
-          className={activeId === section.id ? 'is-active' : undefined}
-        >
-          {section.label}
-        </a>
-      ))}
+    <nav
+      className="fbl-product-quick-nav fbl-product-quick-nav--v4 fbl-product-quick-nav--v5"
+      aria-label="فهرست اطلاعات محصول"
+    >
+      <span className="fbl-product-quick-nav__label">دسترسی سریع</span>
+      <div className="fbl-product-quick-nav__links">
+        {sections.map((section) => (
+          <a
+            key={section.id}
+            href={`#${section.id}`}
+            aria-current={activeId === section.id ? 'location' : undefined}
+            className={activeId === section.id ? 'is-active' : undefined}
+            onClick={() => setActiveId(section.id)}
+          >
+            {section.label}
+          </a>
+        ))}
+      </div>
     </nav>
   );
 }
