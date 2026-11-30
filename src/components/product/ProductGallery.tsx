@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type TouchEvent as ReactTouchEvent,
+} from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ImageOff, X, ZoomIn } from 'lucide-react';
 
@@ -10,6 +17,11 @@ type ProductGalleryProps = {
   name: string;
 };
 
+/**
+ * FBL Product Gallery V4.
+ * Preserves the existing image sources and behavior while improving keyboard,
+ * touch, thumbnail orientation, reduced-motion and modal focus handling.
+ */
 export default function ProductGallery({ mainImage, gallery, name }: ProductGalleryProps) {
   const allImages = useMemo(
     () => Array.from(new Set([mainImage, ...(gallery || [])].filter((value): value is string => Boolean(value)))),
@@ -21,17 +33,33 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const zoomButtonRef = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeImage = allImages[activeIndex] || null;
 
   useEffect(() => {
     setActiveIndex(0);
     setIsLightboxOpen(false);
+    thumbnailRefs.current = [];
   }, [mainImage, name]);
+
+  useEffect(() => {
+    const activeThumbnail = thumbnailRefs.current[activeIndex];
+    if (!activeThumbnail) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    activeThumbnail.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+      inline: 'nearest',
+    });
+  }, [activeIndex]);
 
   useEffect(() => {
     if (!isLightboxOpen) return;
 
     const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = 'hidden';
     closeButtonRef.current?.focus();
 
@@ -50,7 +78,9 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
       }
       if (event.key === 'Tab' && dialogRef.current) {
         const focusable = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'),
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+          ),
         ).filter((element) => element.offsetParent !== null);
         if (focusable.length === 0) return;
         const first = focusable[0];
@@ -69,7 +99,8 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
-      zoomButtonRef.current?.focus();
+      if (previousFocus?.isConnected) previousFocus.focus();
+      else zoomButtonRef.current?.focus();
     };
   }, [isLightboxOpen, allImages.length]);
 
@@ -81,6 +112,17 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
   const nextImage = () => {
     if (allImages.length < 2) return;
     setActiveIndex((current) => (current + 1) % allImages.length);
+  };
+
+  const handleStageKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || allImages.length < 2) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      previousImage();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      nextImage();
+    }
   };
 
   const handleTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
@@ -100,7 +142,7 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
 
   if (!activeImage) {
     return (
-      <div className="fl-gallery-main fbl-gallery-stage grid place-items-center" role="img" aria-label={`تصویر ${name} هنوز ثبت نشده است`}>
+      <div className="fl-gallery-main fbl-gallery-stage fbl-gallery-stage--empty grid place-items-center" role="img" aria-label={`تصویر ${name} هنوز ثبت نشده است`}>
         <div className="flex flex-col items-center gap-3 text-[#c18aa7]">
           <span className="grid h-16 w-16 place-items-center rounded-2xl border border-[#f0dce7] bg-white">
             <ImageOff size={25} strokeWidth={1.5} />
@@ -113,14 +155,22 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
 
   return (
     <>
-      <section className="fbl-product-gallery space-y-3" aria-label={`گالری تصاویر ${name}`}>
+      <section className="fbl-product-gallery fbl-gallery-v4 space-y-3" aria-label={`گالری تصاویر ${name}`}>
+        <div className="fbl-gallery-v4__topline">
+          <span>نمای نزدیک محصول</span>
+          {allImages.length > 1 && <span>{allImages.length.toLocaleString('fa-IR')} تصویر</span>}
+        </div>
         <div
-          className="fl-gallery-main fbl-gallery-stage group"
+          ref={stageRef}
+          className="fl-gallery-main fbl-gallery-stage fbl-gallery-stage--v4 group"
           role="group"
-          aria-label={`تصویر ${activeIndex + 1} از ${allImages.length}`}
+          tabIndex={0}
+          aria-label={`تصویر ${activeIndex + 1} از ${allImages.length}. برای جابه‌جایی از کلیدهای جهت‌نما استفاده کن.`}
+          aria-roledescription="گالری تصاویر"
+          aria-keyshortcuts="ArrowLeft ArrowRight"
+          onKeyDown={handleStageKeyDown}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          aria-roledescription="گالری تصاویر"
         >
           <Image
             key={activeImage}
@@ -129,18 +179,19 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
             fill
             priority={activeIndex === 0}
             sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1200px) 48vw, 560px"
-            className="fbl-gallery-stage__image object-contain p-5 md:p-8 transition-transform duration-500 group-hover:scale-[1.018]"
+            draggable={false}
+            className="fbl-gallery-stage__image object-contain p-5 md:p-8 transition-transform duration-500 group-hover:scale-[1.012]"
           />
 
           <button
             ref={zoomButtonRef}
             type="button"
             onClick={() => setIsLightboxOpen(true)}
-            className="fbl-gallery-zoom absolute bottom-3 left-3 z-10 inline-flex h-11 items-center gap-2 rounded-full border border-white/90 bg-white/95 px-4 text-xs font-bold text-[#6d5664] shadow-sm backdrop-blur transition hover:bg-white hover:text-[#c61d70]"
+            className="fbl-gallery-zoom fbl-gallery-v4__zoom absolute bottom-3 left-3 z-10 inline-flex h-11 items-center gap-2 rounded-full border border-white/90 bg-white/95 px-4 text-xs font-bold text-[#6d5664] shadow-sm backdrop-blur transition hover:bg-white hover:text-[#c61d70]"
             aria-label="باز کردن تصویر محصول در اندازه بزرگ"
           >
             <ZoomIn size={17} aria-hidden="true" />
-            بزرگ‌نمایی
+            بزرگ‌نمایی تصویر
           </button>
 
           {allImages.length > 1 && (
@@ -161,7 +212,7 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
               >
                 <ChevronLeft size={20} aria-hidden="true" />
               </button>
-              <span className="fbl-gallery-counter absolute bottom-4 right-3 z-10 rounded-full bg-[#28242b]/70 px-3 py-1.5 text-[10px] font-bold text-white" dir="ltr" aria-live="polite">
+              <span className="fbl-gallery-counter fbl-gallery-v4__counter absolute bottom-4 right-3 z-10 rounded-full bg-[#28242b]/75 px-3 py-1.5 text-[10px] font-bold text-white" dir="ltr" aria-live="polite" aria-atomic="true">
                 {activeIndex + 1} / {allImages.length}
               </span>
             </>
@@ -169,27 +220,30 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
         </div>
 
         {allImages.length > 1 && (
-          <div className="fl-gallery-thumbs fbl-gallery-thumbs" aria-label="انتخاب تصویر محصول">
+          <div className="fl-gallery-thumbs fbl-gallery-thumbs fbl-gallery-v4__thumbs" aria-label="انتخاب تصویر محصول">
             {allImages.map((image, index) => (
               <button
                 key={image}
+                ref={(element) => { thumbnailRefs.current[index] = element; }}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                className={`fl-gallery-thumb fbl-gallery-thumb relative ${activeIndex === index ? 'is-active' : ''}`}
+                className={`fl-gallery-thumb fbl-gallery-thumb fbl-gallery-v4__thumb relative ${activeIndex === index ? 'is-active' : ''}`}
                 aria-label={`نمایش تصویر شماره ${index + 1}`}
                 aria-pressed={activeIndex === index}
+                aria-current={activeIndex === index ? 'true' : undefined}
               >
-                <Image src={image} alt="" fill sizes="76px" className="object-contain p-1" />
+                <Image src={image} alt="" fill sizes="(max-width: 767px) 68px, 76px" className="object-contain p-1" draggable={false} />
               </button>
             ))}
           </div>
         )}
+        <p className="fbl-gallery-v4__hint">برای دیدن جزئیات، تصویر را بزرگ کن یا بین تصاویر جابه‌جا شو.</p>
       </section>
 
       {isLightboxOpen && (
         <div
           ref={dialogRef}
-          className="fbl-gallery-lightbox fixed inset-0 z-[200] flex items-center justify-center bg-[#17131a]/[.97] p-3 backdrop-blur-md md:p-6"
+          className="fbl-gallery-lightbox fbl-gallery-v4__lightbox fixed inset-0 z-[200] flex items-center justify-center bg-[#17131a]/[.97] p-3 backdrop-blur-md md:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={`نمایش تصاویر ${name}`}
@@ -228,7 +282,7 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
             <Image src={activeImage} alt={`${name}، تصویر ${activeIndex + 1}`} fill sizes="100vw" priority className="object-contain" />
           </div>
           {allImages.length > 1 && (
-            <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-bold text-white" dir="ltr" aria-live="polite">
+            <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-bold text-white" dir="ltr" aria-live="polite" aria-atomic="true">
               {activeIndex + 1} / {allImages.length}
             </span>
           )}

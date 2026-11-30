@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { and, eq, ne, inArray, sql, desc } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
-import { ChevronLeft, ShieldAlert, Sparkles, Droplets, Package, CheckCircle2 } from 'lucide-react';
+import { ChevronLeft, ShieldAlert, Sparkles, Droplets, Package, CheckCircle2, Truck, RotateCcw } from 'lucide-react';
 import { db } from '@/lib/db';
 import { products, orderItems } from '@/db/schema';
 import { formatToman } from '@/lib/currency';
@@ -12,6 +12,7 @@ import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import AddToCartButton from './add-to-cart';
 import ProductGallery from '@/components/product/ProductGallery';
+import ProductSectionNav from '@/components/product/ProductSectionNav';
 import StockNotifyButton from '@/components/product/StockNotifyButton';
 import WishlistButton from '@/components/storefront/WishlistButton';
 import ProductReviews from '@/components/storefront/ProductReviews';
@@ -140,12 +141,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <main className={`fbl-product-detail-main flex-1 ${isPriced ? 'has-purchase-bar' : ''} pb-32 md:pb-12`}>
         <div className="container-custom px-4 md:px-6 py-6">
           
-          <nav className="flex items-center gap-2 text-[11px] text-[#918a95] mb-6 whitespace-nowrap overflow-x-auto">
+          <nav aria-label="مسیر صفحه محصول" className="fbl-product-breadcrumb flex items-center gap-2 text-[11px] text-[#918a95] mb-6 whitespace-nowrap overflow-x-auto">
             <Link href="/" className="hover:text-[#c61d70]">خانه</Link>
             <ChevronLeft size={12} />
             <Link href="/products" className="hover:text-[#c61d70]">محصولات</Link>
             <ChevronLeft size={12} />
-            <span className="text-[#28242b] font-bold truncate">{product.name}</span>
+            <span aria-current="page" className="text-[#28242b] font-bold truncate">{product.name}</span>
           </nav>
 
           <div className="fbl-product-hero grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
@@ -172,7 +173,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 {product.sku && <span className="text-[10px] text-[#918a95]" dir="ltr">SKU: {product.sku}</span>}
               </div>
 
-              {publicDescription && <p className="text-[#77717b] text-sm leading-loose mb-6">{publicDescription}</p>}
+              {publicDescription && <p className="fbl-product-description text-[#77717b] text-sm leading-loose mb-6">{publicDescription}</p>}
 
               <div className="fbl-product-price-card bg-white rounded-2xl border border-[#f0dce7] p-5 md:p-6 mb-6 shadow-[0_12px_34px_rgba(67,35,57,.06)]">
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
@@ -213,6 +214,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> وضعیت موجودی محصول</span>
                   <span className="flex items-center gap-1.5"><ShieldAlert size={13} className="text-[#c61d70]" /> پرداخت از درگاه امن</span>
                 </div>
+                <div className="fbl-product-policy-links" aria-label="اطلاعات ارسال و بازگشت کالا">
+                  <Link href="/policies/shipping" className="fbl-product-policy-link">
+                    <Truck size={16} aria-hidden="true" />
+                    <span>شرایط ارسال</span>
+                    <ChevronLeft size={14} aria-hidden="true" />
+                  </Link>
+                  <Link href="/policies/returns" className="fbl-product-policy-link">
+                    <RotateCcw size={16} aria-hidden="true" />
+                    <span>قوانین بازگشت</span>
+                    <ChevronLeft size={14} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
 
 
@@ -232,14 +245,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
 
-          <nav className="fbl-product-quick-nav" aria-label="دسترسی سریع به اطلاعات محصول">
-            <span className="fbl-product-quick-nav__label">دسترسی سریع</span>
-            {specs.length > 0 && <a href="#product-specifications">مشخصات</a>}
-            {product.ingredients && <a href="#product-ingredients">ترکیبات</a>}
-            {product.usage && <a href="#product-usage">روش استفاده</a>}
-            {product.warnings && <a href="#product-warnings">هشدارها</a>}
-            <a href="#product-reviews">نظرات کاربران</a>
-          </nav>
+          <ProductSectionNav
+            sections={[
+              ...(specs.length > 0 ? [{ id: 'product-specifications', label: 'مشخصات' }] : []),
+              ...(product.ingredients ? [{ id: 'product-ingredients', label: 'ترکیبات' }] : []),
+              ...(product.usage ? [{ id: 'product-usage', label: 'روش استفاده' }] : []),
+              ...(product.warnings ? [{ id: 'product-warnings', label: 'هشدارها' }] : []),
+              { id: 'product-reviews', label: 'دیدگاه‌ها' },
+            ]}
+          />
           <div className="fbl-product-detail-sections mt-12 md:mt-20 max-w-4xl mx-auto space-y-8">
             {specs.length > 0 && (
               <div id="product-specifications" className="fbl-product-info-card bg-white rounded-2xl border border-[#e9e5eb] overflow-hidden shadow-sm">
@@ -284,11 +298,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <div id="product-reviews" className="fbl-product-reviews-anchor"><ProductReviews productId={product.id} /></div>
 
           {relatedProducts.length > 0 && (
-            <section className="mt-16 md:mt-24 border-t border-[#e9e5eb] pt-10">
-              <h2 className="text-xl font-black text-[#28242b] mb-6 text-center">محصولات مشابه</h2>
+            <section className="fbl-related-products mt-16 md:mt-24 border-t border-[#e9e5eb] pt-10" aria-labelledby="fbl-related-title">
+              <h2 id="fbl-related-title" className="fbl-related-products__title text-xl font-black text-[#28242b] mb-6">شاید این محصولات هم برات جالب باشن</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {relatedProducts.map(p => (
-                  <Link key={p.id} href={`/products/${p.slug}`} className="group bg-white rounded-xl border border-[#e9e5eb] overflow-hidden hover:shadow-lg transition-all">
+                  <Link key={p.id} href={`/products/${p.slug}`} className="fbl-related-product-card group bg-white rounded-xl border border-[#e9e5eb] overflow-hidden hover:shadow-lg transition-all">
                     <div className="relative aspect-square bg-[#fafafc]">
                       {getPublicProductImage(p.mainImage) ? (
                         <Image src={getPublicProductImage(p.mainImage)!} alt={p.name} fill sizes="(max-width: 767px) 45vw, (max-width: 1024px) 23vw, 280px" className="object-contain p-3" />

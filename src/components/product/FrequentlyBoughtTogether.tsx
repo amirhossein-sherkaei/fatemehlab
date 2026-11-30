@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import SafeImage from '@/components/product/SafeImage';
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
-import { Check, CheckCheck, ShoppingBag, Sparkles } from 'lucide-react';
+import { Check, CheckCheck, Plus, ShoppingBag, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Product = {
@@ -22,8 +22,9 @@ type FrequentlyBoughtTogetherProps = {
 };
 
 /**
- * FBL Product Commerce Experience V3
- * Complementary products are opt-in. The primary product is never removable.
+ * FBL Product Commerce Experience V4.
+ * The current product is fixed; every complementary product is opt-in.
+ * Cart payload and store actions intentionally remain unchanged.
  */
 export default function FrequentlyBoughtTogether({
   currentProduct,
@@ -32,20 +33,24 @@ export default function FrequentlyBoughtTogether({
   const addBundle = useCartStore((state) => state.addBundle);
   const openCart = useCartStore((state) => state.openCart);
 
-  const recommendations = Array.from(
-    new Map(
-      fbtProducts
-        .filter(
-          (product) =>
-            product.id !== currentProduct.id &&
-            product.price > 0 &&
-            (product.stock ?? 0) > 0,
-        )
-        .map((product) => [product.id, product]),
-    ).values(),
+  const recommendations = useMemo(
+    () =>
+      Array.from(
+        new Map(
+          fbtProducts
+            .filter(
+              (product) =>
+                product.id !== currentProduct.id &&
+                product.price > 0 &&
+                (product.stock ?? 0) > 0,
+            )
+            .map((product) => [product.id, product]),
+        ).values(),
+      ),
+    [currentProduct.id, fbtProducts],
   );
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([currentProduct.id]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const selectedExtras = recommendations.filter((product) => selectedIds.includes(product.id));
   const selectedProducts = [currentProduct, ...selectedExtras];
   const totalPrice = selectedProducts.reduce((sum, product) => sum + product.price, 0);
@@ -69,14 +74,11 @@ export default function FrequentlyBoughtTogether({
 
   const toggleAll = () => {
     setSelectedIds(
-      everyExtraSelected
-        ? [currentProduct.id]
-        : [currentProduct.id, ...recommendations.map((product) => product.id)],
+      everyExtraSelected ? [] : recommendations.map((product) => product.id),
     );
   };
 
   const handleAddBundle = () => {
-    // Add-on products require an explicit customer choice; no preselected upsells.
     if (selectedExtras.length === 0) return;
 
     addBundle(
@@ -95,122 +97,122 @@ export default function FrequentlyBoughtTogether({
   };
 
   return (
-    <section className="fbl-bundle-section" aria-labelledby="fbl-bundle-title">
-      <header className="fbl-bundle-section__header">
-        <div className="fbl-bundle-section__heading">
-          <span className="fbl-bundle-section__eyebrow">
+    <section className="fbl-bundle-section fbl-bundle-v4" aria-labelledby="fbl-bundle-title">
+      <header className="fbl-bundle-v4__header">
+        <div className="fbl-bundle-v4__intro">
+          <span className="fbl-bundle-v4__eyebrow">
             <Sparkles size={14} aria-hidden="true" />
             پیشنهادهای مکمل
           </span>
-          <h2 id="fbl-bundle-title">روتینت را کامل‌تر کن</h2>
-          <p>
-            محصول اصلی ثابت است؛ هر محصول مکملی را که واقعاً نیاز داری، خودت انتخاب کن.
-          </p>
+          <h2 id="fbl-bundle-title">ترکیب دلخواهت را بساز</h2>
+          <p>محصول اصلی انتخاب شده؛ مکمل‌ها کاملاً اختیاری‌اند و فقط با انتخاب تو به جمع اضافه می‌شوند.</p>
         </div>
-        <div className="fbl-bundle-section__header-actions">
-          <span className="fbl-bundle-section__count">
-            {recommendations.length.toLocaleString('fa-IR')} پیشنهاد
+        <div className="fbl-bundle-v4__tools">
+          <span className="fbl-bundle-v4__available-count">
+            {recommendations.length.toLocaleString('fa-IR')} پیشنهاد موجود
           </span>
           {recommendations.length > 1 && (
             <button
               type="button"
-              className="fbl-bundle-select-all"
+              className="fbl-bundle-v4__select-all"
               onClick={toggleAll}
               aria-pressed={everyExtraSelected}
             >
-              <CheckCheck size={14} aria-hidden="true" />
-              {everyExtraSelected ? 'لغو انتخاب مکمل‌ها' : 'انتخاب همه'}
+              <CheckCheck size={15} aria-hidden="true" />
+              {everyExtraSelected ? 'حذف انتخاب‌ها' : 'انتخاب همه'}
             </button>
           )}
         </div>
       </header>
 
-      <div className="fbl-bundle-section__products" role="group" aria-label="انتخاب محصولات مکمل">
-        <div
-          className="fbl-bundle-product is-selected is-main"
-          role="group"
-          aria-label={`${currentProduct.name}، محصول اصلی و ثابت در این ترکیب`}
-        >
-          <span className="fbl-bundle-product__image">
-            <SafeImage
-              src={currentProduct.mainImage}
-              alt=""
-              fill
-              sizes="(max-width: 520px) 72px, 88px"
-              className="object-contain p-2"
-            />
-          </span>
-          <span className="fbl-bundle-product__content">
-            <span className="fbl-bundle-product__kind">محصول اصلی · انتخاب‌شده</span>
-            <span className="fbl-bundle-product__name">{currentProduct.name}</span>
-            <span className="fbl-bundle-product__price">{formatToman(currentProduct.price)}</span>
-          </span>
-          <span className="fbl-bundle-product__selection" aria-hidden="true">
-            <Check size={16} strokeWidth={2.6} />
-          </span>
-        </div>
+      <div className="fbl-bundle-v4__layout">
+        <div className="fbl-bundle-v4__choices" role="group" aria-label="محصول اصلی و مکمل‌های اختیاری">
+          <article className="fbl-bundle-v4__main-product">
+            <span className="fbl-bundle-v4__main-badge">
+              <Check size={13} aria-hidden="true" />
+              محصول اصلی
+            </span>
+            <span className="fbl-bundle-v4__image">
+              <SafeImage
+                src={currentProduct.mainImage}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 76px, 104px"
+                className="object-contain p-2"
+              />
+            </span>
+            <span className="fbl-bundle-v4__product-content">
+              <span className="fbl-bundle-v4__product-role">در این ترکیب ثابت است</span>
+              <span className="fbl-bundle-v4__product-name">{currentProduct.name}</span>
+              <strong className="fbl-bundle-v4__product-price">{formatToman(currentProduct.price)}</strong>
+            </span>
+            <span className="fbl-bundle-v4__fixed-indicator" aria-hidden="true">
+              <Check size={17} />
+            </span>
+          </article>
 
-        {recommendations.map((product) => {
-          const isSelected = selectedIds.includes(product.id);
-          return (
-            <button
-              key={product.id}
-              type="button"
-              onClick={() => toggleSelection(product.id)}
-              aria-pressed={isSelected}
-              aria-label={`${product.name}، ${formatToman(product.price)}، ${
-                isSelected ? 'انتخاب‌شده؛ برای حذف لمس کنید' : 'برای افزودن به ترکیب لمس کنید'
-              }`}
-              className={[
-                'fbl-bundle-product',
-                isSelected ? 'is-selected' : 'is-unselected',
-              ].join(' ')}
-            >
-              <span className="fbl-bundle-product__image">
-                <SafeImage
-                  src={product.mainImage}
-                  alt=""
-                  fill
-                  sizes="(max-width: 520px) 72px, 88px"
-                  className="object-contain p-2"
-                />
-              </span>
-              <span className="fbl-bundle-product__content">
-                <span className="fbl-bundle-product__kind">
-                  {isSelected ? 'به ترکیب اضافه شد' : 'اختیاری · پیشنهاد مکمل'}
+          {recommendations.map((product) => {
+            const isSelected = selectedIds.includes(product.id);
+            return (
+              <button
+                key={product.id}
+                type="button"
+                onClick={() => toggleSelection(product.id)}
+                aria-pressed={isSelected}
+                aria-label={`${product.name}، ${formatToman(product.price)}، ${isSelected ? 'انتخاب شده؛ برای حذف از ترکیب لمس کنید' : 'اختیاری؛ برای افزودن به ترکیب لمس کنید'}`}
+                className={`fbl-bundle-v4__option ${isSelected ? 'is-selected' : ''}`}
+              >
+                <span className="fbl-bundle-v4__image">
+                  <SafeImage
+                    src={product.mainImage}
+                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 76px, 104px"
+                    className="object-contain p-2"
+                  />
                 </span>
-                <span className="fbl-bundle-product__name">{product.name}</span>
-                <span className="fbl-bundle-product__price">{formatToman(product.price)}</span>
-              </span>
-              <span className="fbl-bundle-product__selection" aria-hidden="true">
-                {isSelected ? <Check size={16} strokeWidth={2.6} /> : <span className="fbl-bundle-product__plus">+</span>}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="fbl-bundle-summary" aria-live="polite" aria-atomic="true">
-        <div className="fbl-bundle-summary__total">
-          <span className="fbl-bundle-summary__label">
-            {selectedExtras.length === 0
-              ? 'برای افزودن ترکیب، یک مکمل انتخاب کن'
-              : `${selectedProducts.length.toLocaleString('fa-IR')} محصول انتخاب‌شده`}
-          </span>
-          <strong>{formatToman(totalPrice)}</strong>
-          <span className="fbl-bundle-summary__note">مجموع قیمت محصول اصلی و انتخاب‌های تو</span>
+                <span className="fbl-bundle-v4__product-content">
+                  <span className="fbl-bundle-v4__product-role">
+                    {isSelected ? 'به ترکیب اضافه شده' : 'پیشنهاد اختیاری'}
+                  </span>
+                  <span className="fbl-bundle-v4__product-name">{product.name}</span>
+                  <strong className="fbl-bundle-v4__product-price">{formatToman(product.price)}</strong>
+                </span>
+                <span className="fbl-bundle-v4__toggle" aria-hidden="true">
+                  {isSelected ? <Check size={17} strokeWidth={2.8} /> : <Plus size={17} />}
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <button
-          type="button"
-          onClick={handleAddBundle}
-          disabled={selectedExtras.length === 0}
-          className="fbl-bundle-summary__button"
-        >
-          <ShoppingBag size={19} aria-hidden="true" />
-          {selectedExtras.length === 0
-            ? 'ابتدا یک مکمل انتخاب کن'
-            : 'افزودن ترکیب به سبد خرید'}
-        </button>
+
+        <aside className="fbl-bundle-v4__summary" aria-label="خلاصه ترکیب انتخابی">
+          <div className="fbl-bundle-v4__summary-top">
+            <span className="fbl-bundle-v4__summary-caption">خلاصه انتخاب تو</span>
+            <span className="fbl-bundle-v4__summary-count" aria-live="polite" aria-atomic="true">
+              {(selectedExtras.length + 1).toLocaleString('fa-IR')} محصول
+            </span>
+          </div>
+          <div className="fbl-bundle-v4__summary-total" aria-live="polite" aria-atomic="true">
+            <span>مجموع قیمت</span>
+            <strong>{formatToman(totalPrice)}</strong>
+          </div>
+          <p className="fbl-bundle-v4__summary-note">
+            {selectedExtras.length === 0
+              ? 'در حال حاضر فقط محصول اصلی در انتخاب توست.'
+              : `${selectedExtras.length.toLocaleString('fa-IR')} محصول مکمل به انتخابت اضافه شده است.`}
+          </p>
+          <button
+            type="button"
+            onClick={handleAddBundle}
+            disabled={selectedExtras.length === 0}
+            className="fbl-bundle-v4__submit"
+          >
+            <ShoppingBag size={19} aria-hidden="true" />
+            {selectedExtras.length === 0 ? 'انتخاب یک مکمل برای ادامه' : 'افزودن ترکیب به سبد خرید'}
+          </button>
+          <span className="fbl-bundle-v4__disclaimer">هیچ محصول مکملی بدون انتخاب تو اضافه نمی‌شود.</span>
+        </aside>
       </div>
     </section>
   );
