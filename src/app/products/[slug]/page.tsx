@@ -24,6 +24,7 @@ import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import AddToCartButton from './add-to-cart';
 import ProductGallery from '@/components/product/ProductGallery';
+import ProductComparison from '@/components/product/ProductComparison';
 import ProductSectionNav from '@/components/product/ProductSectionNav';
 import StockNotifyButton from '@/components/product/StockNotifyButton';
 import WishlistButton from '@/components/storefront/WishlistButton';
@@ -34,6 +35,25 @@ import RecentlyViewedTracker from '@/components/storefront/RecentlyViewedTracker
 
 function safeJsonLd(value: unknown) {
   return (JSON.stringify(value) ?? 'null').replace(/</g, '\\u003c');
+}
+
+
+type PublicComparisonSpecification = { key: string; value: string };
+
+function normalizeComparisonKey(value: string) {
+  return value.trim().replace(/[\u064A\u0649]/g, 'ی').replace(/\u0643/g, 'ک').replace(/\s+/g, ' ').toLocaleLowerCase('fa-IR');
+}
+
+function toPublicComparisonSpecifications(value: unknown): PublicComparisonSpecification[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const record = item as Record<string, unknown>;
+    const key = typeof record.key === 'string' ? record.key.trim() : '';
+    const rawValue = record.value;
+    const text = typeof rawValue === 'string' || typeof rawValue === 'number' ? String(rawValue).trim() : '';
+    return key && text ? [{ key, value: text }] : [];
+  });
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -122,11 +142,49 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ],
   };
 
-  const relatedProducts = await db.select().from(products)
+  // Fetch a small pool for discovery and compare. The visible related rail stays capped at four.
+  const relatedProductPool = await db.select().from(products)
     .where(and(eq(products.status, 'published'), ne(products.id, product.id)))
-    .limit(4);
+    .limit(12);
+  const relatedProducts = relatedProductPool.slice(0, 4);
   const specs = Array.isArray(product.specifications) ? product.specifications : [];
   const hasProductDetails = specs.length > 0 || Boolean(product.ingredients || product.usage || product.warnings);
+
+  // Only surface comparison candidates that share at least two registered spec keys
+  // with the current product. This avoids presenting unrelated catalog items as peers.
+  const comparisonSpecifications = toPublicComparisonSpecifications(product.specifications);
+  const currentSpecKeys = new Set(comparisonSpecifications.map((specification) => normalizeComparisonKey(specification.key)));
+  const comparisonCurrentProduct = {
+    id: product.id,
+    name: product.name,
+    image: publicMainImage,
+    brand: product.brand || null,
+    price: Number(product.price || 0),
+    stock: Number(product.stock || 0),
+    skinType: product.skinType || null,
+    countryOfOrigin: product.countryOfOrigin || null,
+    specifications: comparisonSpecifications,
+  };
+  const comparisonCandidates = relatedProductPool.map((candidate) => {
+    const candidateSpecifications = toPublicComparisonSpecifications(candidate.specifications);
+    const candidateSpecKeys = new Set(candidateSpecifications.map((specification) => normalizeComparisonKey(specification.key)));
+    const sharedSpecificationCount = Array.from(currentSpecKeys).filter((key) => candidateSpecKeys.has(key)).length;
+    return {
+      id: candidate.id,
+      name: candidate.name,
+      image: getPublicProductImage(candidate.mainImage),
+      brand: candidate.brand || null,
+      price: Number(candidate.price || 0),
+      stock: Number(candidate.stock || 0),
+      skinType: candidate.skinType || null,
+      countryOfOrigin: candidate.countryOfOrigin || null,
+      specifications: candidateSpecifications,
+      sharedSpecificationCount,
+    };
+  }).filter((candidate) => candidate.sharedSpecificationCount >= 2)
+    .sort((left, right) => right.sharedSpecificationCount - left.sharedSpecificationCount)
+    .slice(0, 8)
+    .map(({ sharedSpecificationCount, ...candidate }) => candidate);
 
   // Keep the existing co-purchase discovery logic and its graceful fallback intact.
   let fbtProducts: any[] = [];
@@ -171,10 +229,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ...(product.usage ? [{ id: 'product-usage', label: 'روش استفاده' }] : []),
     ...(product.warnings ? [{ id: 'product-warnings', label: 'هشدارها' }] : []),
     { id: 'product-reviews', label: 'دیدگاه‌ها' },
+    ...(comparisonCandidates.length > 0 ? [{ id: 'product-comparison', label: 'مقایسه' }] : []),
   ];
 
   return (
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 min-h-screen flex flex-col">
+    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
@@ -447,6 +506,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <section className="fbl-v7-cross-sell" aria-label="محصولات پیشنهادی فروشگاه">
               <FrequentlyBoughtTogether key={product.id} currentProduct={product} fbtProducts={fbtProducts} />
             </section>
+          )}
+
+          {comparisonCandidates.length > 0 && (
+            <ProductComparison
+              currentProduct={comparisonCurrentProduct}
+              candidates={comparisonCandidates}
+            />
           )}
 
           {relatedProducts.length > 0 && (
