@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, ImageOff, X, ZoomIn } from 'lucide-react';
 
@@ -13,11 +13,14 @@ type ProductGalleryProps = {
 export default function ProductGallery({ mainImage, gallery, name }: ProductGalleryProps) {
   const allImages = useMemo(
     () => Array.from(new Set([mainImage, ...(gallery || [])].filter((value): value is string => Boolean(value)))),
-    [mainImage, gallery]
+    [mainImage, gallery],
   );
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const zoomButtonRef = useRef<HTMLButtonElement>(null);
   const activeImage = allImages[activeIndex] || null;
 
   useEffect(() => {
@@ -27,45 +30,81 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
 
   useEffect(() => {
     if (!isLightboxOpen) return;
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsLightboxOpen(false);
-      if (event.key === 'ArrowRight') setActiveIndex((current) => (current + 1) % allImages.length);
-      if (event.key === 'ArrowLeft') setActiveIndex((current) => (current - 1 + allImages.length) % allImages.length);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsLightboxOpen(false);
+      }
+      if (event.key === 'ArrowRight' && allImages.length > 1) {
+        event.preventDefault();
+        setActiveIndex((current) => (current + 1) % allImages.length);
+      }
+      if (event.key === 'ArrowLeft' && allImages.length > 1) {
+        event.preventDefault();
+        setActiveIndex((current) => (current - 1 + allImages.length) % allImages.length);
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'),
+        ).filter((element) => element.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      zoomButtonRef.current?.focus();
     };
   }, [isLightboxOpen, allImages.length]);
 
-  const previousImage = () => setActiveIndex((current) => (current - 1 + allImages.length) % allImages.length);
-  const nextImage = () => setActiveIndex((current) => (current + 1) % allImages.length);
+  const previousImage = () => {
+    if (allImages.length < 2) return;
+    setActiveIndex((current) => (current - 1 + allImages.length) % allImages.length);
+  };
 
-  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+  const nextImage = () => {
+    if (allImages.length < 2) return;
+    setActiveIndex((current) => (current + 1) % allImages.length);
+  };
+
+  const handleTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
   };
 
-  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
     const start = touchStartX.current;
     const end = event.changedTouches[0]?.clientX;
     touchStartX.current = null;
     if (start === null || typeof end !== 'number' || allImages.length < 2) return;
     const delta = end - start;
-    if (Math.abs(delta) < 42) return;
+    if (Math.abs(delta) < 44) return;
     if (delta > 0) previousImage();
     else nextImage();
   };
 
   if (!activeImage) {
     return (
-      <div className="fl-gallery-main grid place-items-center" role="img" aria-label={`تصویر ${name} هنوز ثبت نشده است`}>
+      <div className="fl-gallery-main fbl-gallery-stage grid place-items-center" role="img" aria-label={`تصویر ${name} هنوز ثبت نشده است`}>
         <div className="flex flex-col items-center gap-3 text-[#c18aa7]">
-          <span className="grid h-16 w-16 place-items-center rounded-2xl border border-[#f0dce7] bg-white"><ImageOff size={25} strokeWidth={1.5} /></span>
+          <span className="grid h-16 w-16 place-items-center rounded-2xl border border-[#f0dce7] bg-white">
+            <ImageOff size={25} strokeWidth={1.5} />
+          </span>
           <span className="text-[11px]">تصویر این محصول هنوز ثبت نشده است</span>
         </div>
       </div>
@@ -74,39 +113,55 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
 
   return (
     <>
-      <section className="space-y-3" aria-label={`گالری تصاویر ${name}`}>
+      <section className="fbl-product-gallery space-y-3" aria-label={`گالری تصاویر ${name}`}>
         <div
-          className="fl-gallery-main group"
+          className="fl-gallery-main fbl-gallery-stage group"
+          role="group"
+          aria-label={`تصویر ${activeIndex + 1} از ${allImages.length}`}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          aria-roledescription="گالری تصاویر"
         >
           <Image
             key={activeImage}
             src={activeImage}
             alt={`${name}، تصویر ${activeIndex + 1}`}
             fill
-
             priority={activeIndex === 0}
-            sizes="(max-width: 900px) 100vw, 50vw"
-            className="object-contain p-5 md:p-8 transition-transform duration-500 group-hover:scale-[1.025]"
+            sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1200px) 48vw, 560px"
+            className="fbl-gallery-stage__image object-contain p-5 md:p-8 transition-transform duration-500 group-hover:scale-[1.018]"
           />
+
           <button
+            ref={zoomButtonRef}
             type="button"
             onClick={() => setIsLightboxOpen(true)}
-            className="absolute bottom-3 left-3 z-10 inline-flex h-10 items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 text-xs font-bold text-[#6d5664] shadow-sm backdrop-blur transition hover:bg-white hover:text-[#c61d70]"
-            aria-label="بزرگ‌نمایی تصویر محصول"
+            className="fbl-gallery-zoom absolute bottom-3 left-3 z-10 inline-flex h-11 items-center gap-2 rounded-full border border-white/90 bg-white/95 px-4 text-xs font-bold text-[#6d5664] shadow-sm backdrop-blur transition hover:bg-white hover:text-[#c61d70]"
+            aria-label="باز کردن تصویر محصول در اندازه بزرگ"
           >
-            <ZoomIn size={16} /> بزرگ‌نمایی
+            <ZoomIn size={17} aria-hidden="true" />
+            بزرگ‌نمایی
           </button>
+
           {allImages.length > 1 && (
             <>
-              <button type="button" onClick={previousImage} className="absolute right-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-[#6d5664] shadow-sm backdrop-blur transition hover:text-[#c61d70]" aria-label="تصویر قبلی">
-                <ChevronRight size={18} />
+              <button
+                type="button"
+                onClick={previousImage}
+                className="fbl-gallery-arrow fbl-gallery-arrow--previous absolute right-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/90 bg-white/95 text-[#6d5664] shadow-sm backdrop-blur transition hover:text-[#c61d70]"
+                aria-label="نمایش تصویر قبلی"
+              >
+                <ChevronRight size={20} aria-hidden="true" />
               </button>
-              <button type="button" onClick={nextImage} className="absolute left-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-[#6d5664] shadow-sm backdrop-blur transition hover:text-[#c61d70]" aria-label="تصویر بعدی">
-                <ChevronLeft size={18} />
+              <button
+                type="button"
+                onClick={nextImage}
+                className="fbl-gallery-arrow fbl-gallery-arrow--next absolute left-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/90 bg-white/95 text-[#6d5664] shadow-sm backdrop-blur transition hover:text-[#c61d70]"
+                aria-label="نمایش تصویر بعدی"
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
               </button>
-              <span className="absolute bottom-4 right-3 z-10 rounded-full bg-[#28242b]/65 px-2.5 py-1 text-[10px] font-bold text-white" dir="ltr">
+              <span className="fbl-gallery-counter absolute bottom-4 right-3 z-10 rounded-full bg-[#28242b]/70 px-3 py-1.5 text-[10px] font-bold text-white" dir="ltr" aria-live="polite">
                 {activeIndex + 1} / {allImages.length}
               </span>
             </>
@@ -114,17 +169,17 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
         </div>
 
         {allImages.length > 1 && (
-          <div className="fl-gallery-thumbs" aria-label="انتخاب تصویر محصول">
+          <div className="fl-gallery-thumbs fbl-gallery-thumbs" aria-label="انتخاب تصویر محصول">
             {allImages.map((image, index) => (
               <button
                 key={image}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                className={`fl-gallery-thumb relative ${activeIndex === index ? 'is-active' : ''}`}
+                className={`fl-gallery-thumb fbl-gallery-thumb relative ${activeIndex === index ? 'is-active' : ''}`}
                 aria-label={`نمایش تصویر شماره ${index + 1}`}
                 aria-pressed={activeIndex === index}
               >
-                <Image src={image} alt="" fill sizes="70px" className="object-contain p-1" />
+                <Image src={image} alt="" fill sizes="76px" className="object-contain p-1" />
               </button>
             ))}
           </div>
@@ -132,20 +187,51 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
       </section>
 
       {isLightboxOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 p-3 backdrop-blur-sm md:p-6" role="dialog" aria-modal="true" aria-label={`نمایش تصاویر ${name}`} onClick={() => setIsLightboxOpen(false)}>
-          <button type="button" onClick={() => setIsLightboxOpen(false)} className="absolute right-4 top-4 z-20 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20" aria-label="بستن تصویر">
-            <X size={22} />
+        <div
+          ref={dialogRef}
+          className="fbl-gallery-lightbox fixed inset-0 z-[200] flex items-center justify-center bg-[#17131a]/[.97] p-3 backdrop-blur-md md:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`نمایش تصاویر ${name}`}
+          onClick={() => setIsLightboxOpen(false)}
+        >
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={() => setIsLightboxOpen(false)}
+            className="absolute right-4 top-4 z-20 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            aria-label="بستن نمایشگر تصویر"
+          >
+            <X size={23} aria-hidden="true" />
           </button>
           {allImages.length > 1 && (
             <>
-              <button type="button" onClick={(event) => { event.stopPropagation(); previousImage(); }} className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 md:right-8" aria-label="تصویر قبلی"><ChevronRight size={22} /></button>
-              <button type="button" onClick={(event) => { event.stopPropagation(); nextImage(); }} className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 md:left-8" aria-label="تصویر بعدی"><ChevronLeft size={22} /></button>
+              <button
+                type="button"
+                onClick={(event) => { event.stopPropagation(); previousImage(); }}
+                className="absolute right-3 top-1/2 z-20 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 md:right-8"
+                aria-label="تصویر قبلی"
+              >
+                <ChevronRight size={23} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={(event) => { event.stopPropagation(); nextImage(); }}
+                className="absolute left-3 top-1/2 z-20 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 md:left-8"
+                aria-label="تصویر بعدی"
+              >
+                <ChevronLeft size={23} aria-hidden="true" />
+              </button>
             </>
           )}
           <div className="relative h-[82dvh] w-full max-w-5xl" onClick={(event) => event.stopPropagation()}>
-            <Image src={activeImage} alt={name} fill sizes="100vw" priority className="object-contain"  />
+            <Image src={activeImage} alt={`${name}، تصویر ${activeIndex + 1}`} fill sizes="100vw" priority className="object-contain" />
           </div>
-          {allImages.length > 1 && <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white" dir="ltr">{activeIndex + 1} / {allImages.length}</span>}
+          {allImages.length > 1 && (
+            <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-bold text-white" dir="ltr" aria-live="polite">
+              {activeIndex + 1} / {allImages.length}
+            </span>
+          )}
         </div>
       )}
     </>

@@ -65,6 +65,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const discountPercent = hasDiscount && product.compareAtPrice
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : 0;
+  const savingsAmount = hasDiscount && product.compareAtPrice
+    ? product.compareAtPrice - product.price
+    : 0;
   const publicDescription = getPublicProductDescription(product.description);
   const publicMainImage = getPublicProductImage(product.mainImage);
   const publicGallery = (product.gallery || []).map((img) => getPublicProductImage(img)).filter((img): img is string => Boolean(img));
@@ -145,7 +148,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <span className="text-[#28242b] font-bold truncate">{product.name}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+          <div className="fbl-product-hero grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
             {/* گالری تعاملی محصول */}
             <ProductGallery
               key={product.id}
@@ -156,13 +159,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
 
             {/* اطلاعات و خرید */}
-            <div className="flex flex-col">
+            <div className="fbl-product-information flex flex-col">
               {product.brand && (
-                <span className="text-[11px] font-bold text-[#c61d70] mb-2">{product.brand}</span>
+                <span className="fbl-product-brand text-[11px] font-bold text-[#c61d70] mb-2">{product.brand}</span>
               )}
-              <h1 className="text-2xl md:text-4xl font-black text-[#28242b] leading-[1.4] mb-3">{product.name}</h1>
+              <h1 className="fbl-product-title text-2xl md:text-4xl font-black text-[#28242b] leading-[1.4] mb-3">{product.name}</h1>
               
-              <div className="flex items-center gap-3 mb-4">
+              <div className="fbl-product-status-row flex items-center gap-3 mb-4">
                 <span className={`text-[10px] font-black px-3 py-1.5 rounded-md flex items-center gap-1 ${isAvailable ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
                   {isAvailable ? <><CheckCircle2 size={12} /> موجود در انبار</> : 'ناموجود'}
                 </span>
@@ -171,12 +174,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
               {publicDescription && <p className="text-[#77717b] text-sm leading-loose mb-6">{publicDescription}</p>}
 
-              <div className="bg-white rounded-2xl border border-[#f0dce7] p-5 md:p-6 mb-6 shadow-[0_12px_34px_rgba(67,35,57,.06)]">
+              <div className="fbl-product-price-card bg-white rounded-2xl border border-[#f0dce7] p-5 md:p-6 mb-6 shadow-[0_12px_34px_rgba(67,35,57,.06)]">
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
                   <div>
                     <span className="block text-xs text-[#918a95] mb-2">قیمت نهایی محصول</span>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="text-2xl md:text-3xl font-black text-[#28242b]">
+                      <span className="fbl-product-current-price text-2xl md:text-3xl font-black text-[#28242b]">
                         {isPriced ? formatToman(product.price) : 'به زودی'}
                       </span>
                       {hasDiscount && product.compareAtPrice && (
@@ -187,12 +190,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     </div>
                   </div>
                   {hasDiscount && (
-                    <span className="inline-flex items-center rounded-full bg-[#fff0f7] px-3 py-1.5 text-xs font-black text-[#c61d70]">
-                      {discountPercent.toLocaleString('fa-IR')}٪ تخفیف
-                    </span>
+                    <div className="fbl-product-discount-stack">
+                      <span className="inline-flex items-center rounded-full bg-[#fff0f7] px-3 py-1.5 text-xs font-black text-[#c61d70]">
+                        {discountPercent.toLocaleString('fa-IR')}٪ تخفیف
+                      </span>
+                      <span className="fbl-product-savings-note">
+                        صرفه‌جویی {formatToman(savingsAmount)}
+                      </span>
+                    </div>
                   )}
                 </div>
-                <div className="hidden md:grid gap-3">
+                <div className="fbl-product-actions hidden md:grid gap-3">
                   <div className="w-full min-w-0">
                     {isAvailable ? <AddToCartButton product={product} /> : <StockNotifyButton productId={product.id} />}
                   </div>
@@ -201,7 +209,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     <ShareButton title={product.name} />
                   </div>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#f1e9ef] pt-4 text-[10px] font-medium text-[#77717b]">
+                <div className="fbl-product-assurance mt-4 grid grid-cols-2 gap-2 border-t border-[#f1e9ef] pt-4 text-[10px] font-medium text-[#77717b]">
                   <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> وضعیت موجودی محصول</span>
                   <span className="flex items-center gap-1.5"><ShieldAlert size={13} className="text-[#c61d70]" /> پرداخت از درگاه امن</span>
                 </div>
@@ -224,9 +232,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
 
+          <nav className="fbl-product-quick-nav" aria-label="دسترسی سریع به اطلاعات محصول">
+            <span className="fbl-product-quick-nav__label">دسترسی سریع</span>
+            {specs.length > 0 && <a href="#product-specifications">مشخصات</a>}
+            {product.ingredients && <a href="#product-ingredients">ترکیبات</a>}
+            {product.usage && <a href="#product-usage">روش استفاده</a>}
+            {product.warnings && <a href="#product-warnings">هشدارها</a>}
+            <a href="#product-reviews">نظرات کاربران</a>
+          </nav>
           <div className="fbl-product-detail-sections mt-12 md:mt-20 max-w-4xl mx-auto space-y-8">
             {specs.length > 0 && (
-              <div className="bg-white rounded-2xl border border-[#e9e5eb] overflow-hidden shadow-sm">
+              <div id="product-specifications" className="fbl-product-info-card bg-white rounded-2xl border border-[#e9e5eb] overflow-hidden shadow-sm">
                 <div className="p-4 border-b border-[#e9e5eb] bg-[#fafafc]">
                   <h3 className="text-sm font-black text-[#28242b]">مشخصات محصول</h3>
                 </div>
@@ -242,21 +258,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             )}
 
             {product.ingredients && (
-              <div className="fbl-product-info-card bg-white rounded-2xl border border-[#e9e5eb] p-6 shadow-sm">
+              <div id="product-ingredients" className="fbl-product-info-card bg-white rounded-2xl border border-[#e9e5eb] p-6 shadow-sm">
                 <h3 className="text-sm font-black text-[#28242b] mb-3 flex items-center gap-2"><Droplets size={16} className="text-[#c61d70]" /> ترکیبات</h3>
                 <p className="text-xs leading-loose text-[#77717b]">{product.ingredients}</p>
               </div>
             )}
 
             {product.usage && (
-              <div className="fbl-product-info-card bg-white rounded-2xl border border-[#e9e5eb] p-6 shadow-sm">
+              <div id="product-usage" className="fbl-product-info-card bg-white rounded-2xl border border-[#e9e5eb] p-6 shadow-sm">
                 <h3 className="text-sm font-black text-[#28242b] mb-3 flex items-center gap-2"><Sparkles size={16} className="text-[#c61d70]" /> روش استفاده</h3>
                 <p className="text-xs leading-loose text-[#77717b]">{product.usage}</p>
               </div>
             )}
 
             {product.warnings && (
-              <div className="fbl-product-info-card fbl-product-info-card--warning bg-amber-50 rounded-2xl border border-amber-200 p-6 shadow-sm">
+              <div id="product-warnings" className="fbl-product-info-card fbl-product-info-card--warning bg-amber-50 rounded-2xl border border-amber-200 p-6 shadow-sm">
                 <h3 className="text-sm font-black text-amber-800 mb-3 flex items-center gap-2"><ShieldAlert size={16} /> هشدارهای ایمنی</h3>
                 <p className="text-xs leading-loose text-amber-900/80">{product.warnings}</p>
               </div>
@@ -265,7 +281,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           <FrequentlyBoughtTogether key={product.id} currentProduct={product} fbtProducts={fbtProducts} />
 
-          <ProductReviews productId={product.id} />
+          <div id="product-reviews" className="fbl-product-reviews-anchor"><ProductReviews productId={product.id} /></div>
 
           {relatedProducts.length > 0 && (
             <section className="mt-16 md:mt-24 border-t border-[#e9e5eb] pt-10">
