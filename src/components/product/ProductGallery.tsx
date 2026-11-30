@@ -9,7 +9,7 @@ import {
   type TouchEvent as ReactTouchEvent,
 } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ImageOff, X, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from 'lucide-react';
 
 type ProductGalleryProps = {
   mainImage: string | null;
@@ -17,10 +17,15 @@ type ProductGalleryProps = {
   name: string;
 };
 
+type TouchPoint = {
+  x: number;
+  y: number;
+};
+
 /**
- * FBL Product Gallery V5.
- * Keeps the existing product image sources and adds direct image selection
- * inside the lightbox, safer focus handling, keyboard navigation and touch swipes.
+ * FBL Product Gallery V6 — image-first editorial gallery.
+ * Image sources, swipe direction, keyboard controls and focus behavior are
+ * intentionally kept client-side; no image URL or commerce data is changed.
  */
 export default function ProductGallery({ mainImage, gallery, name }: ProductGalleryProps) {
   const allImages = useMemo(
@@ -32,7 +37,7 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
-  const touchStartX = useRef<number | null>(null);
+  const touchStartRef = useRef<TouchPoint | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const zoomButtonRef = useRef<HTMLButtonElement>(null);
@@ -41,6 +46,7 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
   const lightboxThumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeImage = allImages[activeIndex] || null;
+  const imageCountLabel = `${(activeIndex + 1).toLocaleString('fa-IR')} از ${allImages.length.toLocaleString('fa-IR')}`;
 
   useEffect(() => {
     setActiveIndex(0);
@@ -53,9 +59,9 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
     const activeThumbnail = thumbnailRefs.current[activeIndex];
     if (!activeThumbnail) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     activeThumbnail.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      behavior: reducedMotion ? 'auto' : 'smooth',
       block: 'nearest',
       inline: 'nearest',
     });
@@ -121,20 +127,18 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
       const previousFocus = previousFocusRef.current;
       if (previousFocus?.isConnected) previousFocus.focus();
       else zoomButtonRef.current?.focus();
-
       previousFocusRef.current = null;
     };
-  }, [isLightboxOpen, imageSignature]);
+  }, [isLightboxOpen, imageSignature, allImages.length]);
 
   useEffect(() => {
     if (!isLightboxOpen) return;
-
     const activeThumbnail = lightboxThumbnailRefs.current[activeIndex];
     if (!activeThumbnail) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     activeThumbnail.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      behavior: reducedMotion ? 'auto' : 'smooth',
       block: 'nearest',
       inline: 'nearest',
     });
@@ -151,8 +155,7 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
   };
 
   const openLightbox = () => {
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setIsLightboxOpen(true);
   };
 
@@ -160,242 +163,209 @@ export default function ProductGallery({ mainImage, gallery, name }: ProductGall
 
   const handleStageKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || allImages.length < 2) return;
-
     if (event.key === 'ArrowRight') {
       event.preventDefault();
       previousImage();
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
       nextImage();
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openLightbox();
     }
   };
 
   const handleTouchStart = (event: ReactTouchEvent<HTMLElement>) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
+    const touch = event.touches[0];
+    touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
   };
 
   const handleTouchEnd = (event: ReactTouchEvent<HTMLElement>) => {
-    const start = touchStartX.current;
-    const end = event.changedTouches[0]?.clientX;
-    touchStartX.current = null;
+    const start = touchStartRef.current;
+    const touch = event.changedTouches[0];
+    touchStartRef.current = null;
+    if (!start || !touch || allImages.length < 2) return;
 
-    if (start === null || typeof end !== 'number' || allImages.length < 2) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 46 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
 
-    const delta = end - start;
-    if (Math.abs(delta) < 44) return;
-
-    if (delta > 0) previousImage();
+    if (deltaX > 0) previousImage();
     else nextImage();
   };
 
   if (!activeImage) {
     return (
-      <div
-        className="fl-gallery-main fbl-gallery-stage fbl-gallery-stage--empty fbl-gallery-stage--v5"
-        role="img"
-        aria-label={`تصویر ${name} هنوز ثبت نشده است`}
-      >
-        <div className="fbl-gallery-empty-state">
-          <span className="fbl-gallery-empty-state__icon">
-            <ImageOff size={25} strokeWidth={1.5} />
-          </span>
-          <span>تصویر این محصول هنوز ثبت نشده است</span>
+      <section className="fbl-v6-gallery fbl-v6-gallery--empty" aria-label={`گالری ${name}`}>
+        <div className="fbl-v6-gallery__empty-state" role="img" aria-label={`تصویر ${name} هنوز ثبت نشده است`}>
+          <span className="fbl-v6-gallery__empty-icon"><ImageOff size={28} strokeWidth={1.4} /></span>
+          <strong>تصویر این محصول هنوز ثبت نشده است</strong>
+          <span>تصاویر محصول پس از ثبت در این بخش نمایش داده می‌شوند.</span>
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
     <>
-      <section className="fbl-product-gallery fbl-gallery-v4 fbl-gallery-v5" aria-label={`گالری تصاویر ${name}`}>
-        <div className="fbl-gallery-v4__topline fbl-gallery-v5__topline">
-          <span>گالری محصول</span>
-          <span>
-            {allImages.length.toLocaleString('fa-IR')} تصویر
-            {allImages.length > 1 ? ' · انتخاب تصویر دلخواه' : ''}
-          </span>
+      <section className="fbl-v6-gallery" aria-label={`گالری تصاویر ${name}`}>
+        <div className="fbl-v6-gallery__heading">
+          <span className="fbl-v6-gallery__eyebrow">VISUAL DETAILS</span>
+          <span className="fbl-v6-gallery__count">{allImages.length.toLocaleString('fa-IR')} تصویر محصول</span>
         </div>
 
-        <div
-          id="fbl-product-gallery-stage"
-          className="fl-gallery-main fbl-gallery-stage fbl-gallery-stage--v4 fbl-gallery-stage--v5 group"
-          role="group"
-          tabIndex={0}
-          aria-label={`تصویر ${activeIndex + 1} از ${allImages.length}. برای جابه‌جایی از کلیدهای جهت‌نما استفاده کن.`}
-          aria-roledescription="گالری تصاویر"
-          aria-keyshortcuts="ArrowLeft ArrowRight"
-          onKeyDown={handleStageKeyDown}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <Image
-            key={activeImage}
-            src={activeImage}
-            alt={`${name}، تصویر ${activeIndex + 1}`}
-            fill
-            priority={activeIndex === 0}
-            sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1200px) 48vw, 600px"
-            draggable={false}
-            className="fbl-gallery-stage__image fbl-gallery-stage__image--v5 object-contain transition-transform duration-500 group-hover:scale-[1.012]"
-          />
+        <div className="fbl-v6-gallery__layout">
+          <div className="fbl-v6-gallery__stage-wrap">
+            <div
+              id="fbl-product-gallery-stage"
+              className="fbl-v6-gallery__stage"
+              role="group"
+              tabIndex={0}
+              aria-label={`تصویر ${imageCountLabel}. برای جابه‌جایی از کلیدهای جهت‌نما استفاده کن.`}
+              aria-roledescription="گالری تصاویر"
+              aria-keyshortcuts="ArrowLeft ArrowRight Enter"
+              onKeyDown={handleStageKeyDown}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <div className="fbl-v6-gallery__stage-wash" aria-hidden="true" />
+              <Image
+                key={activeImage}
+                src={activeImage}
+                alt={`${name}، تصویر ${activeIndex + 1}`}
+                fill
+                priority={activeIndex === 0}
+                sizes="(max-width: 767px) calc(100vw - 28px), (max-width: 1100px) 52vw, 660px"
+                draggable={false}
+                className="fbl-v6-gallery__image"
+              />
 
-          <button
-            ref={zoomButtonRef}
-            type="button"
-            onClick={openLightbox}
-            className="fbl-gallery-v4__zoom fbl-gallery-v5__zoom"
-            aria-label="باز کردن گالری تصاویر در اندازه بزرگ"
-            aria-haspopup="dialog"
-          >
-            <ZoomIn size={17} aria-hidden="true" />
-            <span>مشاهدهٔ بزرگ‌تر</span>
-          </button>
+              <div className="fbl-v6-gallery__stage-topline" aria-hidden="true">
+                <span>PRODUCT VIEW</span>
+                <span>{imageCountLabel}</span>
+              </div>
+
+              <button
+                ref={zoomButtonRef}
+                type="button"
+                onClick={openLightbox}
+                className="fbl-v6-gallery__zoom"
+                aria-label="باز کردن نمایشگر بزرگ تصاویر محصول"
+                aria-haspopup="dialog"
+              >
+                <Maximize2 size={17} aria-hidden="true" />
+                <span>بزرگ‌نمایی تصویر</span>
+              </button>
+
+              {allImages.length > 1 && (
+                <>
+                  <button type="button" onClick={previousImage} className="fbl-v6-gallery__arrow is-previous" aria-label="نمایش تصویر قبلی">
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                  <button type="button" onClick={nextImage} className="fbl-v6-gallery__arrow is-next" aria-label="نمایش تصویر بعدی">
+                    <ChevronLeft size={20} aria-hidden="true" />
+                  </button>
+                  <div className="fbl-v6-gallery__progress" aria-hidden="true">
+                    <span style={{ width: `${((activeIndex + 1) / allImages.length) * 100}%` }} />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
 
           {allImages.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={previousImage}
-                className="fbl-gallery-arrow fbl-gallery-arrow--previous fbl-gallery-v5__arrow"
-                aria-label="نمایش تصویر قبلی"
-              >
-                <ChevronRight size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={nextImage}
-                className="fbl-gallery-arrow fbl-gallery-arrow--next fbl-gallery-v5__arrow"
-                aria-label="نمایش تصویر بعدی"
-              >
-                <ChevronLeft size={20} aria-hidden="true" />
-              </button>
-              <span className="fbl-gallery-v4__counter fbl-gallery-v5__counter" dir="ltr" aria-live="polite" aria-atomic="true">
-                {activeIndex + 1} / {allImages.length}
-              </span>
-            </>
+            <div className="fbl-v6-gallery__thumb-rail" role="group" aria-label="انتخاب مستقیم تصویر محصول">
+              {allImages.map((image, index) => (
+                <button
+                  key={image}
+                  ref={(element) => { thumbnailRefs.current[index] = element; }}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  className={`fbl-v6-gallery__thumb ${activeIndex === index ? 'is-active' : ''}`}
+                  aria-label={`نمایش تصویر ${index + 1} از ${allImages.length}`}
+                  aria-pressed={activeIndex === index}
+                  aria-controls="fbl-product-gallery-stage"
+                >
+                  <Image src={image} alt="" fill sizes="(max-width: 767px) 68px, 76px" className="fbl-v6-gallery__thumb-image" draggable={false} />
+                  <span className="fbl-v6-gallery__thumb-number">{(index + 1).toLocaleString('fa-IR')}</span>
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
-        {allImages.length > 1 && (
-          <div className="fbl-gallery-v4__thumbs fbl-gallery-v5__thumbs" role="group" aria-label="انتخاب تصویر محصول">
-            {allImages.map((image, index) => (
-              <button
-                key={image}
-                ref={(element) => { thumbnailRefs.current[index] = element; }}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                className={`fbl-gallery-v4__thumb fbl-gallery-v5__thumb ${activeIndex === index ? 'is-active' : ''}`}
-                aria-label={`نمایش تصویر ${index + 1} از ${allImages.length}`}
-                aria-pressed={activeIndex === index}
-                aria-controls="fbl-product-gallery-stage"
-              >
-                <Image
-                  src={image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 767px) 72px, 84px"
-                  className="object-contain p-1"
-                  draggable={false}
-                />
-              </button>
-            ))}
-          </div>
-        )}
-
-        <p className="fbl-gallery-v4__hint fbl-gallery-v5__hint">
-          {allImages.length > 1
-            ? 'برای بررسی جزئیات، تصویر را انتخاب کن یا آن را بزرگ‌نمایی کن.'
-            : 'برای بررسی جزئیات، تصویر محصول را بزرگ‌نمایی کن.'}
-        </p>
+        <div className="fbl-v6-gallery__caption">
+          <span className="fbl-v6-gallery__caption-mark" aria-hidden="true" />
+          <p>تصاویر ثبت‌شدهٔ این محصول را برای بررسی ظاهر و جزئیات آن مرور کن.</p>
+        </div>
       </section>
 
       {isLightboxOpen && (
         <div
           ref={dialogRef}
-          className="fbl-gallery-lightbox fbl-gallery-v5__lightbox"
+          className="fbl-v6-lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={`نمایش تصاویر ${name}`}
+          aria-label={`نمایش بزرگ تصاویر ${name}`}
           tabIndex={-1}
           onClick={(event) => {
             if (event.target === event.currentTarget) closeLightbox();
           }}
         >
-          <div className="fbl-gallery-v5__lightbox-top">
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={closeLightbox}
-              className="fbl-gallery-v5__close"
-              aria-label="بستن نمایشگر تصویر"
-            >
+          <header className="fbl-v6-lightbox__header">
+            <button ref={closeButtonRef} type="button" onClick={closeLightbox} className="fbl-v6-lightbox__close" aria-label="بستن نمایشگر تصویر">
               <X size={22} aria-hidden="true" />
             </button>
-            <span className="fbl-gallery-v5__lightbox-title">{name}</span>
-            <span className="fbl-gallery-v5__lightbox-count" dir="ltr" aria-live="polite" aria-atomic="true">
-              {activeIndex + 1} / {allImages.length}
-            </span>
-          </div>
+            <div className="fbl-v6-lightbox__heading">
+              <span className="fbl-v6-lightbox__eyebrow">PRODUCT GALLERY</span>
+              <strong>{name}</strong>
+            </div>
+            <span className="fbl-v6-lightbox__counter" dir="ltr" aria-live="polite" aria-atomic="true">{activeIndex + 1} / {allImages.length}</span>
+          </header>
 
-          <div
-            className="fbl-gallery-v5__lightbox-stage"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
+          <div className="fbl-v6-lightbox__stage" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
             {allImages.length > 1 && (
               <>
-                <button
-                  type="button"
-                  onClick={previousImage}
-                  className="fbl-gallery-v5__lightbox-arrow is-previous"
-                  aria-label="تصویر قبلی"
-                >
-                  <ChevronRight size={24} aria-hidden="true" />
+                <button type="button" onClick={previousImage} className="fbl-v6-lightbox__arrow is-previous" aria-label="تصویر قبلی">
+                  <ChevronRight size={25} aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  onClick={nextImage}
-                  className="fbl-gallery-v5__lightbox-arrow is-next"
-                  aria-label="تصویر بعدی"
-                >
-                  <ChevronLeft size={24} aria-hidden="true" />
+                <button type="button" onClick={nextImage} className="fbl-v6-lightbox__arrow is-next" aria-label="تصویر بعدی">
+                  <ChevronLeft size={25} aria-hidden="true" />
                 </button>
               </>
             )}
-            <div className="fbl-gallery-v5__lightbox-image">
+            <div className="fbl-v6-lightbox__image-frame">
               <Image
+                key={activeImage}
                 src={activeImage}
                 alt={`${name}، تصویر ${activeIndex + 1}`}
                 fill
                 sizes="(max-width: 900px) 100vw, 88vw"
                 priority
                 draggable={false}
-                className="object-contain"
+                className="fbl-v6-lightbox__image"
               />
             </div>
           </div>
 
           {allImages.length > 1 && (
-            <div className="fbl-gallery-v5__lightbox-thumbs" role="group" aria-label="انتخاب مستقیم تصویر">
+            <div className="fbl-v6-lightbox__thumbs" role="group" aria-label="انتخاب مستقیم تصویر">
               {allImages.map((image, index) => (
                 <button
                   key={image}
                   ref={(element) => { lightboxThumbnailRefs.current[index] = element; }}
                   type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setActiveIndex(index);
-                  }}
-                  className={`fbl-gallery-v5__lightbox-thumb ${activeIndex === index ? 'is-active' : ''}`}
+                  onClick={() => setActiveIndex(index)}
+                  className={`fbl-v6-lightbox__thumb ${activeIndex === index ? 'is-active' : ''}`}
                   aria-label={`انتخاب تصویر ${index + 1} از ${allImages.length}`}
                   aria-pressed={activeIndex === index}
                 >
-                  <Image src={image} alt="" fill sizes="64px" className="object-contain p-1" draggable={false} />
+                  <Image src={image} alt="" fill sizes="60px" className="object-contain p-1" draggable={false} />
                 </button>
               ))}
             </div>
           )}
-          <p className="fbl-gallery-v5__lightbox-help">برای جابه‌جایی می‌توانی از کلیدهای جهت‌نما یا لمس تصویر استفاده کنی.</p>
+          <p className="fbl-v6-lightbox__hint">برای مرور تصاویر از کلیدهای جهت‌نما، لمس یا انتخاب بندانگشتی‌ها استفاده کن.</p>
         </div>
       )}
     </>

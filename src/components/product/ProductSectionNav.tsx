@@ -11,7 +11,10 @@ type ProductSectionNavProps = {
   sections: ProductSection[];
 };
 
-/** A scroll-aware, keyboard-accessible index for product information. */
+/**
+ * V6 editorial section index. This remains anchor navigation rather than
+ * horizontal tabs, so sections stay discoverable in the document flow.
+ */
 export default function ProductSectionNav({ sections }: ProductSectionNavProps) {
   const sectionKey = useMemo(
     () => sections.map((section) => section.id).join('|'),
@@ -33,21 +36,18 @@ export default function ProductSectionNav({ sections }: ProductSectionNavProps) 
     const updateActiveSection = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const activationLine = Math.min(190, Math.max(112, window.innerHeight * 0.22));
+        const activationLine = Math.min(210, Math.max(118, window.innerHeight * 0.24));
         const passed = elements.filter((element) => element.getBoundingClientRect().top <= activationLine);
         const next = passed[passed.length - 1] ?? elements[0];
         if (next?.id) setActiveId((current) => current === next.id ? current : next.id);
       });
     };
 
-    const observer = new IntersectionObserver(
-      updateActiveSection,
-      {
-        root: null,
-        rootMargin: '-112px 0px -58% 0px',
-        threshold: [0, 0.08, 0.2],
-      },
-    );
+    const observer = new IntersectionObserver(updateActiveSection, {
+      root: null,
+      rootMargin: '-118px 0px -62% 0px',
+      threshold: [0, 0.08, 0.2, 0.45],
+    });
 
     elements.forEach((element) => observer.observe(element));
     window.addEventListener('scroll', updateActiveSection, { passive: true });
@@ -64,24 +64,32 @@ export default function ProductSectionNav({ sections }: ProductSectionNavProps) 
 
   if (sections.length === 0) return null;
 
+  const activeIndex = Math.max(0, sections.findIndex((section) => section.id === activeId));
+  const progress = sections.length > 1 ? activeIndex / (sections.length - 1) : 1;
+
   return (
-    <nav
-      className="fbl-product-quick-nav fbl-product-quick-nav--v4 fbl-product-quick-nav--v5"
-      aria-label="فهرست اطلاعات محصول"
-    >
-      <span className="fbl-product-quick-nav__label">دسترسی سریع</span>
-      <div className="fbl-product-quick-nav__links">
-        {sections.map((section) => (
-          <a
-            key={section.id}
-            href={`#${section.id}`}
-            aria-current={activeId === section.id ? 'location' : undefined}
-            className={activeId === section.id ? 'is-active' : undefined}
-            onClick={() => setActiveId(section.id)}
-          >
-            {section.label}
-          </a>
-        ))}
+    <nav className="fbl-v6-section-nav" aria-label="دسترسی به بخش‌های صفحهٔ محصول">
+      <span className="fbl-v6-section-nav__label">در این صفحه</span>
+      <div className="fbl-v6-section-nav__track">
+        <span
+          className="fbl-v6-section-nav__progress"
+          aria-hidden="true"
+          style={{ transform: `scaleX(${progress})` }}
+        />
+        <div className="fbl-v6-section-nav__links">
+          {sections.map((section, index) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              aria-current={activeId === section.id ? 'location' : undefined}
+              className={activeId === section.id ? 'is-active' : undefined}
+              onClick={() => setActiveId(section.id)}
+            >
+              <span className="fbl-v6-section-nav__number">{(index + 1).toLocaleString('fa-IR')}</span>
+              <span>{section.label}</span>
+            </a>
+          ))}
+        </div>
       </div>
     </nav>
   );
