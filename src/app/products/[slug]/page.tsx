@@ -107,6 +107,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? product.compareAtPrice - product.price
     : 0;
   const publicDescription = getPublicProductDescription(product.description);
+  const descriptionLength = publicDescription?.length ?? 0;
+  const descriptionWordBreak = publicDescription ? publicDescription.lastIndexOf(' ', 190) : -1;
+  const descriptionCutAt = descriptionLength > 210
+    ? (descriptionWordBreak > 135 ? descriptionWordBreak : 175)
+    : descriptionLength;
+  const descriptionPreview = publicDescription ? publicDescription.slice(0, descriptionCutAt).trim() : '';
+  const descriptionRemainder = publicDescription ? publicDescription.slice(descriptionCutAt).trim() : '';
   const publicMainImage = getPublicProductImage(product.mainImage);
   const publicGallery = (product.gallery || [])
     .map((image) => getPublicProductImage(image))
@@ -264,9 +271,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 gallery={publicGallery}
                 name={product.name}
               />
-              <div className="fbl-v7-gallery-footnote">
-                <span>جزئیات را از نزدیک ببین</span>
-                <span>تصاویر ثبت‌شدهٔ همین محصول</span>
+              <div className="fbl-v14-gallery-caption" aria-label="تصاویر همین محصول">
+                <span aria-hidden="true" />
+                <span>تصاویر همین محصول</span>
               </div>
             </div>
 
@@ -301,9 +308,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </div>
 
               {publicDescription && (
-                <div className="fbl-v7-description">
+                <div className="fbl-v7-description fbl-v13-description">
                   <span className="fbl-v7-section-label">دربارهٔ محصول</span>
-                  <p>{publicDescription}</p>
+                  <p>{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
+                  {descriptionRemainder && (
+                    <details className="fbl-v13-description__more">
+                      <summary>ادامهٔ توضیحات</summary>
+                      <p>{descriptionRemainder}</p>
+                    </details>
+                  )}
                 </div>
               )}
 
@@ -391,40 +404,26 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           </section>
 
-          {hasProductDetails && (
-            <div className="fbl-v7-section-divider" aria-hidden="true">
-              <span>راهنمای محصول</span>
-              <span />
-              <span>جزئیات و دیدگاه‌ها</span>
-            </div>
-          )}
 
           {sections.length > 1 && <ProductSectionNav sections={sections} />}
 
           {hasProductDetails && (
             <section className="fbl-v7-guide" aria-labelledby="fbl-v7-guide-title">
-              <div className="fbl-v7-guide-heading">
-                <div className="fbl-v7-guide-heading__index" aria-hidden="true">۰۱</div>
-                <div>
-                  <span className="fbl-v7-section-label">راهنمای محصول</span>
-                  <h2 id="fbl-v7-guide-title">با جزئیات محصول آشنا شو</h2>
-                  <p>اطلاعات ثبت‌شدهٔ محصول را پیش از خرید با دقت بررسی کن.</p>
-                </div>
+              <div className="fbl-v7-guide-heading fbl-v14-guide-heading">
+                <span className="fbl-v7-section-label">جزئیات محصول</span>
+                <h2 id="fbl-v7-guide-title">اطلاعات محصول</h2>
               </div>
 
               <div className="fbl-v7-guide-grid">
                 {specs.length > 0 && (
                   <section
                     id="product-specifications"
-                    className="fbl-v7-detail-panel fbl-v7-spec-panel"
+                    className="fbl-v7-detail-panel fbl-v7-spec-panel fbl-v14-detail-panel"
                     aria-labelledby="fbl-v7-spec-title"
                   >
-                    <div className="fbl-v7-detail-panel__heading">
-                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><Package size={16} /></span>
-                      <div>
-                        <h3 id="fbl-v7-spec-title">مشخصات محصول</h3>
-                        <p>اطلاعات فنی</p>
-                      </div>
+                    <div className="fbl-v7-detail-panel__heading fbl-v14-panel-heading">
+                      <span className="fbl-v14-panel-heading__mark" aria-hidden="true"><Package size={15} /></span>
+                      <h3 id="fbl-v7-spec-title">مشخصات محصول</h3>
                     </div>
                     <dl className="fbl-v7-spec-list">
                       {specs.map((spec, index) => (
@@ -440,15 +439,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 {product.ingredients && (
                   <section
                     id="product-ingredients"
-                    className="fbl-v7-detail-panel fbl-v7-ingredients-panel"
+                    className="fbl-v7-detail-panel fbl-v7-ingredients-panel fbl-v14-detail-panel"
                     aria-labelledby="fbl-v7-ingredients-title"
                   >
-                    <div className="fbl-v7-detail-panel__heading">
-                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><Droplets size={16} /></span>
-                      <div>
-                        <h3 id="fbl-v7-ingredients-title"><Droplets size={17} aria-hidden="true" /> ترکیبات</h3>
-                        <p>ترکیبات ثبت‌شده</p>
-                      </div>
+                    <div className="fbl-v7-detail-panel__heading fbl-v14-panel-heading">
+                      <span className="fbl-v14-panel-heading__mark" aria-hidden="true"><Droplets size={15} /></span>
+                      <h3 id="fbl-v7-ingredients-title">ترکیبات</h3>
                     </div>
                     <p className="fbl-v7-detail-panel__body">{product.ingredients}</p>
                   </section>
@@ -457,15 +453,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 {product.usage && (
                   <section
                     id="product-usage"
-                    className="fbl-v7-detail-panel fbl-v7-usage-panel"
+                    className="fbl-v7-detail-panel fbl-v7-usage-panel fbl-v14-detail-panel"
                     aria-labelledby="fbl-v7-usage-title"
                   >
-                    <div className="fbl-v7-detail-panel__heading">
-                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><Sparkles size={16} /></span>
-                      <div>
-                        <h3 id="fbl-v7-usage-title"><Sparkles size={17} aria-hidden="true" /> روش استفاده</h3>
-                        <p>نحوهٔ استفاده</p>
-                      </div>
+                    <div className="fbl-v7-detail-panel__heading fbl-v14-panel-heading">
+                      <span className="fbl-v14-panel-heading__mark" aria-hidden="true"><Sparkles size={15} /></span>
+                      <h3 id="fbl-v7-usage-title">روش استفاده</h3>
                     </div>
                     <p className="fbl-v7-detail-panel__body">{product.usage}</p>
                   </section>
@@ -474,15 +467,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 {product.warnings && (
                   <section
                     id="product-warnings"
-                    className="fbl-v7-detail-panel fbl-v7-warning-panel"
+                    className="fbl-v7-detail-panel fbl-v7-warning-panel fbl-v14-detail-panel"
                     aria-labelledby="fbl-v7-warnings-title"
                   >
-                    <div className="fbl-v7-detail-panel__heading">
-                      <span className="fbl-v7-detail-panel__number" aria-hidden="true"><ShieldCheck size={16} /></span>
-                      <div>
-                        <h3 id="fbl-v7-warnings-title"><ShieldCheck size={17} aria-hidden="true" /> هشدارهای ایمنی</h3>
-                        <p>نکات احتیاطی</p>
-                      </div>
+                    <div className="fbl-v7-detail-panel__heading fbl-v14-panel-heading">
+                      <span className="fbl-v14-panel-heading__mark" aria-hidden="true"><ShieldCheck size={15} /></span>
+                      <h3 id="fbl-v7-warnings-title">هشدارهای ایمنی</h3>
                     </div>
                     <p className="fbl-v7-detail-panel__body">{product.warnings}</p>
                   </section>

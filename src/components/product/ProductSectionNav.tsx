@@ -1,31 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-function formatFaNumber(value: number, minimumDigits = 1) {
-  return value.toLocaleString('fa-IR', { useGrouping: false, minimumIntegerDigits: minimumDigits });
-}
+type ProductSection = { id: string; label: string };
+type ProductSectionNavProps = { sections: ProductSection[] };
 
-type ProductSection = {
-  id: string;
-  label: string;
-};
-
-type ProductSectionNavProps = {
-  sections: ProductSection[];
-};
-
-/** A compact, scroll-aware table of contents for product information. */
+/* FBL V14 SECTION RAIL — horizontal-only reveal, no document jump. */
 export default function ProductSectionNav({ sections }: ProductSectionNavProps) {
   const sectionKey = useMemo(() => sections.map((section) => section.id).join('|'), [sections]);
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '');
-  const activeIndex = Math.max(0, sections.findIndex((section) => section.id === activeId));
-  const progress = sections.length > 1 ? ((activeIndex + 1) / sections.length) * 100 : 100;
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const ids = sectionKey.split('|').filter(Boolean);
     if (!ids.length) return;
-
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element instanceof HTMLElement);
@@ -33,60 +21,67 @@ export default function ProductSectionNav({ sections }: ProductSectionNavProps) 
 
     let frame = 0;
     const updateActiveSection = () => {
-      cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const activationLine = Math.min(210, Math.max(118, window.innerHeight * 0.23));
-        const passed = elements.filter((element) => element.getBoundingClientRect().top <= activationLine);
-        const next = passed[passed.length - 1] ?? elements[0];
+        const activationLine = Math.min(220, Math.max(126, window.innerHeight * 0.22));
+        let next = elements[0];
+        for (const element of elements) {
+          if (element.getBoundingClientRect().top <= activationLine) next = element;
+          else break;
+        }
         if (next?.id) setActiveId((current) => current === next.id ? current : next.id);
       });
     };
 
     const observer = new IntersectionObserver(updateActiveSection, {
       root: null,
-      rootMargin: '-112px 0px -58% 0px',
-      threshold: [0, 0.08, 0.2],
+      rootMargin: '-124px 0px -54% 0px',
+      threshold: [0, 0.06, 0.16],
     });
-
     elements.forEach((element) => observer.observe(element));
     window.addEventListener('scroll', updateActiveSection, { passive: true });
     window.addEventListener('resize', updateActiveSection, { passive: true });
     updateActiveSection();
-
     return () => {
-      cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
     };
   }, [sectionKey]);
 
-  if (sections.length === 0) return null;
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !activeId || window.matchMedia('(min-width: 768px)').matches) return;
+    const activeLink = track.querySelector<HTMLElement>('a[aria-current="location"]');
+    if (!activeLink) return;
 
+    const trackRect = track.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    const inset = 10;
+    let delta = 0;
+    if (linkRect.left < trackRect.left + inset) {
+      delta = linkRect.left - (trackRect.left + inset);
+    } else if (linkRect.right > trackRect.right - inset) {
+      delta = linkRect.right - (trackRect.right - inset);
+    }
+    if (Math.abs(delta) < 1) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({ left: delta, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [activeId]);
+
+  if (sections.length === 0) return null;
   return (
-    <nav className="fbl-v7-section-nav" aria-label="فهرست اطلاعات محصول">
-      <div className="fbl-v7-section-nav__topline">
-        <span className="fbl-v7-section-nav__label">راهنمای این صفحه</span>
-        <span className="fbl-v7-section-nav__position" dir="ltr">
-          {formatFaNumber(activeIndex + 1, 2)} / {formatFaNumber(sections.length, 2)}
-        </span>
-      </div>
-      <div className="fbl-v7-section-nav__links">
-        {sections.map((section, index) => (
-          <a
-            key={section.id}
-            href={`#${section.id}`}
+    <nav className="fbl-v7-section-nav fbl-v14-section-nav" aria-label="راهنمای بخش‌های محصول">
+      <div ref={trackRef} className="fbl-v14-section-nav__track" dir="rtl">
+        {sections.map((section) => (
+          <a key={section.id} href={`#${section.id}`}
             aria-current={activeId === section.id ? 'location' : undefined}
             className={activeId === section.id ? 'is-active' : undefined}
-            onClick={() => setActiveId(section.id)}
-          >
-            <span className="fbl-v7-section-nav__number" dir="ltr">{formatFaNumber(index + 1, 2)}</span>
+            onClick={() => setActiveId(section.id)}>
             <span>{section.label}</span>
           </a>
         ))}
-      </div>
-      <div className="fbl-v7-section-nav__progress" aria-hidden="true">
-        <span style={{ width: `${progress}%` }} />
       </div>
     </nav>
   );
