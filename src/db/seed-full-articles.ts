@@ -299,7 +299,7 @@ async function seedAndGenerate() {
     if (!article.coverImage) {
       try {
         console.log(`⏳ تولید عکس برای: ${article.title}`);
-        const imageUrl = await generateArticleCover(article.title, article.category);
+        const imageUrl = await generateArticleCover(article.title, article.category, { excerpt: article.excerpt, content: article.content });
         await db.update(articles)
           .set({ coverImage: imageUrl, updatedAt: new Date() })
           .where(eq(articles.id, article.id));

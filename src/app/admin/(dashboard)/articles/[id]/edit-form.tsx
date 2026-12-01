@@ -75,6 +75,13 @@ export default function EditForm({ article }: { article: any }) {
     try {
       const res = await fetch(`/api/admin/articles/${article.id}/generate-cover`, {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: formData.title,
+          category: formData.category,
+          excerpt: formData.excerpt,
+          content: formData.content,
+        }),
       });
       const data = await res.json();
       if (res.ok) {

@@ -1,4 +1,4 @@
-﻿import { db } from '../lib/db';
+import { db } from '../lib/db';
 import { articles } from './schema';
 import { isNull, eq } from 'drizzle-orm';
 import { generateArticleCover } from '../lib/ai-image';
@@ -19,7 +19,7 @@ async function generateAllCovers() {
   for (const article of articlesWithoutCover) {
     try {
       console.log(`⏳ در حال ساخت عکس برای: ${article.title}`);
-      const imageUrl = await generateArticleCover(article.title, article.category);
+      const imageUrl = await generateArticleCover(article.title, article.category, { excerpt: article.excerpt, content: article.content });
       
       // آپدیت دیتابیس
       await db.update(articles)
