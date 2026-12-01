@@ -241,6 +241,18 @@ export const reviews = pgTable("reviews", {
   statusIdx: index("reviews_status_idx").on(table.status),
 }));
 
+/** One permanent helpful/not-helpful vote per review and privacy-preserving voter hash. */
+export const reviewVotes = pgTable("review_votes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  reviewId: uuid("review_id").references(() => reviews.id, { onDelete: "cascade" }).notNull(),
+  voterHash: text("voter_hash").notNull(),
+  action: text("action").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  reviewVoterUnique: uniqueIndex("review_votes_review_voter_unique").on(table.reviewId, table.voterHash),
+  createdAtIdx: index("review_votes_created_at_idx").on(table.createdAt),
+}));
+
 export const supportTickets = pgTable("support_tickets", {
   id: uuid("id").defaultRandom().primaryKey(),
   customerId: uuid("customer_id").references(() => customers.id).notNull(),

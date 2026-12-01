@@ -102,10 +102,10 @@ export default function FrequentlyBoughtTogether({
         <div className="fbl-bundle-v4__intro">
           <span className="fbl-bundle-v4__eyebrow">
             <Sparkles size={14} aria-hidden="true" />
-            محصولات پیشنهادی فروشگاه
+            بر اساس سفارش‌های تکمیل‌شده
           </span>
-          <h2 id="fbl-bundle-title">ترکیب دلخواهت را بساز</h2>
-          <p>محصول اصلی انتخاب شده؛ گزینه‌های دیگر فقط با انتخاب خودت به ترکیب اضافه می‌شوند.</p>
+          <h2 id="fbl-bundle-title">محصولات همراه این محصول</h2>
+          <p>این گزینه‌ها در سفارش‌های تکمیل‌شده همراه این محصول ثبت شده‌اند؛ فقط مواردی که خودت انتخاب کنی به سبد اضافه می‌شوند.</p>
         </div>
         <div className="fbl-bundle-v4__tools">
           <span className="fbl-bundle-v4__available-count">

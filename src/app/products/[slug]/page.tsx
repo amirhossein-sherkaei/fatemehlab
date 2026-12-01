@@ -15,9 +15,10 @@ import {
   ArrowUpLeft,
   Leaf,
   BadgeCheck,
+  Star,
 } from 'lucide-react';
 import { db } from '@/lib/db';
-import { products, orderItems } from '@/db/schema';
+import { products, orderItems, orders, reviews } from '@/db/schema';
 import { formatToman } from '@/lib/currency';
 import { getPublicProductDescription, getPublicProductImage } from '@/lib/product-content';
 import Header from '@/components/storefront/Header';
@@ -97,6 +98,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   if (!product || product.status !== 'published') notFound();
 
+  // Aggregate only approved reviews in PostgreSQL; never expose pending moderation data.
+  const [approvedRatingStats] = await db.select({
+    total: sql<number>`count(*)::int`,
+    average: sql<number | string | null>`avg(${reviews.rating})`,
+  }).from(reviews).where(and(
+    eq(reviews.productId, product.id),
+    eq(reviews.status, 'approved'),
+  ));
+  const reviewCount = Number(approvedRatingStats?.total ?? 0);
+  const averageRating = reviewCount > 0 ? Number(approvedRatingStats?.average ?? 0) : 0;
+
   const isPriced = product.price > 0;
   const isAvailable = product.stock > 0 && isPriced;
   const hasDiscount = isPriced && typeof product.compareAtPrice === 'number' && product.compareAtPrice > product.price;
@@ -129,6 +141,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     description: publicDescription || product.name,
     sku: product.sku || product.id,
     brand: { '@type': 'Brand', name: product.brand || 'فاطمه بیوتی لند' },
+    aggregateRating: reviewCount > 0 ? {
+      '@type': 'AggregateRating',
+      ratingValue: Number(averageRating.toFixed(1)),
+      reviewCount,
+      bestRating: 5,
+      worstRating: 1,
+    } : undefined,
     offers: isPriced ? {
       '@type': 'Offer',
       url: `${baseUrl}/products/${product.slug}`,
@@ -149,11 +168,37 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ],
   };
 
-  // Fetch a small pool for discovery and compare. The visible related rail stays capped at four.
+  // Build a bounded discovery pool, then rank by real product attributes.
+  // Products with no meaningful relationship are intentionally not presented as related.
   const relatedProductPool = await db.select().from(products)
     .where(and(eq(products.status, 'published'), ne(products.id, product.id)))
-    .limit(12);
-  const relatedProducts = relatedProductPool.slice(0, 4);
+    .orderBy(desc(products.updatedAt), desc(products.createdAt))
+    .limit(60);
+  const currentSpecificationKeys = new Set(
+    toPublicComparisonSpecifications(product.specifications)
+      .map((item) => normalizeComparisonKey(item.key)),
+  );
+  const normalizedBrand = normalizeComparisonKey(product.brand || '');
+  const normalizedSkinType = normalizeComparisonKey(product.skinType || '');
+  const relatedProducts = relatedProductPool
+    .map((candidate) => {
+      let relevance = 0;
+      if (product.categoryId && candidate.categoryId === product.categoryId) relevance += 100;
+      if (normalizedBrand && normalizeComparisonKey(candidate.brand || '') === normalizedBrand) relevance += 28;
+      if (normalizedSkinType && normalizeComparisonKey(candidate.skinType || '') === normalizedSkinType) relevance += 22;
+      const candidateKeys = toPublicComparisonSpecifications(candidate.specifications)
+        .map((item) => normalizeComparisonKey(item.key));
+      const sharedKeys = candidateKeys.filter((key) => currentSpecificationKeys.has(key)).length;
+      relevance += Math.min(sharedKeys, 6) * 5;
+      return { product: candidate, relevance, sharedKeys };
+    })
+    .filter((entry) => entry.relevance > 0)
+    .sort((left, right) => right.relevance - left.relevance
+      || right.sharedKeys - left.sharedKeys
+      || Number(right.product.isFeatured) - Number(left.product.isFeatured)
+      || right.product.updatedAt.getTime() - left.product.updatedAt.getTime())
+    .slice(0, 4)
+    .map((entry) => entry.product);
   const specs = Array.isArray(product.specifications) ? product.specifications : [];
   const hasProductDetails = specs.length > 0 || Boolean(product.ingredients || product.usage || product.warnings);
 
@@ -193,42 +238,56 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .slice(0, 8)
     .map(({ sharedSpecificationCount, ...candidate }) => candidate);
 
-  // Keep the existing co-purchase discovery logic and its graceful fallback intact.
-  let fbtProducts: any[] = [];
+  // Co-purchase suggestions must be backed by settled orders only.
+  // Never label arbitrary catalogue items as frequently bought together.
+  let fbtProducts: Array<typeof products.$inferSelect> = [];
   try {
+    const settledOrderStatuses = ['paid', 'processing', 'shipped', 'delivered'];
     const ordersWithProduct = await db.select({ orderId: orderItems.orderId })
       .from(orderItems)
-      .where(eq(orderItems.productId, product.id))
-      .limit(50);
-    const orderIds = ordersWithProduct.map((order) => order.orderId);
+      .innerJoin(orders, eq(orderItems.orderId, orders.id))
+      .where(and(
+        eq(orderItems.productId, product.id),
+        inArray(orders.status, settledOrderStatuses),
+      ))
+      .orderBy(desc(orders.createdAt))
+      .limit(200);
+    const orderIds = Array.from(new Set(ordersWithProduct.map((order) => order.orderId)));
 
     if (orderIds.length > 0) {
       const otherItems = await db.select({ productId: orderItems.productId })
         .from(orderItems)
-        .where(and(inArray(orderItems.orderId, orderIds), ne(orderItems.productId, product.id)))
+        .innerJoin(orders, eq(orderItems.orderId, orders.id))
+        .where(and(
+          inArray(orderItems.orderId, orderIds),
+          inArray(orders.status, settledOrderStatuses),
+          ne(orderItems.productId, product.id),
+        ))
         .groupBy(orderItems.productId)
         .orderBy(desc(sql`count(*)`))
-        .limit(2);
+        .limit(6);
 
       const fbtIds = otherItems.map((item) => item.productId);
       if (fbtIds.length > 0) {
-        fbtProducts = await db.select().from(products)
-          .where(and(inArray(products.id, fbtIds), eq(products.status, 'published')));
+        const matchingProducts = await db.select().from(products)
+          .where(and(
+            inArray(products.id, fbtIds),
+            eq(products.status, 'published'),
+          ));
+        const productById = new Map(matchingProducts.map((item) => [item.id, item]));
+        fbtProducts = fbtIds
+          .map((id) => productById.get(id))
+          .filter((item): item is typeof products.$inferSelect => Boolean(item))
+          .filter((item) => item.price > 0 && item.stock > 0)
+          .slice(0, 2);
       }
     }
-
-    if (fbtProducts.length === 0) {
-      fbtProducts = await db.select().from(products)
-        .where(and(eq(products.status, 'published'), ne(products.id, product.id)))
-        .limit(2);
-    }
   } catch (error) {
-    console.error('FBT Error:', error);
+    console.error('[product/co-purchase-recommendations]', error);
+    fbtProducts = [];
   }
 
-  const hasAvailableRecommendations = isAvailable && fbtProducts.some(
-    (recommended) => recommended.id !== product.id && recommended.price > 0 && (recommended.stock ?? 0) > 0,
-  );
+  const hasAvailableRecommendations = isAvailable && fbtProducts.length > 0;
 
   const sections = [
     ...(specs.length > 0 ? [{ id: 'product-specifications', label: 'مشخصات' }] : []),
@@ -286,6 +345,36 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
               {product.brand && <div className="fbl-v7-brand">{product.brand}</div>}
               <h1 className="fbl-v7-title">{product.name}</h1>
+
+              <div className="fbl-rating-summary" aria-label={reviewCount > 0
+                ? `امتیاز ${averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} از ۵ بر اساس ${reviewCount.toLocaleString('fa-IR')} دیدگاه تأییدشده`
+                : 'هنوز دیدگاه تأییدشده‌ای برای این محصول ثبت نشده است'}>
+                <span className="fbl-rating-summary__stars" aria-hidden="true">
+                  {Array.from({ length: 5 }, (_, index) => (
+                    <Star
+                      key={index}
+                      size={15}
+                      strokeWidth={1.8}
+                      className={reviewCount > 0 && index < Math.round(averageRating) ? 'is-filled' : ''}
+                    />
+                  ))}
+                </span>
+                {reviewCount > 0 ? (
+                  <>
+                    <strong className="fbl-rating-summary__value">
+                      {averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                    </strong>
+                    <span className="fbl-rating-summary__count">
+                      از ۵ · {reviewCount.toLocaleString('fa-IR')} دیدگاه تأییدشده
+                    </span>
+                  </>
+                ) : (
+                  <span className="fbl-rating-summary__empty">هنوز دیدگاهی ثبت نشده است</span>
+                )}
+                <a className="fbl-rating-summary__link" href="#product-reviews">
+                  {reviewCount > 0 ? 'مشاهدهٔ دیدگاه‌ها' : 'ثبت اولین دیدگاه'}
+                </a>
+              </div>
 
               <div className="fbl-v7-status-line">
                 <span
@@ -381,6 +470,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div className="fbl-v7-trust-row">
                   <span><ShieldCheck size={15} aria-hidden="true" /> پرداخت آنلاین</span>
                   <span><BadgeCheck size={15} aria-hidden="true" /> وضعیت موجودی شفاف</span>
+                </div>
+
+                <div className="fbl-shipping-transparency" role="note">
+                  <span className="fbl-shipping-transparency__icon" aria-hidden="true"><Truck size={17} /></span>
+                  <span className="fbl-shipping-transparency__copy">
+                    <strong>اطلاعات ارسال</strong>
+                    <small>هزینه و بازهٔ تحویل به شهر مقصد بستگی دارد؛ پیش از خرید شرایط ارسال را مرور کن.</small>
+                  </span>
                 </div>
 
                 <div className="fbl-v7-policy-row" aria-label="اطلاعات ارسال و بازگشت کالا">
@@ -493,7 +590,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </section>
 
           {hasAvailableRecommendations && (
-            <section className="fbl-v7-cross-sell" aria-label="محصولات پیشنهادی فروشگاه">
+            <section className="fbl-v7-cross-sell" aria-label="محصولاتی که در سفارش‌های تکمیل‌شده همراه این محصول خریداری شده‌اند">
               <FrequentlyBoughtTogether key={product.id} currentProduct={product} fbtProducts={fbtProducts} />
             </section>
           )}
@@ -510,8 +607,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <div className="fbl-v7-related-heading">
                 <div>
                   <span className="fbl-v7-section-label">از فروشگاه بیشتر ببین</span>
-                  <h2 id="fbl-v7-related-title">محصولات دیگر فروشگاه</h2>
-                  <p>انتخاب‌های دیگر برای دیدن</p>
+                  <h2 id="fbl-v7-related-title">محصولات مرتبط</h2>
+                  <p>بر اساس دسته، برند، نوع پوست و مشخصات مشترک مرتب شده‌اند.</p>
                 </div>
                 <Link href="/products" className="fbl-v7-related-all">
                   همهٔ محصولات <ArrowUpLeft size={16} aria-hidden="true" />
