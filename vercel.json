@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/articles-quality",
       "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/cron/article-covers",
+      "schedule": "30 4 * * *"
     }
   ]
 }

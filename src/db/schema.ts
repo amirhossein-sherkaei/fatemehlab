@@ -221,6 +221,26 @@ export const articleQualityChecks = pgTable("article_quality_checks", {
   statusUpdatedIdx: index("article_quality_status_updated_idx").on(table.status, table.updatedAt),
 }));
 
+/** FBL_ARTICLE_COVER_AUTOMATION_V17 — durable queue and retry state for generated article covers. */
+export const articleCoverGenerationJobs = pgTable("article_cover_generation_jobs", {
+  articleId: uuid("article_id").primaryKey().references(() => articles.id, { onDelete: "cascade" }),
+  sourceCoverUrl: text("source_cover_url"),
+  contentHash: text("content_hash").notNull(),
+  status: text("status").notNull().default("pending"),
+  attemptCount: integer("attempt_count").notNull().default(0),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).defaultNow().notNull(),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  generatedCoverUrl: text("generated_cover_url"),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  statusNextAttemptIdx: index("article_cover_jobs_status_next_idx").on(table.status, table.nextAttemptAt),
+  lockedAtIdx: index("article_cover_jobs_locked_idx").on(table.status, table.lockedAt),
+}));
+
 export const reviews = pgTable("reviews", {
   id: uuid("id").defaultRandom().primaryKey(),
   productId: uuid("product_id").references(() => products.id).notNull(),
