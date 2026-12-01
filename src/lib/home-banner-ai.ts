@@ -1,6 +1,8 @@
 import 'server-only';
 
 import { randomInt, randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import { put } from '@vercel/blob';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import { db } from '@/lib/db';
@@ -16,16 +18,18 @@ import {
   type HomeBannerSlide,
 } from '@/lib/home-banner-config';
 
+// FBL_HOME_BANNER_AI_V18_0_2 — exact product-reference campaigns with high-impact hero art direction.
 // FBL_HOME_BANNER_AI_V18 — coherent FBL campaign generation for the homepage carousel.
 const FLUX2_MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
 const FLUX1_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 const IMAGE_TIMEOUT_MS = 34_000;
 
 const BRAND_SIGNATURE = [
-  'A single coherent signature art direction for one premium beauty retailer; identical visual identity across every campaign.',
-  'Restrained palette: warm porcelain ivory, powder blush, dusty rose and muted berry; botanical sage only when relevant.',
-  'Premium photoreal commercial beauty photography, soft diffused warm-neutral daylight from upper left, matching white balance, realistic contact shadows, refined glass highlights, tactile stone and matte ceramic materials.',
-  'Keep the same photographic grade, light direction, material language and restrained luxury styling in every image; change only the article/product-specific hero subject and relevant props.',
+  'FATEMEH BEAUTY LAND signature campaign language: instantly recognizable premium beauty advertising, not a generic ecommerce catalogue photograph.',
+  'Consistent brand color grade across the whole campaign family: luminous warm porcelain and pearl ivory, powder blush, confident dusty rose, restrained deep berry accents, with botanical sage only when the actual product story calls for it.',
+  'A distinctive editorial lighting signature: sculpted warm key light from upper-left, bright controlled specular highlights, dimensional soft shadows, luminous glass, rich tactile materials and crisp premium retouching.',
+  'Use a sophisticated blend of beauty-editorial art direction and high-conversion global cosmetics advertising: confident, sensorial, polished, vivid and expensive-looking without neon, clutter or fantasy effects.',
+  'Keep the same color science, highlight roll-off, shadow character, material quality and camera language in every campaign; vary the product-specific set design and visual story, never the brand identity.',
 ].join(' ');
 
 const FALLBACK_SCENES: Record<string, string[]> = {
@@ -66,6 +70,7 @@ type CampaignProduct = {
   categoryName: string | null;
   categorySlug: string | null;
   isFeatured: boolean;
+  mainImage: string | null;
 };
 
 type BannerCampaign = {
@@ -77,6 +82,7 @@ type BannerCampaign = {
   productId?: string;
   campaignKey: string;
   sourceText: string;
+  referenceImageUrl?: string;
 };
 
 function normalizeText(value: string | null | undefined): string {
@@ -119,6 +125,7 @@ async function loadCandidateProducts(): Promise<CampaignProduct[]> {
     categoryName: categories.name,
     categorySlug: categories.slug,
     isFeatured: products.isFeatured,
+    mainImage: products.mainImage,
   })
     .from(products)
     .leftJoin(categories, eq(products.categoryId, categories.id))
@@ -130,22 +137,32 @@ async function loadCandidateProducts(): Promise<CampaignProduct[]> {
 async function createCampaign(config: HomeBannerConfig): Promise<BannerCampaign> {
   const productsList = await loadCandidateProducts();
   if (productsList.length) {
+    const imageReadyProducts = productsList.filter((item) => Boolean(item.mainImage));
+    const eligibleProducts = imageReadyProducts.length ? imageReadyProducts : productsList;
     const recentProductIds = new Set(config.slides
       .filter((slide) => slide.origin === 'ai' && slide.campaignProductId)
       .map((slide) => slide.campaignProductId));
-    const freshCandidates = productsList.filter((item) => !recentProductIds.has(item.id));
-    const pool = freshCandidates.length ? freshCandidates : productsList;
+    const freshCandidates = eligibleProducts.filter((item) => !recentProductIds.has(item.id));
+    const pool = freshCandidates.length ? freshCandidates : eligibleProducts;
     const featured = pool.filter((item) => item.isFeatured);
     const finalPool = featured.length && randomInt(0, 100) < 70 ? featured : pool;
     const product = finalPool[randomInt(0, finalPool.length)];
     const visualCategory = inferVisualCategory(product);
     const category = artDirectionCategory(visualCategory);
     const productName = normalizeText(product.name).slice(0, 100);
-    const details = [product.description, product.ingredients, product.usage, product.skinType]
+    const details = [
+      productName,
+      product.brand ? `برند محصول: ${normalizeText(product.brand)}` : '',
+      product.categoryName ? `دسته محصول: ${normalizeText(product.categoryName)}` : '',
+      product.description,
+      product.ingredients,
+      product.usage,
+      product.skinType,
+    ]
       .map((value) => normalizeText(value))
       .filter(Boolean)
       .join(' | ')
-      .slice(0, 2400);
+      .slice(0, 3200);
 
     return {
       title: `کمپین تصویری · ${productName}`.slice(0, 100),
@@ -156,6 +173,7 @@ async function createCampaign(config: HomeBannerConfig): Promise<BannerCampaign>
       productId: product.id,
       campaignKey: `product:${product.id}:${Date.now()}`,
       sourceText: details || `محصول زیبایی با نام ${productName} در دسته ${product.categoryName || 'مراقبت و زیبایی'}`,
+      ...(product.mainImage ? { referenceImageUrl: product.mainImage } : {}),
     };
   }
 
@@ -209,20 +227,108 @@ function buildBannerPrompt(campaign: BannerCampaign, visualConcept: string): str
     body: 'body care',
     general: 'beauty essentials',
   };
+  const compositions = [
+    'Use a bold three-quarter camera angle: the hero product sits just right of center, large and unmistakable, with a sweeping category-relevant texture moving diagonally through the foreground and layered sculptural set pieces behind it.',
+    'Use a dynamic left-weighted campaign composition: the hero product is large in the left-center, with a controlled splash, fabric movement or pigment gesture creating visual momentum across the full panoramic frame.',
+    'Use an immersive close-wide editorial composition: the exact hero product dominates the central third, with one beautiful macro texture in the foreground and two carefully controlled depth layers behind it.',
+  ];
+  const composition = compositions[randomInt(0, compositions.length)];
   const prefix = [
-    'Create an exceptionally polished photoreal commercial homepage hero photograph for a premium beauty retailer; this is one image in a coherent, art-directed brand campaign series.',
+    'Create a world-class, full-bleed, photorealistic advertising hero image for FATEMEH BEAUTY LAND, a premium beauty retailer. This must look like a major cosmetics launch campaign photographed by an elite commercial beauty studio, never like a plain catalogue packshot or a small product floating in an empty beige room.',
     `CAMPAIGN CATEGORY: ${categoryLabel[campaign.visualCategory]}.`,
     BRAND_SIGNATURE,
-    'Wide panoramic landscape image, 1536x640 composition; keep the hero product cluster inside the central safe area for desktop and mobile crops.',
+    'PANORAMIC ART DIRECTION: exact 1536x640 wide landscape banner, 2.4:1 aspect ratio. Fill the entire canvas with intentional visual storytelling; no giant empty pastel void, no tiny centered object, no poster layout and no blank copy-space area.',
+    'VISUAL HIERARCHY: one instantly readable hero product, large and premium, occupying roughly 45–60 percent of the image height. Build a rich but disciplined three-layer scene: tactile foreground detail, sharply focused hero product in the middle plane, and a sophisticated contextual background. Use decisive scale, strong silhouette, depth, controlled contrast and a memorable visual hook.',
+    composition,
   ].join(' ');
+  const referenceInstruction = campaign.referenceImageUrl
+    ? 'PRODUCT REFERENCE IMAGE: input image 0 is the actual product sold by this store. Preserve its recognizable physical identity with high fidelity: exact package silhouette, proportions, cap or closure shape, primary packaging colors, color blocking and product form. Re-stage that same product as a premium advertising hero. Do not replace it with a generic bottle, compact or unrelated package. Do not invent branding or readable label text; keep the label area clean, minimal and typographically blank.'
+    : 'PRODUCT ACCURACY: depict the exact product format and category implied by the campaign concept; never substitute an unrelated generic cosmetic object.';
   const suffix = [
-    'ABSOLUTELY NO TEXT of any kind or language: no Persian or Latin letters, no numbers, typography, slogans, logos, brand names, labels, package printing, pseudo-writing, UI, poster copy, signatures or watermarks. All packaging must be completely blank and unbranded.',
-    'Exclude people, faces, hands, offices, desks, laptops, notebooks, paperwork, stationery, keyboards, computers, meeting rooms, generic abstract geometry and unrelated props.',
+    referenceInstruction,
+    'CAMPAIGN ENERGY: use two or three purposeful, product-relevant visual ingredients only — for example a glossy hair ribbon, a precise gel or cream swipe, suspended water droplets, a sculptural powder cloud, pigment dust, satin folds, botanical material or a luminous glass refraction. These elements must create an unforgettable commercial image, not clutter.',
+    'NO TEXT AT ALL: no Persian or Latin letters, no numbers, no typography, no slogans, no logo, no brand name, no readable label, no package printing, no pseudo-writing, no watermark, no signature, no UI and no poster copy. All visible typography must be absent.',
+    'STRICT EXCLUSIONS: no office, no desk, no laptop, no notebook, no stationery, no paperwork, no computer, no generic abstract geometry, no random props, no unrelated products, no people, no faces and no hands.',
+    'Professional global beauty advertising photography, precise realistic product geometry, believable material response, refined retouching, natural contact shadows, premium highlight control, crisp focal detail, rich dimensionality and a sophisticated finish.',
   ].join(' ');
-  const budget = Math.max(130, 1_850 - prefix.length - suffix.length - 40);
-  const scene = safeConcept.slice(0, Math.min(560, budget));
-  const prompt = `${prefix} CAMPAIGN-SPECIFIC HERO SCENE: ${scene}. ${suffix}`;
-  return prompt.length <= 1_900 ? prompt : `${prefix} HERO SCENE: ${scene.slice(0, 220)}. ${suffix}`.slice(0, 1_900);
+  const budget = Math.max(180, 3_900 - prefix.length - referenceInstruction.length - suffix.length - 40);
+  const scene = safeConcept.slice(0, Math.min(850, budget));
+  const prompt = `${prefix} ARTICLE- AND PRODUCT-SPECIFIC VISUAL STORY: ${scene}. ${suffix}`;
+  return prompt.length <= 3_900 ? prompt : `${prefix} VISUAL STORY: ${scene.slice(0, 360)}. ${suffix}`.slice(0, 3_900);
+}
+
+const MAX_REFERENCE_BYTES = 6 * 1024 * 1024;
+const REFERENCE_TIMEOUT_MS = 8_000;
+
+type SharpPipeline = {
+  rotate(): SharpPipeline;
+  resize(width: number, height: number, options: { fit: 'contain'; background: string; withoutEnlargement: boolean }): SharpPipeline;
+  jpeg(options: { quality: number }): SharpPipeline;
+  toBuffer(): Promise<Buffer>;
+};
+type SharpFactory = (input: Buffer) => SharpPipeline;
+
+function loadSharpFactory(): SharpFactory {
+  const requireFromNext = createRequire(path.join(process.cwd(), 'node_modules', 'next', 'package.json'));
+  const loaded = requireFromNext('sharp') as SharpFactory | { default?: SharpFactory };
+  const factory = typeof loaded === 'function' ? loaded : loaded.default;
+  if (typeof factory !== 'function') throw new Error('HOME_BANNER_SHARP_UNAVAILABLE');
+  return factory;
+}
+
+function isAllowedProductReferenceUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false;
+    const hostname = url.hostname.toLowerCase();
+    return hostname === 'public.blob.vercel-storage.com'
+      || hostname.endsWith('.public.blob.vercel-storage.com')
+      || hostname === 'fatemehbeautyland.ir'
+      || hostname === 'www.fatemehbeautyland.ir'
+      || hostname === 'fatemehlab.vercel.app';
+  } catch {
+    return false;
+  }
+}
+
+async function prepareProductReferenceImage(referenceUrl?: string): Promise<Buffer | null> {
+  if (!referenceUrl) return null;
+  if (!isAllowedProductReferenceUrl(referenceUrl)) {
+    throw new Error('HOME_BANNER_PRODUCT_REFERENCE_HOST_NOT_ALLOWED');
+  }
+
+  try {
+    const response = await fetch(referenceUrl, {
+      method: 'GET',
+      redirect: 'error',
+      signal: AbortSignal.timeout(REFERENCE_TIMEOUT_MS),
+      headers: { Accept: 'image/jpeg,image/png,image/webp,image/avif' },
+    });
+    if (!response.ok) throw new Error(`REFERENCE_HTTP_${response.status}`);
+    const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(contentType)) {
+      throw new Error('REFERENCE_CONTENT_TYPE_UNSUPPORTED');
+    }
+    const declaredLength = Number(response.headers.get('content-length') || 0);
+    if (declaredLength > MAX_REFERENCE_BYTES) throw new Error('REFERENCE_IMAGE_TOO_LARGE');
+    const sourceBytes = Buffer.from(await response.arrayBuffer());
+    if (sourceBytes.length < 1_000 || sourceBytes.length > MAX_REFERENCE_BYTES) {
+      throw new Error('REFERENCE_IMAGE_SIZE_INVALID');
+    }
+    const sharp = loadSharpFactory();
+    const reference = await sharp(sourceBytes)
+      .rotate()
+      .resize(480, 480, { fit: 'contain', background: '#ffffff', withoutEnlargement: true })
+      .jpeg({ quality: 88 })
+      .toBuffer();
+    if (reference.length < 1_000 || reference.length > 1_500_000) {
+      throw new Error('REFERENCE_IMAGE_CONVERSION_INVALID');
+    }
+    return reference;
+  } catch (error) {
+    console.error('[home-banner-ai] Exact product reference preparation failed; refusing to publish a generic substitute:', String((error as Error)?.message || error).slice(0, 180));
+    throw new Error('HOME_BANNER_PRODUCT_REFERENCE_PREPARATION_FAILED');
+  }
 }
 
 function extractImageBuffer(payload: unknown): Buffer {
@@ -247,7 +353,7 @@ async function readImageResponse(response: Response): Promise<Buffer> {
   return buffer;
 }
 
-async function generateWithFlux2(prompt: string): Promise<Buffer> {
+async function generateWithFlux2(prompt: string, productReference?: Buffer | null): Promise<Buffer> {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const token = process.env.CLOUDFLARE_API_TOKEN;
   if (!accountId || !token) throw new Error('CLOUDFLARE_IMAGE_AI_NOT_CONFIGURED');
@@ -256,7 +362,10 @@ async function generateWithFlux2(prompt: string): Promise<Buffer> {
   form.set('prompt', prompt);
   form.set('width', '1536');
   form.set('height', '640');
-  form.set('guidance', '4');
+  form.set('guidance', '4.5');
+  if (productReference) {
+    form.set('input_image_0', new Blob([new Uint8Array(productReference)], { type: 'image/jpeg' }), 'actual-product-reference.jpg');
+  }
 
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${FLUX2_MODEL}`, {
     method: 'POST',
@@ -292,14 +401,16 @@ async function generateWithFlux1Fallback(prompt: string): Promise<Buffer> {
   return readImageResponse(response);
 }
 
-async function generateBannerBytes(prompt: string): Promise<Buffer> {
+async function generateBannerBytes(prompt: string, productReference?: Buffer | null): Promise<Buffer> {
   try {
-    return await generateWithFlux2(prompt);
+    return await generateWithFlux2(prompt, productReference);
   } catch (error) {
+    // Never discard an available real product reference: a text-only fallback would
+    // recreate the generic fictional packaging this refinement is designed to fix.
+    if (productReference) throw error;
     const status = (error as Error & { status?: number }).status;
-    // Fall back only when the account/model endpoint is unavailable or rejects the new model schema.
     if (status !== 400 && status !== 404 && status !== 405 && status !== 415) throw error;
-    console.warn('[home-banner-ai] FLUX.2 Klein unavailable; falling back to the existing FLUX.1 Schnell model.');
+    console.warn('[home-banner-ai] FLUX.2 Klein unavailable; falling back to the existing FLUX.1 Schnell model without a product reference.');
     return generateWithFlux1Fallback(prompt);
   }
 }
@@ -376,7 +487,8 @@ export async function generateAndPublishHomeBanner(): Promise<{ slide: HomeBanne
   }
 
   const prompt = buildBannerPrompt(campaign, visualConcept);
-  const bytes = await generateBannerBytes(prompt);
+  const productReference = await prepareProductReferenceImage(campaign.referenceImageUrl);
+  const bytes = await generateBannerBytes(prompt, productReference);
   const generatedAt = new Date().toISOString();
   const fileName = `home-banners/ai/fatemeh-signature-v1/${Date.now()}-${randomUUID()}.png`;
   const blob = await put(fileName, bytes, {
@@ -402,6 +514,6 @@ export async function generateAndPublishHomeBanner(): Promise<{ slide: HomeBanne
   };
 
   const config = await persistGeneratedSlide(slide);
-  console.info(`[home-banner-ai] Generated branded homepage banner (${campaign.visualCategory}) and appended it to the active slider.`);
+  console.info(`[home-banner-ai] Generated signature campaign banner (${campaign.visualCategory}); exact product reference: ${productReference ? 'used' : 'unavailable'}.`);
   return { slide, config };
 }
