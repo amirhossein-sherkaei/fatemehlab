@@ -48,6 +48,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const pointsDiscount = Math.min(totalDiscount, Math.max(0, Number(order.usedPoints) || 0) * 10000);
   const couponDiscount = Math.max(0, totalDiscount - pointsDiscount);
   const itemSubtotal = items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
+  const hasFeeBreakdown = order.shippingAmount != null && order.taxAmount != null;
+  const shippingAmount = Math.max(0, Number(order.shippingAmount) || 0);
+  const taxAmount = Math.max(0, Number(order.taxAmount) || 0);
+  const taxRateBasisPoints = Math.max(0, Number(order.taxRateBasisPoints) || 0);
 
   return (
     <div className="space-y-6">
@@ -160,6 +164,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <div className="flex justify-between gap-3 text-[#77717b]"><span>جمع کالاها</span><strong>{formatToman(itemSubtotal)}</strong></div>
           {couponDiscount > 0 && <div className="flex justify-between gap-3 text-rose-600"><span>تخفیف {order.couponCode ? `(${order.couponCode})` : 'کد تخفیف'}</span><strong>{formatToman(couponDiscount)}</strong></div>}
           {pointsDiscount > 0 && <div className="flex justify-between gap-3 text-rose-600"><span>تخفیف امتیاز باشگاه</span><strong>{formatToman(pointsDiscount)}</strong></div>}
+          {hasFeeBreakdown ? (
+            <>
+              <div className="flex justify-between gap-3 text-[#77717b]"><span>هزینه ارسال</span><strong>{shippingAmount > 0 ? formatToman(shippingAmount) : 'رایگان'}</strong></div>
+              <div className="flex justify-between gap-3 text-[#77717b]"><span>{taxRateBasisPoints > 0 ? `مالیات (${(taxRateBasisPoints / 100).toLocaleString('fa-IR', { maximumFractionDigits: 2 })}٪)` : 'مالیات'}</span><strong>{taxRateBasisPoints > 0 ? formatToman(taxAmount) : 'محاسبه نشده'}</strong></div>
+            </>
+          ) : <p className="text-[10px] leading-5 text-[#918a95]">جزئیات هزینه ارسال و مالیات برای این سفارش قدیمی ثبت نشده است.</p>}
           <div className="flex justify-between gap-3 border-t border-[#e9e5eb] pt-3 text-sm font-black text-[#28242b]"><span>{isPending ? 'مبلغ قابل پرداخت' : 'مبلغ نهایی سفارش'}</span><strong className="text-[#c61d70]">{formatToman(order.totalAmount)}</strong></div>
           {isPending && <p className="rounded-lg bg-amber-50 px-3 py-2 text-[10px] leading-5 text-amber-800">این سفارش هنوز رسید پرداخت ندارد. پس از تأیید درگاه، وضعیت و سند سفارش به‌روزرسانی می‌شود.</p>}
         </div>

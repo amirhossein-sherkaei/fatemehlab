@@ -60,6 +60,8 @@ export async function finalizePaymentInTransaction(
     paymentAuthority: orders.paymentAuthority,
     customerId: orders.customerId,
     totalAmount: orders.totalAmount,
+    shippingAmount: orders.shippingAmount,
+    taxAmount: orders.taxAmount,
     trackingCode: orders.trackingCode,
   }).from(orders).where(eq(orders.id, orderId)).limit(1);
 
@@ -110,7 +112,8 @@ export async function finalizePaymentInTransaction(
   }
 
   if (current.customerId && current.totalAmount > 0) {
-    const earnedPoints = Math.floor(current.totalAmount / 100000);
+    const eligibleSpendAmount = Math.max(0, current.totalAmount - (current.shippingAmount ?? 0) - (current.taxAmount ?? 0));
+    const earnedPoints = Math.floor(eligibleSpendAmount / 100000);
     if (earnedPoints > 0) {
       await tx.update(customers)
         .set({ loyaltyPoints: sql`${customers.loyaltyPoints} + ${earnedPoints}` })

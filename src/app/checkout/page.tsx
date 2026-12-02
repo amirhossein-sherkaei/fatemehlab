@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import Footer from '@/components/storefront/Footer';
+import { calculateCheckoutPricing, DEFAULT_CHECKOUT_FEE_SETTINGS, normalizeCheckoutFeeSettings } from '@/lib/order-pricing';
 
 function CheckoutBrand() {
   return (
@@ -48,6 +49,8 @@ export default function CheckoutPage() {
   const [loyaltyPoints, setLoyaltyPoints] = useState(0);
   const [usePoints, setUsePoints] = useState(false);
   const [pointsToUse, setPointsToUse] = useState(0);
+  const [feeSettings, setFeeSettings] = useState(DEFAULT_CHECKOUT_FEE_SETTINGS);
+  const [feeSettingsStatus, setFeeSettingsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const [formData, setFormData] = useState({
     firstName: '', lastName: '', phone: '', address: '', city: '', postalCode: '', notes: '',
@@ -60,9 +63,10 @@ export default function CheckoutPage() {
   );
   const effectiveUsedPoints = usePoints ? Math.min(Math.max(0, pointsToUse), maxRedeemablePoints) : 0;
   const effectivePointsDiscount = effectiveUsedPoints * 10000;
-  const totalPayableBeforeShipping = Math.max(
-    0,
-    getTotalPrice() - couponDiscountAmount - effectivePointsDiscount
+  const pricing = calculateCheckoutPricing(
+    getTotalPrice(),
+    couponDiscountAmount + effectivePointsDiscount,
+    feeSettings,
   );
 
   useEffect(() => {
@@ -72,6 +76,23 @@ export default function CheckoutPage() {
     setCouponCode('');
     setUsePoints(false);
     setPointsToUse(0);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/checkout/fees', { cache: 'no-store', credentials: 'same-origin' })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || data?.success !== true || !data.settings) throw new Error('CHECKOUT_FEES_UNAVAILABLE');
+        if (!active) return;
+        setFeeSettings(normalizeCheckoutFeeSettings(data.settings));
+        setFeeSettingsStatus('ready');
+      })
+      .catch(() => {
+        if (!active) return;
+        setFeeSettingsStatus('error');
+      });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -214,6 +235,10 @@ export default function CheckoutPage() {
 const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0 || loading || isSubmitting) return;
+    if (feeSettingsStatus !== 'ready') {
+      toast.error('هزینه‌های سفارش دریافت نشده‌اند. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.');
+      return;
+    }
 
     setLoading(true);
     setIsSubmitting(true);
@@ -460,16 +485,46 @@ const handleSubmit = async (e: React.FormEvent) => {
               </div>
 
               <div className="border-t border-[#e9e5eb] pt-4 space-y-3 text-sm">
-                <div className="flex justify-between text-[#77717b]">
+                <div className="flex justify-between gap-3 text-[#77717b]">
                   <span>جمع کل کالاها</span>
-                  <span>{formatToman(getTotalPrice())}</span>
+                  <span className="font-bold">{formatToman(getTotalPrice())}</span>
                 </div>
-                <div className="flex justify-between text-[#77717b]">
+                {couponDiscountAmount > 0 && (
+                  <div className="flex justify-between gap-3 text-rose-600">
+                    <span>تخفیف کد خرید</span><strong>{formatToman(couponDiscountAmount)}</strong>
+                  </div>
+                )}
+                {effectivePointsDiscount > 0 && (
+                  <div className="flex justify-between gap-3 text-rose-600">
+                    <span>تخفیف امتیاز باشگاه</span><strong>{formatToman(effectivePointsDiscount)}</strong>
+                  </div>
+                )}
+                <div className="flex justify-between gap-3 text-[#77717b]">
+                  <span>مبلغ کالا پس از تخفیف</span>
+                  <strong className="text-[#28242b]">{formatToman(pricing.netItemsAmount)}</strong>
+                </div>
+                <div className="flex justify-between gap-3 text-[#77717b]">
                   <span>هزینه ارسال</span>
-                  <span className="text-[#8a6d7d] font-bold">در این مبلغ محاسبه نشده</span>
+                  <strong className={pricing.shippingAmount > 0 ? 'text-[#28242b]' : 'text-emerald-600'}>
+                    {feeSettingsStatus === 'ready' ? (pricing.shippingAmount > 0 ? formatToman(pricing.shippingAmount) : 'رایگان') : 'در حال محاسبه…'}
+                  </strong>
                 </div>
+                <div className="flex justify-between gap-3 text-[#77717b]">
+                  <span>مالیات{feeSettings.taxRate > 0 ? ` (${feeSettings.taxRate.toLocaleString('fa-IR', { maximumFractionDigits: 2 })}٪)` : ''}</span>
+                  <strong className="text-[#28242b]">{feeSettingsStatus !== 'ready' ? 'در حال محاسبه…' : feeSettings.taxRate > 0 ? formatToman(pricing.taxAmount) : 'محاسبه نمی‌شود'}</strong>
+                </div>
+                {feeSettings.freeShippingThreshold > 0 && feeSettings.shippingEnabled && (
+                  <p className="rounded-lg bg-emerald-50 px-3 py-2 text-[10px] leading-5 text-emerald-700">
+                    با رسیدن مبلغ کالا پس از تخفیف به {formatToman(feeSettings.freeShippingThreshold)}، ارسال رایگان می‌شود.
+                  </p>
+                )}
+                {feeSettingsStatus === 'error' && (
+                  <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[10px] leading-5 text-rose-700">
+                    دریافت هزینه ارسال و مالیات با خطا روبه‌رو شد. صفحه را تازه‌سازی کنید.
+                  </p>
+                )}
                 <p className="rounded-lg bg-[#faf7f9] px-3 py-2 text-[10px] leading-5 text-[#806f7b]">
-                  در نسخه فعلی، سامانه هزینه ارسال را به‌صورت خودکار محاسبه نمی‌کند؛ مبلغ نمایش‌داده‌شده شامل هزینه احتمالی ارسال نیست.
+                  مالیات بر مبلغ کالا پس از اعمال تخفیف‌ها محاسبه می‌شود؛ هزینه ارسال جداگانه به مبلغ سفارش افزوده می‌شود.
                 </p>
               </div>
 
@@ -541,18 +596,18 @@ const handleSubmit = async (e: React.FormEvent) => {
               {appliedCoupon && (
                 <div className="border-t border-[#e9e5eb] mt-3 pt-3 flex justify-between text-sm">
                   <span className="text-[#77717b]">جمع پس از تخفیف‌ها</span>
-                  <span className="font-bold text-emerald-600">{formatToman(totalPayableBeforeShipping)}</span>
+                  <span className="font-bold text-emerald-600">{formatToman(pricing.netItemsAmount)}</span>
                 </div>
               )}
 
               <div className="border-t border-[#e9e5eb] mt-4 pt-4 flex justify-between items-center mb-6">
                 <span className="font-bold text-[#28242b]">مبلغ قابل پرداخت</span>
                 <span className="font-black text-xl text-[#c61d70]" aria-live="polite">
-                  {formatToman(totalPayableBeforeShipping)}
+                  {feeSettingsStatus === 'ready' ? formatToman(pricing.totalAmount) : feeSettingsStatus === 'error' ? 'قابل محاسبه نیست' : 'در حال محاسبه…'}
                 </span>
               </div>
 
-              <button type="submit" form="checkout-form" disabled={loading || isSubmitting} className="w-full min-h-[52px] bg-[#c61d70] text-white text-base font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#a9155d] transition-colors disabled:opacity-50 shadow-lg shadow-[#c61d70]/30">
+              <button type="submit" form="checkout-form" disabled={loading || isSubmitting || feeSettingsStatus !== 'ready'} className="w-full min-h-[52px] bg-[#c61d70] text-white text-base font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#a9155d] transition-colors disabled:opacity-50 shadow-lg shadow-[#c61d70]/30">
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5" />}
                 {loading ? 'در حال ثبت...' : 'ثبت نهایی سفارش'}
               </button>
@@ -569,9 +624,9 @@ const handleSubmit = async (e: React.FormEvent) => {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-[10px] text-[#77717b] mb-0.5">مبلغ قابل پرداخت</p>
-            <p className="text-base font-black text-[#28242b]">{formatToman(totalPayableBeforeShipping)}</p>
+            <p className="text-base font-black text-[#28242b]">{feeSettingsStatus === 'ready' ? formatToman(pricing.totalAmount) : feeSettingsStatus === 'error' ? 'قابل محاسبه نیست' : 'در حال محاسبه…'}</p>
           </div>
-          <button type="submit" form="checkout-form" disabled={loading || isSubmitting} className="flex-1 max-w-[200px] min-h-[48px] bg-[#c61d70] text-white text-sm font-bold rounded-xl disabled:opacity-50">
+          <button type="submit" form="checkout-form" disabled={loading || isSubmitting || feeSettingsStatus !== 'ready'} className="flex-1 max-w-[200px] min-h-[48px] bg-[#c61d70] text-white text-sm font-bold rounded-xl disabled:opacity-50">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'ثبت نهایی'}
           </button>
         </div>

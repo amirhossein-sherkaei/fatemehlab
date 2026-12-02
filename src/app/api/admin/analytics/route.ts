@@ -11,7 +11,7 @@ export async function GET() {
     await verifyAdmin();
 
     const [summary] = await db.select({
-      totalRevenue: sql<number>`coalesce(sum(${orders.totalAmount}), 0)`.mapWith(Number),
+      totalRevenue: sql<number>`coalesce(sum(${orders.totalAmount} - coalesce(${orders.shippingAmount}, 0) - coalesce(${orders.taxAmount}, 0)), 0)`.mapWith(Number),
       totalOrders: sql<number>`count(*)`.mapWith(Number),
     }).from(orders).where(inArray(orders.status, SETTLED_STATUSES));
 
@@ -34,13 +34,13 @@ export async function GET() {
       };
     });
 
-    const chartOrders = await db.select({ totalAmount: orders.totalAmount, createdAt: orders.createdAt })
+    const chartOrders = await db.select({ totalAmount: orders.totalAmount, shippingAmount: orders.shippingAmount, taxAmount: orders.taxAmount, createdAt: orders.createdAt })
       .from(orders)
       .where(and(inArray(orders.status, SETTLED_STATUSES), gte(orders.createdAt, start)));
     for (const order of chartOrders) {
       const key = new Date(order.createdAt).toISOString().split('T')[0];
       const day = last7Days.find((item) => item.fullDate === key);
-      if (day) { day.revenue += order.totalAmount; day.orders += 1; }
+      if (day) { day.revenue += Math.max(0, order.totalAmount - (order.shippingAmount ?? 0) - (order.taxAmount ?? 0)); day.orders += 1; }
     }
 
     const topItems = await db.select({

@@ -69,7 +69,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         const [customer] = existing.customerId
           ? await tx.select({ loyaltyPoints: customers.loyaltyPoints }).from(customers).where(eq(customers.id, existing.customerId)).limit(1)
           : [undefined];
-        const earnedPoints = existing.totalAmount > 0 ? Math.floor(existing.totalAmount / 100000) : 0;
+        const eligibleSpendAmount = Math.max(0, existing.totalAmount - (existing.shippingAmount ?? 0) - (existing.taxAmount ?? 0));
+        const earnedPoints = eligibleSpendAmount > 0 ? Math.floor(eligibleSpendAmount / 100000) : 0;
         const restoredBalance = (customer?.loyaltyPoints ?? 0) + Math.max(0, existing.usedPoints || 0) - earnedPoints;
         if (existing.customerId && restoredBalance < 0) return { kind: 'loyalty-adjustment-required' as const };
 

@@ -24,6 +24,10 @@ export default function InvoiceTemplate({ order, items, isAdmin = false, refund 
     return sum + price * quantity;
   }, 0);
   const safeSubtotal = Number.isSafeInteger(itemSubtotal) ? itemSubtotal : Number(order.totalAmount) + totalDiscount;
+  const hasFeeBreakdown = order.shippingAmount != null && order.taxAmount != null;
+  const shippingAmount = Math.max(0, Number(order.shippingAmount) || 0);
+  const taxAmount = Math.max(0, Number(order.taxAmount) || 0);
+  const taxRateBasisPoints = Math.max(0, Number(order.taxRateBasisPoints) || 0);
 
   const documentTitle = isSettled ? 'فاکتور فروش' : isPending ? 'پیش‌فاکتور' : 'سند سفارش';
   const paymentLabel = isZeroAmountOrder
@@ -164,11 +168,24 @@ export default function InvoiceTemplate({ order, items, isAdmin = false, refund 
               <span>{formatToman(pointsDiscount)}</span>
             </div>
           )}
+          {hasFeeBreakdown ? (
+            <>
+              <div className="flex justify-between gap-4 text-gray-500">
+                <span>هزینه ارسال:</span>
+                <span className="font-bold">{shippingAmount > 0 ? formatToman(shippingAmount) : 'رایگان'}</span>
+              </div>
+              <div className="flex justify-between gap-4 text-gray-500">
+                <span>{taxRateBasisPoints > 0 ? `مالیات (${(taxRateBasisPoints / 100).toLocaleString('fa-IR', { maximumFractionDigits: 2 })}٪):` : 'مالیات:'}</span>
+                <span className="font-bold">{taxRateBasisPoints > 0 ? formatToman(taxAmount) : 'محاسبه نشده'}</span>
+              </div>
+            </>
+          ) : (
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-[10px] leading-5 text-slate-600">جزئیات هزینه ارسال و مالیات برای سفارش‌های ثبت‌شده پیش از فعال‌سازی این قابلیت در دسترس نیست.</p>
+          )}
           <div className="mt-2 flex justify-between gap-4 border-t border-gray-200 pt-3 text-base font-black text-[#c61d70]">
             <span>{isSettled ? 'مبلغ نهایی سفارش:' : isPending ? 'مبلغ قابل پرداخت:' : 'مبلغ سفارش هنگام ثبت:'}</span>
             <span className="whitespace-nowrap">{formatToman(order.totalAmount)}</span>
           </div>
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-[10px] leading-5 text-slate-600">هزینه ارسال در این سند محاسبه نشده و در مبلغ فوق لحاظ نیست.</p>
           {!isSettled && <p className="rounded-lg bg-amber-50 px-3 py-2 text-[10px] leading-5 text-amber-800">مبالغ این پیش‌فاکتور تا زمان تأیید پرداخت قطعی نیستند.</p>}
         </div>
       </div>

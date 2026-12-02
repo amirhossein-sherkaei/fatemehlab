@@ -25,6 +25,35 @@ export async function POST(req: Request) {
 
     await verifyAdmin();
     const body = await req.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ message: 'ساختار تنظیمات معتبر نیست.' }, { status: 400 });
+    }
+
+    if (Object.prototype.hasOwnProperty.call(body, 'shippingFeeEnabled')) {
+      const enabled = body.shippingFeeEnabled;
+      if (enabled === 'true') body.shippingFeeEnabled = true;
+      else if (enabled === 'false') body.shippingFeeEnabled = false;
+      else if (typeof enabled !== 'boolean') {
+        return NextResponse.json({ message: 'وضعیت هزینه ارسال معتبر نیست.' }, { status: 400 });
+      }
+    }
+    for (const key of ['shippingFeeAmount', 'freeShippingThreshold'] as const) {
+      if (Object.prototype.hasOwnProperty.call(body, key)) {
+        const value = typeof body[key] === 'number' ? body[key] : Number(body[key]);
+        if (!Number.isSafeInteger(value) || value < 0 || value > 2_147_483_647) {
+          return NextResponse.json({ message: 'مبالغ ارسال باید عدد صحیح و غیرمنفی باشند.' }, { status: 400 });
+        }
+        body[key] = value;
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'taxRate')) {
+      const value = typeof body.taxRate === 'number' ? body.taxRate : Number(body.taxRate);
+      if (!Number.isFinite(value) || value < 0 || value > 100 || Math.round(value * 100) !== value * 100) {
+        return NextResponse.json({ message: 'نرخ مالیات باید بین صفر تا ۱۰۰ و حداکثر با دو رقم اعشار باشد.' }, { status: 400 });
+      }
+      body.taxRate = value;
+    }
+
     const entries = Object.entries(body);
 
     for (const [key, value] of entries) {

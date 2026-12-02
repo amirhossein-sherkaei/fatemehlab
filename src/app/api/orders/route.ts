@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { validateOrigin, rejectCsrf, getClientIp } from '@/lib/security';
 import { db } from '@/lib/db';
-import { orders, orderItems, products, coupons, customers, orderEvents } from '@/db/schema';
+import { orders, orderItems, products, coupons, customers, orderEvents, siteSettings } from '@/db/schema';
 import { eq, inArray, and, gte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { getCurrentCustomer } from '@/lib/customer-auth';
 import { rateLimit } from '@/lib/rate-limit';
+import { calculateCheckoutPricing, normalizeCheckoutFeeSettings } from '@/lib/order-pricing';
 import { createHmac, randomBytes } from 'node:crypto';
 
 const orderSchema = z.object({
@@ -269,7 +270,16 @@ export async function POST(req: Request) {
     const maxUsablePoints = Math.floor(Math.max(0, subtotal - discountAmount) / 10000);
     const actualUsedPoints = Math.min(usedPoints, maxUsablePoints);
     const pointsDiscount = actualUsedPoints * 10000;
-    const finalAmount = Math.max(0, subtotal - discountAmount - pointsDiscount);
+    const feeRows = await db.select({ key: siteSettings.key, value: siteSettings.value })
+      .from(siteSettings)
+      .where(inArray(siteSettings.key, ['shippingFeeEnabled', 'shippingFeeAmount', 'freeShippingThreshold', 'taxRate']));
+    const feeValues = Object.fromEntries(feeRows.map((row) => [row.key, row.value]));
+    const feeSettings = normalizeCheckoutFeeSettings(feeValues);
+    const pricing = calculateCheckoutPricing(subtotal, discountAmount + pointsDiscount, feeSettings);
+    const finalAmount = pricing.totalAmount;
+    if (!Number.isSafeInteger(finalAmount) || finalAmount > 2_147_483_647) {
+      return NextResponse.json({ message: 'مبلغ نهایی سفارش از سقف مجاز بیشتر است.' }, { status: 400 });
+    }
 
     const orderId = idempotencyKey;
     const trackingCode = 'FL-' + randomBytes(8).toString('hex').toUpperCase();
@@ -334,6 +344,9 @@ export async function POST(req: Request) {
         postalCode: customer.postalCode,
         notes: customer.notes?.trim() || null,
         totalAmount: finalAmount,
+        shippingAmount: pricing.shippingAmount,
+        taxAmount: pricing.taxAmount,
+        taxRateBasisPoints: pricing.taxRateBasisPoints,
         discountAmount: discountAmount + pointsDiscount,
         usedPoints: actualUsedPoints,
         couponCode: validCouponCode,
@@ -368,6 +381,11 @@ export async function POST(req: Request) {
           subtotal,
           couponDiscount: discountAmount,
           pointsDiscount,
+          netItemsAmount: pricing.netItemsAmount,
+          shippingAmount: pricing.shippingAmount,
+          taxAmount: pricing.taxAmount,
+          taxRateBasisPoints: pricing.taxRateBasisPoints,
+          freeShippingApplied: pricing.freeShippingApplied,
           finalAmount,
         },
       });
@@ -396,6 +414,14 @@ export async function POST(req: Request) {
       paymentRequired: newOrder.totalAmount > 0 && !SETTLED_STATUSES.has(newOrder.status),
       alreadyPaid: newOrder.totalAmount > 0 && SETTLED_STATUSES.has(newOrder.status),
       status: newOrder.status,
+      pricing: {
+        itemsSubtotal: pricing.itemsSubtotal,
+        discountAmount: pricing.discountAmount,
+        shippingAmount: pricing.shippingAmount,
+        taxAmount: pricing.taxAmount,
+        taxRateBasisPoints: pricing.taxRateBasisPoints,
+        totalAmount: pricing.totalAmount,
+      },
     });
   } catch (error: any) {
     // A concurrent duplicate may hit stock/coupon/primary-key checks before the

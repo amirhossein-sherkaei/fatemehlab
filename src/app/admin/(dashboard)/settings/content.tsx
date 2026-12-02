@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { Save, Loader2, Store, ShieldCheck, CreditCard, Info, Sparkles, Trash2 } from 'lucide-react';
+import { Save, Loader2, Store, ShieldCheck, CreditCard, Info, Sparkles, Trash2, Truck } from 'lucide-react';
 import PersianDatePicker from '@/components/shared/PersianDatePicker';
 
 export default function SettingsPage() {
@@ -136,8 +136,35 @@ export default function SettingsPage() {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#28242b] flex items-center gap-1">مالیات (٪) <Info size={12} className="text-[#918a95]"/></label>
-              <input type="number" value={settings.taxRate || 0} onChange={e => handleChange('taxRate', Number(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white" dir="ltr" />
+              <label className="text-xs font-bold text-[#28242b] flex items-center gap-1">نرخ مالیات (٪) <Info size={12} className="text-[#918a95]"/></label>
+              <input type="number" min="0" max="100" step="0.01" inputMode="decimal" value={settings.taxRate ?? 0} onChange={e => handleChange('taxRate', e.target.value === '' ? 0 : Number(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white" dir="ltr" />
+              <p className="text-[10px] leading-5 text-[#918a95]">نرخ صفر یعنی مالیات به سفارش اضافه نمی‌شود. مالیات روی مبلغ کالا پس از تخفیف‌ها محاسبه می‌شود و هزینه ارسال در پایه مالیات لحاظ نمی‌شود.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-[#e9e5eb] bg-white p-5 shadow-sm md:p-6">
+          <h2 className="mb-5 flex items-center gap-2 border-b border-[#e9e5eb] pb-4 text-sm font-black text-[#28242b]"><Truck size={18} className="text-[#c61d70]"/> تنظیمات ارسال و تحویل
+          </h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#342633]">هزینه ثابت ارسال</h3>
+              <p className="mt-1 text-[10px] leading-5 text-[#806f7b]">هزینه برای هر سفارش ثبت‌شده محاسبه می‌شود؛ مبلغ سفارش‌های قبلی تغییر نخواهد کرد.</p>
+            </div>
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-[#eadce6] bg-[#fff9fc] px-3 text-xs font-bold text-[#493747]">
+              <input type="checkbox" checked={settings.shippingFeeEnabled !== false && settings.shippingFeeEnabled !== 'false'} onChange={e => handleChange('shippingFeeEnabled', e.target.checked)} className="h-4 w-4 accent-[#c61d70]" />
+              محاسبه هزینه ارسال
+            </label>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-[#28242b]">هزینه ارسال هر سفارش (تومان)</label>
+              <input type="number" min="0" max="2147483647" step="1" inputMode="numeric" disabled={settings.shippingFeeEnabled === false || settings.shippingFeeEnabled === 'false'} value={settings.shippingFeeAmount ?? 0} onChange={e => handleChange('shippingFeeAmount', e.target.value === '' ? 0 : Number(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50" dir="ltr" />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-[#28242b]">حداقل مبلغ کالا برای ارسال رایگان (تومان)</label>
+              <input type="number" min="0" max="2147483647" step="1" inputMode="numeric" disabled={settings.shippingFeeEnabled === false || settings.shippingFeeEnabled === 'false'} value={settings.freeShippingThreshold ?? 0} onChange={e => handleChange('freeShippingThreshold', e.target.value === '' ? 0 : Number(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50" dir="ltr" />
+              <p className="text-[10px] leading-5 text-[#918a95]">ملاک این حد، مبلغ کالا پس از اعمال تخفیف‌هاست؛ صفر یعنی ارسال رایگان خودکار غیرفعال است.</p>
             </div>
           </div>
         </div>
