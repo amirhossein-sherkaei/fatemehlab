@@ -5,17 +5,17 @@ import { usePathname } from 'next/navigation';
 import { LayoutDashboard, ShoppingBag, Package, Menu, Images } from 'lucide-react';
 
 export default function AdminBottomNav({
-  pendingCount = 0,
+  unreadCount = 0,
   onOpenMenu
 }: {
-  pendingCount?: number;
+  unreadCount?: number;
   onOpenMenu: () => void;
 }) {
   const pathname = usePathname();
 
   const primaryItems = [
     { href: '/admin', label: 'داشبورد', icon: LayoutDashboard, exact: true },
-    { href: '/admin/orders', label: 'سفارشات', icon: Package, badge: pendingCount },
+    { href: '/admin/orders', label: 'سفارشات', icon: Package, badge: unreadCount },
     { href: '/admin/products', label: 'محصولات', icon: ShoppingBag },
     { href: '/admin/banners', label: 'اسلایدر', icon: Images },
   ];

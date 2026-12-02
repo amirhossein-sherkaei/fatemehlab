@@ -20,7 +20,8 @@ import {
 import { db } from '@/lib/db';
 import { products, orderItems, orders, reviews } from '@/db/schema';
 import { formatToman } from '@/lib/currency';
-import { getPublicProductDescription, getPublicProductImage } from '@/lib/product-content';
+import { getPlainProductText, getPublicProductDescription, getPublicProductImage } from '@/lib/product-content';
+import ProductRichText from '@/components/product/ProductRichText';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import AddToCartButton from './add-to-cart';
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://fatemehbeautyland.ir';
   const productUrl = `${baseUrl}/products/${product.slug}`;
   const title = product.name;
-  const description = product.description || `اطلاعات و قیمت ${product.name} در فاطمه بیوتی لند.`;
+  const description = getPlainProductText(getPublicProductDescription(product.description)) || `اطلاعات و قیمت ${product.name} در فاطمه بیوتی لند.`;
   const image = getPublicProductImage(product.mainImage);
 
   return {
@@ -119,13 +120,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? product.compareAtPrice - product.price
     : 0;
   const publicDescription = getPublicProductDescription(product.description);
-  const descriptionLength = publicDescription?.length ?? 0;
-  const descriptionWordBreak = publicDescription ? publicDescription.lastIndexOf(' ', 190) : -1;
+  const publicDescriptionText = getPlainProductText(publicDescription);
+  const descriptionLength = publicDescriptionText.length;
+  const descriptionWordBreak = publicDescriptionText ? publicDescriptionText.lastIndexOf(' ', 190) : -1;
   const descriptionCutAt = descriptionLength > 210
     ? (descriptionWordBreak > 135 ? descriptionWordBreak : 175)
     : descriptionLength;
-  const descriptionPreview = publicDescription ? publicDescription.slice(0, descriptionCutAt).trim() : '';
-  const descriptionRemainder = publicDescription ? publicDescription.slice(descriptionCutAt).trim() : '';
+  const descriptionPreview = publicDescriptionText ? publicDescriptionText.slice(0, descriptionCutAt).trim() : '';
+  const descriptionRemainder = publicDescriptionText ? publicDescriptionText.slice(descriptionCutAt).trim() : '';
   const publicMainImage = getPublicProductImage(product.mainImage);
   const publicGallery = (product.gallery || [])
     .map((image) => getPublicProductImage(image))
@@ -138,7 +140,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     '@type': 'Product',
     name: product.name,
     image: productImages,
-    description: publicDescription || product.name,
+    description: publicDescriptionText || product.name,
     sku: product.sku || product.id,
     brand: { '@type': 'Brand', name: product.brand || 'فاطمه بیوتی لند' },
     aggregateRating: reviewCount > 0 ? {
@@ -403,7 +405,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   {descriptionRemainder && (
                     <details className="fbl-v13-description__more">
                       <summary>ادامهٔ توضیحات</summary>
-                      <p>{descriptionRemainder}</p>
+                      <ProductRichText content={publicDescription || descriptionRemainder} className="fbl-v13-description__rich" />
                     </details>
                   )}
                 </div>
@@ -543,7 +545,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <span className="fbl-v14-panel-heading__mark" aria-hidden="true"><Droplets size={15} /></span>
                       <h3 id="fbl-v7-ingredients-title">ترکیبات</h3>
                     </div>
-                    <p className="fbl-v7-detail-panel__body">{product.ingredients}</p>
+                    <ProductRichText content={product.ingredients} className="fbl-v7-detail-panel__body" />
                   </section>
                 )}
 
@@ -557,7 +559,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <span className="fbl-v14-panel-heading__mark" aria-hidden="true"><Sparkles size={15} /></span>
                       <h3 id="fbl-v7-usage-title">روش استفاده</h3>
                     </div>
-                    <p className="fbl-v7-detail-panel__body">{product.usage}</p>
+                    <ProductRichText content={product.usage} className="fbl-v7-detail-panel__body" />
                   </section>
                 )}
 
@@ -571,7 +573,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <span className="fbl-v14-panel-heading__mark" aria-hidden="true"><ShieldCheck size={15} /></span>
                       <h3 id="fbl-v7-warnings-title">هشدارهای ایمنی</h3>
                     </div>
-                    <p className="fbl-v7-detail-panel__body">{product.warnings}</p>
+                    <ProductRichText content={product.warnings} className="fbl-v7-detail-panel__body" />
                   </section>
                 )}
               </div>

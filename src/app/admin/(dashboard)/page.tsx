@@ -1,11 +1,28 @@
 import { Suspense } from 'react';
 import { db } from '@/lib/db';
 import { orders, orderItems, products } from '@/db/schema';
-import { ShoppingBag, AlertCircle, Plus, Activity, DollarSign, TrendingUp, Clock, ArrowUpRight, Images } from 'lucide-react';
+import {
+  ShoppingBag,
+  AlertCircle,
+  Plus,
+  Activity,
+  DollarSign,
+  TrendingUp,
+  Clock,
+  ArrowUpRight,
+  Images,
+  ClipboardList,
+} from 'lucide-react';
 import Link from 'next/link';
-import { formatToman } from '@/lib/currency';
-import { desc, eq, sql, and, gte, inArray } from 'drizzle-orm';
+import { desc, eq, sql, gte, inArray, ne } from 'drizzle-orm';
 import ChartsClientWrapper from '@/components/admin/ChartsClientWrapper';
+import {
+  aggregateDashboardChartData,
+  buildLast7Days,
+  formatDashboardToman,
+  getTehranDayStart,
+  SETTLED_ORDER_STATUSES,
+} from '@/lib/admin-dashboard-metrics';
 
 export const instant = false;
 
@@ -23,18 +40,28 @@ function DashboardSkeleton() {
 }
 
 async function DashboardContent() {
-  const SETTLED_STATUSES = ['paid', 'processing', 'shipped', 'delivered'];
   let allProducts: Array<{ id: string; stock: number }> = [];
-  let recentOrders: any[] = [];
-  let topItems: any[] = [];
+  let recentOrders: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    trackingCode: string;
+    totalAmount: number;
+    status: string;
+    createdAt: Date;
+  }> = [];
+  let topItems: Array<{ productId: string; name: string; totalSold: number }> = [];
   let totalRevenue = 0;
   let totalOrders = 0;
+  let activeOrderCount = 0;
+  let activeOrderValue = 0;
 
   try {
     allProducts = await db.select({ id: products.id, stock: products.stock }).from(products);
   } catch (error) {
     console.error('[dashboard/products]', error);
   }
+
   try {
     recentOrders = await db.select({
       id: orders.id,
@@ -44,88 +71,97 @@ async function DashboardContent() {
       totalAmount: orders.totalAmount,
       status: orders.status,
       createdAt: orders.createdAt,
-    }).from(orders).orderBy(desc(orders.createdAt)).limit(50);
+    }).from(orders).orderBy(desc(orders.createdAt), desc(orders.id)).limit(50);
   } catch (error) {
     console.error('[dashboard/recent-orders]', error);
   }
 
+  // Total orders are operational volume, not just paid orders. Cancelled orders remain
+  // part of the historical total; financial KPIs below only use settled orders.
+  try {
+    const [orderCount] = await db.select({ count: sql<number>`count(*)`.mapWith(Number) }).from(orders);
+    totalOrders = Number(orderCount?.count ?? 0);
+  } catch (error) {
+    console.error('[dashboard/order-count]', error);
+  }
+
   try {
     const [summary] = await db.select({
-      totalRevenue: sql<number>`coalesce(sum(${orders.totalAmount}), 0)`.mapWith(Number),
-      totalOrders: sql<number>`count(*)`.mapWith(Number),
-    }).from(orders).where(inArray(orders.status, SETTLED_STATUSES));
-    totalRevenue = summary?.totalRevenue || 0;
-    totalOrders = summary?.totalOrders || 0;
+      totalRevenue: sql<number>`coalesce(sum(greatest(${orders.totalAmount} - coalesce(${orders.shippingAmount}, 0) - coalesce(${orders.taxAmount}, 0), 0)), 0)`.mapWith(Number),
+    }).from(orders).where(inArray(orders.status, [...SETTLED_ORDER_STATUSES]));
+    totalRevenue = Number(summary?.totalRevenue ?? 0);
   } catch (error) {
     console.error('[dashboard/settled-summary]', error);
   }
 
-  const lowStockProducts = allProducts.filter(p => p.stock > 0 && p.stock <= 5);
-  const outOfStockProducts = allProducts.filter(p => p.stock === 0);
-
-  // داده‌های نمودار
-  const last7Days = Array.from({ length: 7 }).map((_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    return {
-      date: d.toLocaleDateString('fa-IR', { month: 'short', day: 'numeric' }),
-      fullDate: d.toISOString().split('T')[0],
-      revenue: 0,
-      orders: 0
-    };
-  });
   try {
-    const chartStart = new Date();
-    chartStart.setHours(0, 0, 0, 0);
-    chartStart.setDate(chartStart.getDate() - 6);
-    const chartOrders = await db.select({ totalAmount: orders.totalAmount, createdAt: orders.createdAt })
-      .from(orders)
-      .where(and(inArray(orders.status, SETTLED_STATUSES), gte(orders.createdAt, chartStart)));
-    chartOrders.forEach(order => {
-      const orderDate = new Date(order.createdAt).toISOString().split('T')[0];
-      const dayData = last7Days.find(d => d.fullDate === orderDate);
-      if (dayData) { dayData.revenue += order.totalAmount; dayData.orders += 1; }
-    });
+    const [activeSummary] = await db.select({
+      orderCount: sql<number>`count(*)`.mapWith(Number),
+      orderValue: sql<number>`coalesce(sum(greatest(${orders.totalAmount} - coalesce(${orders.shippingAmount}, 0) - coalesce(${orders.taxAmount}, 0), 0)), 0)`.mapWith(Number),
+    }).from(orders).where(ne(orders.status, 'cancelled'));
+    activeOrderCount = Number(activeSummary?.orderCount ?? 0);
+    activeOrderValue = Number(activeSummary?.orderValue ?? 0);
+  } catch (error) {
+    console.error('[dashboard/active-average]', error);
+  }
+
+  const lowStockProducts = allProducts.filter((product) => product.stock > 0 && product.stock <= 5);
+  const outOfStockProducts = allProducts.filter((product) => product.stock === 0);
+
+  const chartDays = buildLast7Days();
+  let chartData = chartDays;
+  try {
+    const chartStart = chartDays[0] ? getTehranDayStart(chartDays[0].fullDate) : new Date();
+    const chartOrders = await db.select({
+      totalAmount: orders.totalAmount,
+      shippingAmount: orders.shippingAmount,
+      taxAmount: orders.taxAmount,
+      status: orders.status,
+      createdAt: orders.createdAt,
+    }).from(orders).where(gte(orders.createdAt, chartStart));
+    chartData = aggregateDashboardChartData(chartOrders, chartDays);
   } catch (error) {
     console.error('[dashboard/chart]', error);
   }
 
-  // پرفروش‌ترین‌ها
   try {
     topItems = await db
       .select({
         productId: orderItems.productId,
         name: orderItems.productName,
-        totalSold: sql<number>`sum(${orderItems.quantity})`,
+        totalSold: sql<number>`coalesce(sum(${orderItems.quantity}), 0)`.mapWith(Number),
       })
       .from(orderItems)
       .innerJoin(orders, eq(orderItems.orderId, orders.id))
-      .where(inArray(orders.status, SETTLED_STATUSES))
+      .where(inArray(orders.status, [...SETTLED_ORDER_STATUSES]))
       .groupBy(orderItems.productId, orderItems.productName)
       .orderBy(desc(sql`sum(${orderItems.quantity})`))
       .limit(5);
-  } catch (e) {}
+  } catch (error) {
+    console.error('[dashboard/top-products]', error);
+  }
 
-  const avgOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
-
+  const avgOrderValue = activeOrderCount > 0 ? Math.round(activeOrderValue / activeOrderCount) : 0;
   const stats = [
-    { title: 'درآمد کل', value: formatToman(totalRevenue), icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { title: 'میانگین سبد', value: formatToman(avgOrderValue), icon: TrendingUp, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { title: 'تعداد سفارشات', value: totalOrders.toLocaleString('fa-IR'), icon: ShoppingBag, color: 'text-[#c61d70]', bg: 'bg-[#fff0f7]' },
+    { title: 'درآمد ثبت‌شده', value: formatDashboardToman(totalRevenue), icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { title: 'میانگین سبد سفارش‌های فعال', value: formatDashboardToman(avgOrderValue), icon: TrendingUp, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { title: 'کل سفارش‌ها', value: totalOrders.toLocaleString('fa-IR'), icon: ShoppingBag, color: 'text-[#c61d70]', bg: 'bg-[#fff0f7]' },
     { title: 'هشدار موجودی', value: (lowStockProducts.length + outOfStockProducts.length).toLocaleString('fa-IR'), icon: AlertCircle, color: 'text-amber-600', bg: 'bg-amber-50' },
   ];
 
   return (
     <div className="space-y-6 pb-12">
-      {/* هدر */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-black text-[#28242b] flex items-center gap-2">
             تحلیل داده‌های فروشگاه <Activity size={22} className="text-[#c61d70]" />
           </h1>
-          <p className="mt-1 text-xs text-[#77717b]">نمای کلی از عملکرد مالی و سفارشات شما</p>
-          <div className="mt-3">
-            <Link href="/admin/banners" className="inline-flex items-center gap-2 rounded-xl border border-[#f2d7e5] bg-[#fff0f7] px-4 py-2.5 text-xs font-black text-[#c61d70] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#ffe5f1] hover:shadow-md">
+          <p className="mt-1 text-xs text-[#77717b]">نمای کلی از سفارش‌ها و درآمد قطعی فروشگاه</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href="/admin/orders" className="inline-flex items-center gap-2 rounded-xl border border-[#f2d7e5] bg-[#fff0f7] px-4 py-2.5 text-xs font-black text-[#c61d70] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#ffe5f1] hover:shadow-md">
+              <ClipboardList size={16} /> مشاهده و مدیریت سفارش‌ها
+            </Link>
+            <Link href="/admin/banners" className="inline-flex items-center gap-2 rounded-xl border border-[#e9e5eb] bg-white px-4 py-2.5 text-xs font-black text-[#625763] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
               <Images size={16} /> مدیریت اسلایدرهای صفحه اصلی
             </Link>
           </div>
@@ -135,54 +171,46 @@ async function DashboardContent() {
         </Link>
       </div>
 
-      {/* کارت‌های KPI */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        {stats.map((stat, i) => {
+        {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={i} className="rounded-3xl border border-[#e9e5eb] bg-white/70 backdrop-blur-md p-4 md:p-5 shadow-sm hover:shadow-md transition-shadow">
+            <div key={stat.title} className="min-w-0 rounded-3xl border border-[#e9e5eb] bg-white p-4 md:p-5 shadow-sm transition-shadow hover:shadow-md">
               <div className={`grid h-10 w-10 md:h-12 md:w-12 place-items-center rounded-2xl ${stat.bg} ${stat.color} mb-3`}>
                 <Icon size={22} className="md:w-6 md:h-6" />
               </div>
               <p className="text-[11px] md:text-xs font-bold text-[#77717b]">{stat.title}</p>
-              <p className="mt-1 text-lg md:text-xl font-black text-[#28242b]">{stat.value}</p>
+              <p className="mt-1 break-words text-lg md:text-xl font-black text-[#28242b]">{stat.value}</p>
             </div>
           );
         })}
       </div>
 
-      {/* نمودارها */}
-      <ChartsClientWrapper data={last7Days} />
+      <ChartsClientWrapper data={chartData} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* پرفروش‌ترین محصولات */}
         <div className="lg:col-span-1 bg-white rounded-3xl border border-[#e9e5eb] p-5 shadow-sm">
           <h3 className="text-sm font-black text-[#28242b] mb-4 flex items-center gap-2">
             <ArrowUpRight size={16} className="text-emerald-500" /> ۵ محصول پرفروش
           </h3>
           <div className="space-y-3">
             {topItems.length === 0 ? (
-              <p className="text-xs text-[#77717b] text-center py-4">داده‌ای موجود نیست.</p>
+              <p className="text-xs text-[#77717b] text-center py-4">پس از ثبت سفارش‌های پرداخت‌شده، محصولات پرفروش نمایش داده می‌شوند.</p>
             ) : (
-              topItems.map((item, i) => (
+              topItems.map((item, index) => (
                 <div key={item.productId} className="flex items-center gap-3">
-                  <span className="w-5 h-5 flex items-center justify-center bg-[#fafafc] border border-[#e9e5eb] rounded-md text-[10px] font-bold text-[#77717b]">{i + 1}</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-[#28242b] truncate">{item.name}</p>
-                  </div>
-                  <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{item.totalSold} عدد</span>
+                  <span className="w-5 h-5 flex items-center justify-center bg-[#fafafc] border border-[#e9e5eb] rounded-md text-[10px] font-bold text-[#77717b]">{(index + 1).toLocaleString('fa-IR')}</span>
+                  <div className="flex-1 min-w-0"><p className="text-xs font-bold text-[#28242b] truncate">{item.name}</p></div>
+                  <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{Number(item.totalSold).toLocaleString('fa-IR')} عدد</span>
                 </div>
               ))
             )}
           </div>
         </div>
 
-        {/* آخرین سفارشات */}
-        <div className="lg:col-span-2 bg-white/70 backdrop-blur-md rounded-3xl border border-[#e9e5eb] p-5 shadow-sm">
+        <div className="lg:col-span-2 bg-white rounded-3xl border border-[#e9e5eb] p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-black text-[#28242b] flex items-center gap-2">
-              <Clock size={16} className="text-[#c61d70]" /> آخرین سفارشات
-            </h3>
+            <h3 className="text-sm font-black text-[#28242b] flex items-center gap-2"><Clock size={16} className="text-[#c61d70]" /> آخرین سفارش‌ها</h3>
             <Link href="/admin/orders" className="text-[10px] font-bold text-[#c61d70] hover:underline">مشاهده همه</Link>
           </div>
           <div className="overflow-x-auto">
@@ -196,16 +224,17 @@ async function DashboardContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f5f0f2]">
-                {recentOrders.filter((order: any) => order.status !== 'cancelled').slice(0, 4).map((order: any) => (
+                {recentOrders.filter((order) => order.status !== 'cancelled').slice(0, 4).map((order) => (
                   <tr key={order.id} className="hover:bg-[#fafafc]">
                     <td className="py-3 font-bold text-[#28242b]">{order.firstName} {order.lastName}</td>
                     <td className="py-3 font-mono text-[#77717b]" dir="ltr">{order.trackingCode}</td>
-                    <td className="py-3 font-bold">{formatToman(order.totalAmount)}</td>
-                    <td className="py-3">
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${order.status === 'cancelled' ? 'bg-rose-50 text-rose-600' : order.status === 'delivered' ? 'bg-emerald-50 text-emerald-600' : order.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-600'}`}>{ORDER_STATUS_LABELS[order.status] || order.status}</span>
-                    </td>
+                    <td className="py-3 font-bold">{formatDashboardToman(order.totalAmount)}</td>
+                    <td className="py-3"><span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${order.status === 'delivered' ? 'bg-emerald-50 text-emerald-600' : order.status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-600'}`}>{ORDER_STATUS_LABELS[order.status] || order.status}</span></td>
                   </tr>
                 ))}
+                {recentOrders.every((order) => order.status === 'cancelled') && (
+                  <tr><td colSpan={4} className="py-8 text-center text-[#918a95]">هنوز سفارش فعالی ثبت نشده است.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -221,8 +250,8 @@ export default function AdminDashboard() {
   return (
     <AdminGuard>
       <Suspense fallback={<DashboardSkeleton />}>
-      <DashboardContent />
-    </Suspense>
+        <DashboardContent />
+      </Suspense>
     </AdminGuard>
   );
 }

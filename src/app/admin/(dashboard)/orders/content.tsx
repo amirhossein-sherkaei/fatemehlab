@@ -34,6 +34,17 @@ export default function AdminOrdersPage() {
         if (!res.ok || !data.success) throw new Error(data.message || 'دریافت سفارش‌ها ناموفق بود.');
         setOrders(Array.isArray(data.orders) ? data.orders : []);
         if (data.pagination) setPagination(data.pagination);
+
+        // Opening the complete, newest-first order list marks the current backlog as seen.
+        // A later order receives a newer cursor and appears in the sidebar badge.
+        if (page === 1 && !searchTerm.trim() && statusFilter === 'all' && data.latestOrderCursor?.id && data.latestOrderCursor?.createdAt) {
+          try {
+            localStorage.setItem('fbl.admin.orders.seen.v1', JSON.stringify(data.latestOrderCursor));
+            window.dispatchEvent(new Event('fbl:admin-orders-seen'));
+          } catch {
+            // The order list remains usable when browser storage is unavailable.
+          }
+        }
       })
       .catch((error) => toast.error(error instanceof Error ? error.message : 'خطا در دریافت سفارش‌ها'))
       .finally(() => setLoading(false));

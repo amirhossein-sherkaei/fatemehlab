@@ -4,16 +4,30 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, ShoppingBag, LogOut, Settings, Menu, X, Package, BookOpen, MessageSquare, Bell, HelpCircle, User, BellRing, TicketPercent, Users, Headphones, Images } from 'lucide-react';
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Toaster } from 'sonner';
 import AdminBottomNav from '@/components/admin/AdminBottomNav';
 import { useAdminNotifications } from '@/hooks/useAdminNotifications';
+
+const ORDER_SEEN_CURSOR_KEY = 'fbl.admin.orders.seen.v1';
+
+function readOrderSeenCursor(): { id: string; createdAt: string } | null {
+  try {
+    const raw = window.localStorage.getItem(ORDER_SEEN_CURSOR_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { id?: unknown; createdAt?: unknown };
+    if (typeof parsed.id !== 'string' || typeof parsed.createdAt !== 'string' || Number.isNaN(Date.parse(parsed.createdAt))) return null;
+    return { id: parsed.id, createdAt: parsed.createdAt };
+  } catch {
+    return null;
+  }
+}
 
 export default function AdminLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [pendingCount, setPendingCount] = useState(0);
+  const [unreadOrdersCount, setUnreadOrdersCount] = useState(0);
   const { permission, requestPermission, hasNew } = useAdminNotifications();
 
   useEffect(() => { setIsMobileMenuOpen(false); }, [pathname]);
@@ -22,14 +36,44 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
     return () => { document.body.style.overflow = 'unset'; };
   }, [isMobileMenuOpen]);
 
-  useEffect(() => {
-    
-    fetch('/api/admin/orders').then(res => res.json()).then(data => {
-      if (data.success) {
-        setPendingCount(data.orders.filter((o: any) => ['pending', 'paid', 'processing'].includes(o.status)).length);
+  const refreshUnreadOrders = useCallback(async () => {
+    try {
+      const params = new URLSearchParams({ summary: '1' });
+      const cursor = readOrderSeenCursor();
+      if (cursor) {
+        params.set('afterAt', cursor.createdAt);
+        params.set('afterId', cursor.id);
       }
-    }).catch(() => {});
-  }, [pathname]);
+      const response = await fetch(`/api/admin/orders?${params.toString()}`, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.success && Number.isFinite(Number(data.unreadCount))) {
+        setUnreadOrdersCount(Math.max(0, Number(data.unreadCount)));
+      }
+    } catch {
+      // Keep the last known badge value if the network is temporarily unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshUnreadOrders();
+    const interval = window.setInterval(() => void refreshUnreadOrders(), 30_000);
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === ORDER_SEEN_CURSOR_KEY) void refreshUnreadOrders();
+    };
+    window.addEventListener('focus', refreshUnreadOrders);
+    window.addEventListener('fbl:admin-orders-seen', refreshUnreadOrders);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshUnreadOrders);
+      window.removeEventListener('fbl:admin-orders-seen', refreshUnreadOrders);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [pathname, refreshUnreadOrders]);
 
   const handleLogout = async () => {
     try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
@@ -38,7 +82,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
 
   const menuItems = [
     { name: 'داشبورد', href: '/admin', icon: LayoutDashboard },
-    { name: 'سفارشات', href: '/admin/orders', icon: Package, badge: pendingCount },
+    { name: 'سفارشات', href: '/admin/orders', icon: Package, badge: unreadOrdersCount },
     { name: 'محصولات', href: '/admin/products', icon: ShoppingBag },
     { name: 'بنرهای صفحه اصلی', href: '/admin/banners', icon: Images },
     { name: 'مجله', href: '/admin/articles', icon: BookOpen },
@@ -138,7 +182,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
           ) : (
             <button className="relative p-2 text-[#77717b]">
               <Bell size={20} className={hasNew ? 'text-[#c61d70] animate-bounce' : ''} />
-              {pendingCount > 0 && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#c61d70] ring-2 ring-white"></span>}
+              {unreadOrdersCount > 0 && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#c61d70] ring-2 ring-white"></span>}
             </button>
           )}
           <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#c61d70] to-[#e84e9e] flex items-center justify-center text-white font-bold text-xs shadow-sm">
@@ -174,7 +218,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
       </main>
 
       <Suspense fallback={null}>
-        <AdminBottomNav pendingCount={pendingCount} onOpenMenu={() => setIsMobileMenuOpen(true)} />
+        <AdminBottomNav unreadCount={unreadOrdersCount} onOpenMenu={() => setIsMobileMenuOpen(true)} />
       </Suspense>
     </div>
   );
