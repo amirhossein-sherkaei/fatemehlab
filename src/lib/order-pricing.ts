@@ -20,6 +20,11 @@ function safeMoney(value: unknown): number {
   return Math.min(MAX_DATABASE_INTEGER, Math.round(parsed));
 }
 
+/** Admin shipping amounts are entered in Toman; product/order amounts are stored in Rial. */
+function tomanSettingToRial(value: unknown): number {
+  return Math.min(MAX_DATABASE_INTEGER, safeMoney(value) * 10);
+}
+
 /** Normalize public JSON settings and legacy JSONB strings into a safe checkout shape. */
 export function normalizeCheckoutFeeSettings(
   values: Record<string, unknown> | null | undefined,
@@ -37,8 +42,8 @@ export function normalizeCheckoutFeeSettings(
 
   return {
     shippingEnabled,
-    shippingAmount: safeMoney(source.shippingFeeAmount),
-    freeShippingThreshold: safeMoney(source.freeShippingThreshold),
+    shippingAmount: tomanSettingToRial(source.shippingFeeAmount),
+    freeShippingThreshold: tomanSettingToRial(source.freeShippingThreshold),
     taxRate,
   };
 }

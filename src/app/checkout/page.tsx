@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import Footer from '@/components/storefront/Footer';
-import { calculateCheckoutPricing, DEFAULT_CHECKOUT_FEE_SETTINGS, normalizeCheckoutFeeSettings } from '@/lib/order-pricing';
+import { calculateCheckoutPricing, DEFAULT_CHECKOUT_FEE_SETTINGS } from '@/lib/order-pricing';
 
 function CheckoutBrand() {
   return (
@@ -85,7 +85,7 @@ export default function CheckoutPage() {
         const data = await response.json();
         if (!response.ok || data?.success !== true || !data.settings) throw new Error('CHECKOUT_FEES_UNAVAILABLE');
         if (!active) return;
-        setFeeSettings(normalizeCheckoutFeeSettings(data.settings));
+        setFeeSettings(data.settings);
         setFeeSettingsStatus('ready');
       })
       .catch(() => {

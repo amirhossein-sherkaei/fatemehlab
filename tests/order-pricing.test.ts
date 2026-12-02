@@ -6,30 +6,30 @@ import {
   DEFAULT_CHECKOUT_FEE_SETTINGS,
 } from '../src/lib/order-pricing';
 
-test('adds a flat delivery fee and calculates tax after discounts', () => {
+test('converts Toman shipping settings to Rial and calculates tax after discounts', () => {
   const settings = normalizeCheckoutFeeSettings({
     shippingFeeEnabled: true,
-    shippingFeeAmount: 45000,
+    shippingFeeAmount: 200000,
     freeShippingThreshold: 0,
     taxRate: 10,
   });
-  const result = calculateCheckoutPricing(500000, 50000, settings);
-  assert.equal(result.netItemsAmount, 450000);
-  assert.equal(result.taxAmount, 45000);
-  assert.equal(result.shippingAmount, 45000);
-  assert.equal(result.totalAmount, 540000);
+  const result = calculateCheckoutPricing(30_750_000, 0, settings);
+  assert.equal(result.netItemsAmount, 30_750_000);
+  assert.equal(result.taxAmount, 3_075_000);
+  assert.equal(result.shippingAmount, 2_000_000);
+  assert.equal(result.totalAmount, 35_825_000);
 });
 
 test('free delivery threshold uses discounted merchandise amount', () => {
   const settings = normalizeCheckoutFeeSettings({
     shippingFeeEnabled: true,
     shippingFeeAmount: 35000,
-    freeShippingThreshold: 400000,
+    freeShippingThreshold: 40000,
     taxRate: 0,
   });
   const below = calculateCheckoutPricing(450000, 60000, settings);
   const atThreshold = calculateCheckoutPricing(460000, 60000, settings);
-  assert.equal(below.shippingAmount, 35000);
+  assert.equal(below.shippingAmount, 350000);
   assert.equal(below.freeShippingApplied, false);
   assert.equal(atThreshold.netItemsAmount, 400000);
   assert.equal(atThreshold.shippingAmount, 0);

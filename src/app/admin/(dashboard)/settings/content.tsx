@@ -5,6 +5,23 @@ import { toast } from 'sonner';
 import { Save, Loader2, Store, ShieldCheck, CreditCard, Info, Sparkles, Trash2, Truck } from 'lucide-react';
 import PersianDatePicker from '@/components/shared/PersianDatePicker';
 
+/** Accepts Persian/Arabic digits in text inputs and normalizes them for the API. */
+function normalizeNumericSettingInput(value: string, allowDecimal = false): string {
+  const normalized = value
+    .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/[٬,،\s]/g, '')
+    .replace(/٫/g, '.')
+    .replace(/[^0-9.]/g, '');
+
+  if (!allowDecimal) return normalized.replace(/\./g, '');
+  const decimalIndex = normalized.indexOf('.');
+  if (decimalIndex < 0) return normalized;
+  const integerPart = normalized.slice(0, decimalIndex);
+  const decimalPart = normalized.slice(decimalIndex + 1).replace(/\./g, '').slice(0, 2);
+  return `${integerPart}.${decimalPart}`;
+}
+
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -137,8 +154,8 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-2">
               <label className="text-xs font-bold text-[#28242b] flex items-center gap-1">نرخ مالیات (٪) <Info size={12} className="text-[#918a95]"/></label>
-              <input type="number" min="0" max="100" step="0.01" inputMode="decimal" value={settings.taxRate ?? 0} onChange={e => handleChange('taxRate', e.target.value === '' ? 0 : Number(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white" dir="ltr" />
-              <p className="text-[10px] leading-5 text-[#918a95]">نرخ صفر یعنی مالیات به سفارش اضافه نمی‌شود. مالیات روی مبلغ کالا پس از تخفیف‌ها محاسبه می‌شود و هزینه ارسال در پایه مالیات لحاظ نمی‌شود.</p>
+              <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} maxLength={6} value={settings.taxRate ?? ''} onChange={e => handleChange('taxRate', normalizeNumericSettingInput(e.target.value, true))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white" dir="ltr" />
+              <p className="text-[10px] leading-5 text-[#918a95]">نرخ صفر یعنی مالیات به سفارش اضافه نمی‌شود. مالیات روی مبلغ کالا پس از تخفیف‌ها محاسبه می‌شود و هزینه ارسال در پایه مالیات لحاظ نمی‌شود. ارقام فارسی و انگلیسی قابل تایپ هستند.</p>
             </div>
           </div>
         </div>
@@ -159,11 +176,12 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <label className="text-xs font-bold text-[#28242b]">هزینه ارسال هر سفارش (تومان)</label>
-              <input type="number" min="0" max="2147483647" step="1" inputMode="numeric" disabled={settings.shippingFeeEnabled === false || settings.shippingFeeEnabled === 'false'} value={settings.shippingFeeAmount ?? 0} onChange={e => handleChange('shippingFeeAmount', e.target.value === '' ? 0 : Number(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50" dir="ltr" />
+              <input type="text" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={10} disabled={settings.shippingFeeEnabled === false || settings.shippingFeeEnabled === 'false'} value={settings.shippingFeeAmount ?? ''} onChange={e => handleChange('shippingFeeAmount', normalizeNumericSettingInput(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50" dir="ltr" />
+              <p className="text-[10px] leading-5 text-[#918a95]">مبلغ را مستقیم با صفحه‌کلید فارسی یا انگلیسی وارد کنید.</p>
             </div>
             <div className="space-y-2">
               <label className="text-xs font-bold text-[#28242b]">حداقل مبلغ کالا برای ارسال رایگان (تومان)</label>
-              <input type="number" min="0" max="2147483647" step="1" inputMode="numeric" disabled={settings.shippingFeeEnabled === false || settings.shippingFeeEnabled === 'false'} value={settings.freeShippingThreshold ?? 0} onChange={e => handleChange('freeShippingThreshold', e.target.value === '' ? 0 : Number(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50" dir="ltr" />
+              <input type="text" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={10} disabled={settings.shippingFeeEnabled === false || settings.shippingFeeEnabled === 'false'} value={settings.freeShippingThreshold ?? ''} onChange={e => handleChange('freeShippingThreshold', normalizeNumericSettingInput(e.target.value))} className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-left text-sm outline-none transition-colors focus:border-[#c61d70] focus:bg-white disabled:cursor-not-allowed disabled:opacity-50" dir="ltr" />
               <p className="text-[10px] leading-5 text-[#918a95]">ملاک این حد، مبلغ کالا پس از اعمال تخفیف‌هاست؛ صفر یعنی ارسال رایگان خودکار غیرفعال است.</p>
             </div>
           </div>

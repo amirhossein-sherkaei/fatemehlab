@@ -22,7 +22,6 @@ import Footer from '@/components/storefront/Footer';
 import {
   calculateCheckoutPricing,
   DEFAULT_CHECKOUT_FEE_SETTINGS,
-  normalizeCheckoutFeeSettings,
 } from '@/lib/order-pricing';
 
 /* FBL-CART-CHECKOUT-FEES-V1 */
@@ -51,7 +50,7 @@ export default function CartPage() {
           throw new Error('CHECKOUT_FEES_UNAVAILABLE');
         }
         if (!active) return;
-        setFeeSettings(normalizeCheckoutFeeSettings(data.settings));
+        setFeeSettings(data.settings);
         setFeeSettingsStatus('ready');
       })
       .catch(() => {
