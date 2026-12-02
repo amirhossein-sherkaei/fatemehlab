@@ -1,8 +1,8 @@
 import 'server-only';
 
+import sharp from 'sharp';
+
 import { randomInt, randomUUID } from 'node:crypto';
-import { createRequire } from 'node:module';
-import path from 'node:path';
 import { put } from '@vercel/blob';
 import { and, desc, eq, gt } from 'drizzle-orm';
 import { db } from '@/lib/db';
@@ -269,11 +269,8 @@ type SharpPipeline = {
 type SharpFactory = (input: Buffer) => SharpPipeline;
 
 function loadSharpFactory(): SharpFactory {
-  const requireFromNext = createRequire(path.join(process.cwd(), 'node_modules', 'next', 'package.json'));
-  const loaded = requireFromNext('sharp') as SharpFactory | { default?: SharpFactory };
-  const factory = typeof loaded === 'function' ? loaded : loaded.default;
-  if (typeof factory !== 'function') throw new Error('HOME_BANNER_SHARP_UNAVAILABLE');
-  return factory;
+  // FBL_HOME_BANNER_SHARP_STATIC_RUNTIME_V18_0_5 - static import for Next output tracing.
+  return sharp as unknown as SharpFactory;
 }
 
 function isAllowedProductReferenceUrl(value: string): boolean {
