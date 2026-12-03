@@ -541,14 +541,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </section>
 
 
-          <div className={`fbl-product-info-layout ${sections.length < 2 ? 'fbl-product-info-layout--no-rail' : ''}`.trim()}>
+          <div className={`fbl-product-info-layout fbl-product-info-layout--v16 ${sections.length < 2 ? 'fbl-product-info-layout--no-rail' : ''}`.trim()}>
             <aside className="fbl-product-info-layout__rail" aria-label="راهنمای اطلاعات محصول">
               <ProductSectionNav sections={sections} />
             </aside>
 
             <div className="fbl-product-info-layout__main">
               {hasProductDetails && (
-                <section className="fbl-v7-guide fbl-v15-guide" aria-labelledby="fbl-v7-guide-title">
+                <section className="fbl-v7-guide fbl-v15-guide fbl-v16-guide" aria-labelledby="fbl-v7-guide-title">
                   <div className="fbl-v7-guide-heading fbl-v14-guide-heading fbl-v15-guide-heading">
                     <span className="fbl-v7-section-label">جزئیات و راهنمای محصول</span>
                     <h2 id="fbl-v7-guide-title">پیش از استفاده، بیشتر بدان</h2>
@@ -651,7 +651,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
 
           {relatedProducts.length > 0 && (
-            <section className="fbl-v7-related" aria-labelledby="fbl-v7-related-title">
+            <section className="fbl-v7-related fbl-v7-related--v16" aria-labelledby="fbl-v7-related-title">
               <div className="fbl-v7-related-heading">
                 <div>
                   <span className="fbl-v7-section-label">از فروشگاه بیشتر ببین</span>

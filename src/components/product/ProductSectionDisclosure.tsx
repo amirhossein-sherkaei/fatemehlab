@@ -97,7 +97,7 @@ export default function ProductSectionDisclosure({
     <details
       ref={detailsRef}
       id={id}
-      className={`fbl-product-section-disclosure ${variant === 'warning' ? 'fbl-product-section-disclosure--warning' : ''}`.trim()}
+      className={`fbl-product-section-disclosure fbl-product-section-disclosure--v16 ${variant === 'warning' ? 'fbl-product-section-disclosure--warning' : ''}`.trim()}
       aria-labelledby={headingId}
       open
     >
@@ -116,7 +116,13 @@ export default function ProductSectionDisclosure({
             {description}
           </span>
         </span>
-        {meta && <span className="fbl-product-section-disclosure__meta">{meta}</span>}
+        <span
+          className="fbl-product-section-disclosure__meta"
+          aria-hidden={!meta || undefined}
+          data-empty={!meta ? 'true' : undefined}
+        >
+          {meta || '\u00a0'}
+        </span>
         <span className="fbl-product-section-disclosure__chevron" aria-hidden="true">
           <ChevronDown size={17} strokeWidth={1.9} />
         </span>
