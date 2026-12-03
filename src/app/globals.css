@@ -23484,3 +23484,320 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ========================================================================
+   PRODUCT INFORMATION EXPERIENCE V17 — unified editorial information panel
+   One coherent information surface, consistent hierarchy and restrained accent.
+   ======================================================================== */
+.fbl-product-detail-page--v9 .fbl-v17-information-stack {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e9e2e7;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 22px rgba(55, 35, 48, .035);
+}
+.fbl-product-detail-page--v9 .fbl-v17-guide {
+  min-width: 0;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading {
+  margin: 0 !important;
+  padding: 21px 22px 17px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #f0eaee !important;
+  background: #fff;
+}
+.fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading > .fbl-v7-section-label {
+  margin: 0 0 5px !important;
+  color: #9b5576 !important;
+  font-size: 11px !important;
+  font-weight: 750 !important;
+  line-height: 1.6;
+}
+.fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading h2 {
+  margin: 0 !important;
+  color: #30272e !important;
+  font-size: clamp(20px, 2vw, 23px) !important;
+  font-weight: 820 !important;
+  letter-spacing: -.025em;
+  line-height: 1.55 !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading p {
+  margin: 5px 0 0 !important;
+  color: #766b73 !important;
+  font-size: 12px !important;
+  font-weight: 470;
+  line-height: 1.85;
+}
+.fbl-product-detail-page--v9 .fbl-v17-accordion-list {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0 !important;
+  min-width: 0;
+  padding: 0;
+  background: #fff;
+}
+.fbl-product-detail-page--v9 .fbl-v17-accordion-list > .fbl-product-section-disclosure--v16,
+.fbl-product-detail-page--v9 .fbl-v17-information-stack > .fbl-product-section-disclosure--v16 {
+  display: block;
+  min-width: 0;
+  margin: 0 !important;
+  overflow: hidden;
+  border: 0 !important;
+  border-bottom: 1px solid #f0eaee !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-accordion-list > .fbl-product-section-disclosure--v16:last-child,
+.fbl-product-detail-page--v9 .fbl-v17-information-stack > .fbl-product-section-disclosure--v16:last-child {
+  border-bottom: 0 !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 > .fbl-product-section-disclosure__summary {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 26px;
+  grid-template-areas: "icon copy action";
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 13px 20px;
+  direction: rtl;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 > .fbl-product-section-disclosure__summary:focus-visible {
+  outline: 3px solid rgba(163, 46, 103, .24);
+  outline-offset: -3px;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16[open] > .fbl-product-section-disclosure__summary {
+  background: #fdf9fb !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__icon {
+  grid-area: icon;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #eee3e9;
+  border-radius: 11px;
+  background: #fff9fc;
+  color: #a63a6d;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__copy {
+  grid-area: copy;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__eyebrow {
+  display: none !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__copy h3 {
+  margin: 0 !important;
+  color: #352b32 !important;
+  font-size: 15px !important;
+  font-weight: 760 !important;
+  line-height: 1.6 !important;
+  letter-spacing: -.012em;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__description {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: #756a72 !important;
+  font-size: 11.5px !important;
+  font-weight: 450 !important;
+  line-height: 1.7 !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__meta {
+  display: none !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__chevron {
+  grid-area: action;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  color: #95858f !important;
+  transition: transform .2s ease, color .2s ease;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16[open] .fbl-product-section-disclosure__chevron {
+  transform: rotate(180deg);
+  color: #a63a6d !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 > .fbl-product-section-disclosure__content {
+  min-width: 0;
+  padding: 0 18px 19px;
+  padding-inline-start: 70px;
+  border: 0;
+  background: #fff !important;
+  color: #51474e;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16[open] > .fbl-product-section-disclosure__content {
+  background: #fdf9fb !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-spec-row {
+  min-height: 44px;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 12px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #eee8ec;
+  background: transparent !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-spec-row:last-child {
+  border-bottom: 0;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-spec-row dt {
+  color: #766b73;
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.8;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-spec-row dd {
+  color: #3e343b;
+  font-size: 12px;
+  font-weight: 680;
+  line-height: 1.85;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-detail-panel__body,
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v15-richtext {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #51474e !important;
+  font-size: 12.5px !important;
+  line-height: 2.05 !important;
+  overflow-wrap: anywhere;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--warning {
+  background: #fff !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--warning .fbl-product-section-disclosure__icon {
+  border-color: #eee7dc;
+  background: #fffcf6;
+  color: #947442;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--warning[open] > .fbl-product-section-disclosure__summary {
+  background: #fffdf9 !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--warning[open] > .fbl-product-section-disclosure__content {
+  background: #fffdf9 !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-v15-reviews {
+  min-width: 0;
+  padding: 0 !important;
+}
+.fbl-product-detail-page--v9 .fbl-v17-information-stack > .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__content {
+  padding-bottom: 21px;
+}
+.fbl-product-detail-page--v9 .fbl-product-info-layout--v16 + .fbl-v7-cross-sell {
+  margin-top: clamp(28px, 3.2vw, 38px) !important;
+}
+.fbl-product-detail-page--v9 .fbl-v7-related--v16 {
+  margin-top: clamp(30px, 3.4vw, 42px) !important;
+  padding-top: 22px !important;
+}
+
+@media (max-width: 1023px) {
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack {
+    border-radius: 17px;
+    box-shadow: 0 3px 14px rgba(55, 35, 48, .028);
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading {
+    padding: 17px 17px 14px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading h2 {
+    font-size: 19px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading p {
+    font-size: 11.5px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 > .fbl-product-section-disclosure__summary {
+    grid-template-columns: 36px minmax(0, 1fr) 25px;
+    min-height: 74px;
+    gap: 10px;
+    padding: 12px 15px;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__copy h3 {
+    font-size: 14.5px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__description {
+    font-size: 11px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 > .fbl-product-section-disclosure__content {
+    padding: 0 15px 17px;
+    padding-inline-start: 61px;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-spec-row dt {
+    font-size: 11px;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-spec-row dd {
+    font-size: 11.5px;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v7-detail-panel__body,
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-v15-richtext {
+    font-size: 12px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-related-products {
+    margin-top: 32px !important;
+  }
+}
+@media (max-width: 420px) {
+  .fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading {
+    padding: 16px 14px 13px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading h2 {
+    font-size: 18px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-guide .fbl-v15-guide-heading p {
+    font-size: 11px !important;
+    line-height: 1.8;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 > .fbl-product-section-disclosure__summary {
+    grid-template-columns: 34px minmax(0, 1fr) 24px;
+    gap: 9px;
+    min-height: 72px;
+    padding-inline: 12px;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__icon {
+    width: 32px;
+    height: 32px;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__copy h3 {
+    font-size: 14px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__description {
+    font-size: 11.5px !important;
+  }
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 > .fbl-product-section-disclosure__content {
+    padding: 0 12px 16px;
+    padding-inline-start: 55px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16,
+  .fbl-product-detail-page--v9 .fbl-v17-information-stack .fbl-product-section-disclosure--v16 .fbl-product-section-disclosure__chevron {
+    transition-duration: .01ms !important;
+  }
+}

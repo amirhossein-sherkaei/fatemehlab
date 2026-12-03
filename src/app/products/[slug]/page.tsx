@@ -547,15 +547,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </aside>
 
             <div className="fbl-product-info-layout__main">
+            <div className="fbl-v17-information-stack">
               {hasProductDetails && (
-                <section className="fbl-v7-guide fbl-v15-guide fbl-v16-guide" aria-labelledby="fbl-v7-guide-title">
+                <section className="fbl-v7-guide fbl-v15-guide fbl-v16-guide fbl-v17-guide" aria-labelledby="fbl-v7-guide-title">
                   <div className="fbl-v7-guide-heading fbl-v14-guide-heading fbl-v15-guide-heading">
-                    <span className="fbl-v7-section-label">جزئیات و راهنمای محصول</span>
-                    <h2 id="fbl-v7-guide-title">پیش از استفاده، بیشتر بدان</h2>
-                    <p>اطلاعات کاربردی محصول را به‌ترتیب و یک‌جا مرور کن.</p>
+                    <span className="fbl-v7-section-label">اطلاعات بیشتر</span>
+                    <h2 id="fbl-v7-guide-title">مشخصات و راهنمای محصول</h2>
+                    <p>ترکیبات، روش مصرف، نکات ایمنی و تجربه خریداران را مرور کن.</p>
                   </div>
 
-                  <div className="fbl-v7-guide-grid fbl-v15-guide-grid">
+                  <div className="fbl-v7-guide-grid fbl-v15-guide-grid fbl-v17-accordion-list">
                     {specs.length > 0 && (
                       <ProductSectionDisclosure
                         id="product-specifications"
@@ -632,6 +633,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <ProductReviews productId={product.id} />
                 </div>
               </ProductSectionDisclosure>
+            </div>
 
               {comparisonCandidates.length > 0 && (
                 <div className="fbl-v15-comparison-section">
@@ -651,7 +653,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
 
           {relatedProducts.length > 0 && (
-            <section className="fbl-v7-related fbl-v7-related--v16" aria-labelledby="fbl-v7-related-title">
+            <section className="fbl-v7-related fbl-v7-related--v16 fbl-v17-related-products" aria-labelledby="fbl-v7-related-title">
               <div className="fbl-v7-related-heading">
                 <div>
                   <span className="fbl-v7-section-label">از فروشگاه بیشتر ببین</span>
