@@ -48,6 +48,7 @@ export default function QuickViewModal() {
         <div className="md:w-1/2 p-8 flex flex-col justify-center">
           <h2 className="text-2xl font-black text-[#28242b] leading-relaxed mb-2">{quickViewProduct.name}</h2>
           <p className="text-2xl font-black text-[#c61d70] mb-6">
+            {quickViewProduct.hasVariants ? <small className="mb-1 block text-xs font-semibold text-[#8b7c89]">شروع از</small> : null}
             {quickViewProduct.price > 0 ? formatToman(quickViewProduct.price) : 'به زودی'}
           </p>
           
@@ -57,12 +58,16 @@ export default function QuickViewModal() {
           </div>
 
           <div className="space-y-3 mt-auto">
-            <button onClick={handleAddToCart} disabled={quickViewProduct.price <= 0 || quickViewProduct.stock === 0} className="w-full h-12 bg-[#c61d70] text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-[#c61d70]/20 hover:bg-[#a9155d] transition-all disabled:opacity-50">
-              <ShoppingBag size={18} /> افزودن به سبد خرید
-            </button>
-            <Link href={`/products/${quickViewProduct.slug}`} onClick={closeQuickView} className="w-full h-12 bg-white border border-[#e9e5eb] text-[#28242b] text-sm font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#f8f7fa] transition-all">
-              مشاهده جزئیات کامل <ArrowLeft size={18} />
-            </Link>
+            {quickViewProduct.hasVariants ? (
+              <Link href={`/products/${quickViewProduct.slug}`} onClick={closeQuickView} className="w-full h-12 bg-[#c61d70] text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-[#c61d70]/20 hover:bg-[#a9155d] transition-all">
+                <ShoppingBag size={18} /> انتخاب مدل و رنگ
+              </Link>
+            ) : (
+              <button onClick={handleAddToCart} disabled={quickViewProduct.price <= 0 || quickViewProduct.stock === 0} className="w-full h-12 bg-[#c61d70] text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-[#c61d70]/20 hover:bg-[#a9155d] transition-all disabled:opacity-50">
+                <ShoppingBag size={18} /> افزودن به سبد خرید
+              </button>
+            )}
+            {!quickViewProduct.hasVariants && <Link href={`/products/${quickViewProduct.slug}`} onClick={closeQuickView} className="w-full h-12 bg-white border border-[#e9e5eb] text-[#28242b] text-sm font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#f8f7fa] transition-all">مشاهده جزئیات کامل <ArrowLeft size={18} /></Link>}
           </div>
         </div>
       </div>

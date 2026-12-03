@@ -80,7 +80,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 <div key={item.id} className="flex justify-between items-center text-sm">
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 flex items-center justify-center bg-[#F8F9FA] border border-border rounded-lg text-xs font-bold">{item.quantity}</span>
-                    <span className="font-medium text-foreground">{item.productName}</span>
+                    <span className="font-medium text-foreground">{item.productName}{item.variantLabel ? <small className="mt-0.5 block text-xs text-muted-foreground">{item.variantLabel}</small> : null}{item.variantSku ? <small className="mt-0.5 block font-mono text-[10px] text-muted-foreground" dir="ltr">SKU: {item.variantSku}</small> : null}</span>
                   </div>
                   <span className="font-bold">{formatToman(item.price * item.quantity)}</span>
                 </div>

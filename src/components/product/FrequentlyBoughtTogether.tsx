@@ -14,6 +14,7 @@ type Product = {
   price: number;
   mainImage: string | null;
   stock?: number;
+  hasVariants?: boolean;
 };
 
 type FrequentlyBoughtTogetherProps = {
@@ -41,6 +42,7 @@ export default function FrequentlyBoughtTogether({
             .filter(
               (product) =>
                 product.id !== currentProduct.id &&
+                !product.hasVariants &&
                 product.price > 0 &&
                 (product.stock ?? 0) > 0,
             )
@@ -57,6 +59,7 @@ export default function FrequentlyBoughtTogether({
   const everyExtraSelected = recommendations.length > 0 && selectedExtras.length === recommendations.length;
 
   if (
+    currentProduct.hasVariants ||
     recommendations.length === 0 ||
     currentProduct.price <= 0 ||
     (currentProduct.stock ?? 0) <= 0

@@ -19,6 +19,7 @@ type CatalogProduct = {
   price: number;
   compareAtPrice?: number | null;
   stock: number;
+  hasVariants?: boolean;
   isFeatured?: boolean;
   ratingAverage?: number | string;
   ratingCount?: number | string;
@@ -150,7 +151,7 @@ export default function LoadMoreProducts({ initialProducts, queryString, initial
                     {hasPrice ? (
                       <>
                         {hasDiscount && <del>{formatToman(Number(product.compareAtPrice))}</del>}
-                        <strong>{formatToman(product.price)}</strong>
+                        <strong>{product.hasVariants ? <small className="ml-1 text-[10px] font-semibold text-[#8b7c89]">شروع از</small> : null}{formatToman(product.price)}</strong>
                       </>
                     ) : (
                       <strong className="fbl-product-card__price-pending">قیمت به‌زودی اعلام می‌شود</strong>

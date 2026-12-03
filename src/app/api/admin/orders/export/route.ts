@@ -18,7 +18,7 @@ export async function GET() {
 
     for (const order of allOrders) {
       const items = allItems.filter(i => i.orderId === order.id);
-      const productList = items.map(i => `${i.productName} (${i.quantity})`).join(' | ');
+      const productList = items.map(i => `${i.productName}${i.variantLabel ? ` [${i.variantLabel}]` : ''}${i.variantSku ? ` {SKU: ${i.variantSku}}` : ''} (${i.quantity})`).join(' | ');
       
       const statusMap: Record<string, string> = {
         pending: 'در انتظار',

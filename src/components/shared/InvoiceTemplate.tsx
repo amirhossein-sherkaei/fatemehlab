@@ -132,7 +132,7 @@ export default function InvoiceTemplate({ order, items, isAdmin = false, refund 
           {items.map((item, index) => (
             <tr key={item.id} className="text-xs">
               <td className="px-4 py-3 text-gray-500">{(index + 1).toLocaleString('fa-IR')}</td>
-              <td className="px-4 py-3 font-bold">{item.productName}</td>
+              <td className="px-4 py-3 font-bold">{item.productName}{item.variantLabel ? <small className="mt-1 block font-normal text-gray-500">{item.variantLabel}</small> : null}{item.variantSku ? <small className="mt-0.5 block font-mono font-normal text-gray-400" dir="ltr">SKU: {item.variantSku}</small> : null}</td>
               <td className="px-4 py-3 text-center font-bold">{item.quantity.toLocaleString('fa-IR')}</td>
               <td className="px-4 py-3 text-left">{formatToman(item.price)}</td>
               <td className="px-4 py-3 text-left font-bold">{formatToman(item.price * item.quantity)}</td>

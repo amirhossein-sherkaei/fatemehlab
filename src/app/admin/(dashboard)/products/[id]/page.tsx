@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { db } from '@/lib/db';
-import { products } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { products, productVariants } from '@/db/schema';
+import { asc, eq, and } from 'drizzle-orm';
 import EditForm from './edit-form';
 
 export const instant = false;
@@ -16,7 +16,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (product.length === 0) {
     return <div className="p-8 text-center text-rose-500">محصول یافت نشد</div>;
   }
-  return <EditForm product={product[0]} />;
+  const variants = await db.select().from(productVariants).where(and(eq(productVariants.productId, id), eq(productVariants.isActive, true))).orderBy(asc(productVariants.sortOrder));
+  return <EditForm product={{ ...product[0], variants }} />;
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {

@@ -152,6 +152,7 @@ export default function CartPage() {
                         className="line-clamp-2 text-sm font-bold text-ink transition hover:text-[#a51f66]"
                       >
                         {item.name}
+                        {item.variantLabel && <small className="mt-1 block text-xs font-medium text-[#8b7c89]">{item.variantLabel}</small>}
                       </Link>
                       <button
                         type="button"

@@ -71,6 +71,7 @@ export default function CartDrawer() {
                   <div className="flex justify-between items-start gap-2">
                     <Link href={`/products/${item.slug}`} onClick={closeCart} className="text-sm font-bold text-[#28242b] hover:text-[#c61d70] transition-colors line-clamp-2 leading-relaxed">
                       {item.name}
+                      {item.variantLabel && <small className="mt-1 block text-xs text-[#8b7c89]">{item.variantLabel}</small>}
                     </Link>
                     <button onClick={() => removeItem(item.id)} className="p-1.5 text-[#918a95] hover:bg-rose-50 hover:text-rose-500 rounded-lg transition-colors shrink-0">
                       <Trash2 size={14} />

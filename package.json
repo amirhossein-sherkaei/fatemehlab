@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:payments": "tsx --test tests/zibal.test.ts"
+    "test:payments": "tsx --test tests/zibal.test.ts",
+    "test:variants": "tsx --test tests/product-variants.test.ts",
+    "db:migrate:variants": "node scripts/apply-product-variants.mjs"
   },
   "dependencies": {
     "@tiptap/extension-color": "2.10.3",

@@ -154,7 +154,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <div key={item.id} className="flex items-center justify-between gap-3 py-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#e9e5eb] bg-[#f8f7fa] text-sm font-black">{item.quantity.toLocaleString('fa-IR')}×</span>
-                <span className="text-sm font-bold text-[#28242b]">{item.productName}</span>
+                <span className="text-sm font-bold text-[#28242b]">{item.productName}{item.variantLabel ? <small className="mt-0.5 block text-xs font-medium text-[#8b7c89]">{item.variantLabel}</small> : null}</span>
               </div>
               <span className="shrink-0 text-sm font-bold text-[#28242b]">{formatToman(item.price * item.quantity)}</span>
             </div>

@@ -115,6 +115,7 @@ export default async function Home() {
     compareAtPrice: product.compareAtPrice,
     stock: product.stock,
     mainImage: getPublicProductImage(product.mainImage),
+    hasVariants: product.hasVariants,
   });
   const [homeBannerSetting] = await db.select({ value: siteSettings.value })
     .from(siteSettings)

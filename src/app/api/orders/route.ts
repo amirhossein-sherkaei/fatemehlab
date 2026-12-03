@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { validateOrigin, rejectCsrf, getClientIp } from '@/lib/security';
 import { db } from '@/lib/db';
-import { orders, orderItems, products, coupons, customers, orderEvents, siteSettings } from '@/db/schema';
+import { orders, orderItems, products, productVariants, coupons, customers, orderEvents, siteSettings } from '@/db/schema';
 import { eq, inArray, and, gte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { getCurrentCustomer } from '@/lib/customer-auth';
 import { rateLimit } from '@/lib/rate-limit';
 import { calculateCheckoutPricing, normalizeCheckoutFeeSettings } from '@/lib/order-pricing';
 import { createHmac, randomBytes } from 'node:crypto';
+import { buildProductVariantLabel } from '@/lib/product-variant-utils';
 
 const orderSchema = z.object({
   idempotencyKey: z.string().uuid(),
@@ -22,6 +23,9 @@ const orderSchema = z.object({
   }),
   cartItems: z.array(z.object({
     id: z.string().uuid(),
+    variantId: z.string().uuid().optional().nullable(),
+    expectedPrice: z.number().int().min(0).max(2147483647),
+    expectedVariantLabel: z.string().max(250).optional().nullable(),
     quantity: z.number().int().min(1).max(99),
     name: z.string().optional(),
   })).min(1).max(100),
@@ -33,7 +37,7 @@ const SETTLED_STATUSES = new Set(['paid', 'processing', 'shipped', 'delivered'])
 
 function buildRequestFingerprint(input: {
   customer: z.infer<typeof orderSchema>['customer'];
-  cartItems: Array<{ id: string; quantity: number }>;
+  cartItems: Array<{ id: string; variantId?: string | null; expectedPrice: number; expectedVariantLabel?: string | null; quantity: number }>;
   couponCode: string | null | undefined;
   usedPoints: number;
 }): string {
@@ -48,8 +52,14 @@ function buildRequestFingerprint(input: {
       notes: input.customer.notes?.trim() || null,
     },
     cartItems: [...input.cartItems]
-      .map((item) => ({ id: item.id.toLowerCase(), quantity: item.quantity }))
-      .sort((a, b) => a.id.localeCompare(b.id)),
+      .map((item) => ({
+        id: item.id.toLowerCase(),
+        variantId: item.variantId?.toLowerCase() || null,
+        expectedPrice: item.expectedPrice,
+        expectedVariantLabel: item.expectedVariantLabel?.trim() || null,
+        quantity: item.quantity,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id) || String(a.variantId || '').localeCompare(String(b.variantId || ''))),
     couponCode: input.couponCode?.trim().toUpperCase() || null,
     usedPoints: input.usedPoints,
   };
@@ -65,7 +75,7 @@ async function inspectIdempotentOrder(
   requestHash: string,
   request: {
     customer: z.infer<typeof orderSchema>['customer'];
-    cartItems: Array<{ id: string; quantity: number }>;
+    cartItems: Array<{ id: string; variantId?: string | null; expectedPrice: number; expectedVariantLabel?: string | null; quantity: number }>;
     couponCode: string | null;
     usedPoints: number;
   },
@@ -87,15 +97,19 @@ async function inspectIdempotentOrder(
     // Compatibility for orders created before request fingerprints existed.
     // Reuse only when every client-controlled, persisted field and line quantity matches.
     const [orderLines, customerFields] = await Promise.all([
-      tx.select({ productId: orderItems.productId, quantity: orderItems.quantity })
+      tx.select({ productId: orderItems.productId, productVariantId: orderItems.productVariantId, price: orderItems.price, variantLabel: orderItems.variantLabel, quantity: orderItems.quantity })
         .from(orderItems).where(eq(orderItems.orderId, orderId)),
       Promise.resolve(existing),
     ]);
-    const expectedLines = [...request.cartItems].map((item) => ({ productId: item.id, quantity: item.quantity }))
-      .sort((a, b) => a.productId.localeCompare(b.productId));
-    const actualLines = [...orderLines].sort((a, b) => a.productId.localeCompare(b.productId));
+    const expectedLines = [...request.cartItems].map((item) => ({ productId: item.id, productVariantId: item.variantId || null, price: item.expectedPrice, variantLabel: item.expectedVariantLabel || null, quantity: item.quantity }))
+      .sort((a, b) => a.productId.localeCompare(b.productId) || String(a.productVariantId || '').localeCompare(String(b.productVariantId || '')));
+    const actualLines = [...orderLines].sort((a, b) => a.productId.localeCompare(b.productId) || String(a.productVariantId || '').localeCompare(String(b.productVariantId || '')));
     const sameLines = expectedLines.length === actualLines.length && expectedLines.every((line, index) =>
-      line.productId === actualLines[index]?.productId && line.quantity === actualLines[index]?.quantity);
+      line.productId === actualLines[index]?.productId
+      && line.productVariantId === (actualLines[index]?.productVariantId || null)
+      && line.price === actualLines[index]?.price
+      && line.variantLabel === (actualLines[index]?.variantLabel || null)
+      && line.quantity === actualLines[index]?.quantity);
     const sameCustomer = customerFields.firstName === request.customer.firstName
       && customerFields.lastName === request.customer.lastName
       && customerFields.phone === request.customer.phone
@@ -148,7 +162,7 @@ export async function POST(req: Request) {
   let requestOrderId: string | null = null;
   let requestCustomerId: string | null = null;
   let requestHashForRecovery: string | null = null;
-  let recoveryRequest: { customer: z.infer<typeof orderSchema>['customer']; cartItems: Array<{ id: string; quantity: number }>; couponCode: string | null; usedPoints: number } | null = null;
+  let recoveryRequest: { customer: z.infer<typeof orderSchema>['customer']; cartItems: Array<{ id: string; variantId?: string | null; expectedPrice: number; expectedVariantLabel?: string | null; quantity: number }>; couponCode: string | null; usedPoints: number } | null = null;
   try {
     const { valid: originValid } = validateOrigin(req);
     if (!originValid) return rejectCsrf(req);
@@ -170,15 +184,21 @@ export async function POST(req: Request) {
     }
 
     const { customer, cartItems: submittedCartItems, couponCode, usedPoints, idempotencyKey } = parsed.data;
-    const mergedQuantities = new Map<string, number>();
+    const mergedQuantities = new Map<string, { id: string; variantId: string | null; expectedPrice: number; expectedVariantLabel: string | null; quantity: number }>();
     for (const item of submittedCartItems) {
-      const combined = (mergedQuantities.get(item.id) ?? 0) + item.quantity;
-      if (combined > 99) {
-        return NextResponse.json({ message: 'تعداد یک محصول در سفارش نمی‌تواند بیشتر از ۹۹ عدد باشد.' }, { status: 400 });
+      const variantId = item.variantId || null;
+      const key = `${item.id}:${variantId || 'base'}`;
+      const previousLine = mergedQuantities.get(key);
+      if (previousLine && (previousLine.expectedPrice !== item.expectedPrice || (previousLine.expectedVariantLabel || null) !== (item.expectedVariantLabel || null))) {
+        return NextResponse.json({ success: false, code: 'CART_PRICE_CHANGED', message: 'اطلاعات یک قلم از سبد خرید یکسان نیست. آن را حذف کنید و دوباره از صفحه محصول اضافه کنید.' }, { status: 409 });
       }
-      mergedQuantities.set(item.id, combined);
+      const combined = (previousLine?.quantity ?? 0) + item.quantity;
+      if (combined > 99) {
+        return NextResponse.json({ message: 'تعداد یک تنوع محصول در سفارش نمی‌تواند بیشتر از ۹۹ عدد باشد.' }, { status: 400 });
+      }
+      mergedQuantities.set(key, { id: item.id, variantId, expectedPrice: item.expectedPrice, expectedVariantLabel: item.expectedVariantLabel || null, quantity: combined });
     }
-    const cartItems = [...mergedQuantities.entries()].map(([id, quantity]) => ({ id, quantity }));
+    const cartItems = [...mergedQuantities.values()];
     const requestHash = buildRequestFingerprint({ customer, cartItems, couponCode, usedPoints });
     const normalizedCouponCode = couponCode?.trim().toUpperCase() || null;
     requestHashForRecovery = requestHash;
@@ -204,7 +224,23 @@ export async function POST(req: Request) {
 
     const productIds = [...new Set(cartItems.map((item) => item.id))];
     const dbProducts = await db.select().from(products).where(inArray(products.id, productIds));
-    const validatedItems: Array<{ productId: string; productName: string; price: number; quantity: number }> = [];
+    const activeVariants = await db.select().from(productVariants).where(and(
+      inArray(productVariants.productId, productIds),
+      eq(productVariants.isActive, true),
+    ));
+    const validatedItems: Array<{
+      productId: string;
+      productVariantId: string | null;
+      productName: string;
+      variantLabel: string | null;
+      variantSku: string | null;
+      variantOption1Name: string | null;
+      variantOption1Value: string | null;
+      variantOption2Name: string | null;
+      variantOption2Value: string | null;
+      price: number;
+      quantity: number;
+    }> = [];
     let subtotal = 0;
 
     for (const item of cartItems) {
@@ -212,17 +248,42 @@ export async function POST(req: Request) {
       if (!dbProduct || dbProduct.status !== 'published') {
         return NextResponse.json({ message: 'یکی از محصولات سبد خرید دیگر قابل سفارش نیست.' }, { status: 400 });
       }
-      if (dbProduct.price <= 0) {
+      const productOptions = activeVariants.filter((variant) => variant.productId === dbProduct.id);
+      let selectedVariant: typeof activeVariants[number] | undefined;
+      if (item.variantId) {
+        selectedVariant = productOptions.find((variant) => variant.id === item.variantId);
+        if (!selectedVariant) return NextResponse.json({ message: 'تنوع انتخاب‌شده دیگر فعال نیست. صفحه محصول را تازه‌سازی کنید.' }, { status: 409 });
+      } else if (dbProduct.hasVariants || productOptions.length > 0) {
+        return NextResponse.json({ message: 'برای این محصول ابتدا مدل و رنگ موردنظر را انتخاب کنید.' }, { status: 400 });
+      }
+      const price = selectedVariant?.price ?? dbProduct.price;
+      const stock = selectedVariant?.stock ?? dbProduct.stock;
+      if (price <= 0) {
         return NextResponse.json({ message: 'قیمت ' + dbProduct.name + ' ثبت نشده است.' }, { status: 400 });
       }
-      if (dbProduct.stock < item.quantity) {
-        return NextResponse.json({ message: 'موجودی ' + dbProduct.name + ' کافی نیست.' }, { status: 400 });
+      if (stock < item.quantity) {
+        const detail = selectedVariant ? `${dbProduct.name} (${selectedVariant.option1Value} ${selectedVariant.option2Value})` : dbProduct.name;
+        return NextResponse.json({ message: 'موجودی ' + detail + ' کافی نیست.' }, { status: 400 });
       }
-      subtotal += dbProduct.price * item.quantity;
+      const variantLabel = selectedVariant ? buildProductVariantLabel(selectedVariant) : null;
+      if (item.expectedPrice !== price) {
+        return NextResponse.json({ success: false, code: 'CART_PRICE_CHANGED', message: `قیمت ${dbProduct.name}${variantLabel ? ` (${variantLabel})` : ''} تغییر کرده است. این قلم را از سبد حذف و با قیمت جدید از صفحه محصول دوباره اضافه کنید.` }, { status: 409 });
+      }
+      if ((item.expectedVariantLabel || null) !== variantLabel) {
+        return NextResponse.json({ success: false, code: 'CART_VARIANT_CHANGED', message: `مشخصات ${dbProduct.name} تغییر کرده است. این قلم را از سبد حذف کنید و مدل و رنگ را دوباره انتخاب کنید.` }, { status: 409 });
+      }
+      subtotal += price * item.quantity;
       validatedItems.push({
         productId: dbProduct.id,
+        productVariantId: selectedVariant?.id || null,
         productName: dbProduct.name,
-        price: dbProduct.price,
+        variantLabel,
+        variantSku: selectedVariant?.sku || null,
+        variantOption1Name: selectedVariant?.option1Name || null,
+        variantOption1Value: selectedVariant?.option1Value || null,
+        variantOption2Name: selectedVariant?.option2Name || null,
+        variantOption2Value: selectedVariant?.option2Value || null,
+        price,
         quantity: item.quantity,
       });
     }
@@ -314,22 +375,58 @@ export async function POST(req: Request) {
       }
 
       for (const item of validatedItems) {
-        const stockUpdate = await tx.update(products)
+        // Always lock the parent product before its variant row. Admin variant
+        // edits lock in the same order, preventing stock lost-updates/deadlocks.
+        const parentConditions = [
+          eq(products.id, item.productId),
+          eq(products.status, 'published'),
+          gte(products.stock, item.quantity),
+          item.productVariantId ? eq(products.hasVariants, true) : eq(products.hasVariants, false),
+        ];
+        if (!item.productVariantId) parentConditions.push(eq(products.price, item.price));
+        const parentStockUpdate = await tx.update(products)
           .set({ stock: sql`${products.stock} - ${item.quantity}` })
-          .where(and(
-            eq(products.id, item.productId),
-            eq(products.status, 'published'),
-            eq(products.price, item.price),
-            gte(products.stock, item.quantity),
-          ))
+          .where(and(...parentConditions))
           .returning({ id: products.id });
-        if (stockUpdate.length === 0) {
-          const [currentProduct] = await tx.select({ status: products.status, price: products.price, stock: products.stock })
+        if (parentStockUpdate.length === 0) {
+          const [currentProduct] = await tx.select({ status: products.status, price: products.price, stock: products.stock, hasVariants: products.hasVariants })
             .from(products).where(eq(products.id, item.productId)).limit(1);
-          if (!currentProduct || currentProduct.status !== 'published' || currentProduct.price !== item.price) {
+          if (!currentProduct || currentProduct.status !== 'published' || currentProduct.hasVariants !== Boolean(item.productVariantId)
+            || (!item.productVariantId && currentProduct.price !== item.price)) {
             throw new Error('PRODUCT_CHANGED:' + item.productName);
           }
           throw new Error('STOCK_UNAVAILABLE:' + item.productName);
+        }
+
+        if (item.productVariantId) {
+          const variantConditions = [
+            eq(productVariants.id, item.productVariantId),
+            eq(productVariants.productId, item.productId),
+            eq(productVariants.isActive, true),
+            eq(productVariants.price, item.price),
+            eq(productVariants.option1Name, item.variantOption1Name || ''),
+            eq(productVariants.option1Value, item.variantOption1Value || ''),
+            eq(productVariants.option2Name, item.variantOption2Name || ''),
+            eq(productVariants.option2Value, item.variantOption2Value || ''),
+            gte(productVariants.stock, item.quantity),
+          ];
+          const variantUpdate = await tx.update(productVariants)
+            .set({ stock: sql`${productVariants.stock} - ${item.quantity}`, updatedAt: new Date() })
+            .where(and(...variantConditions))
+            .returning({ id: productVariants.id });
+          if (variantUpdate.length === 0) {
+            const [currentVariant] = await tx.select({
+              price: productVariants.price, stock: productVariants.stock, isActive: productVariants.isActive,
+              option1Name: productVariants.option1Name, option1Value: productVariants.option1Value,
+              option2Name: productVariants.option2Name, option2Value: productVariants.option2Value,
+            }).from(productVariants).where(eq(productVariants.id, item.productVariantId)).limit(1);
+            if (!currentVariant || !currentVariant.isActive || currentVariant.price !== item.price
+              || currentVariant.option1Name !== item.variantOption1Name || currentVariant.option1Value !== item.variantOption1Value
+              || currentVariant.option2Name !== item.variantOption2Name || currentVariant.option2Value !== item.variantOption2Value) {
+              throw new Error('PRODUCT_CHANGED:' + item.productName);
+            }
+            throw new Error('STOCK_UNAVAILABLE:' + item.productName);
+          }
         }
       }
 
@@ -354,7 +451,16 @@ export async function POST(req: Request) {
         trackingCode,
       }).returning();
 
-      await tx.insert(orderItems).values(validatedItems.map((item) => ({ ...item, orderId })));
+      await tx.insert(orderItems).values(validatedItems.map((item) => ({
+        orderId,
+        productId: item.productId,
+        productVariantId: item.productVariantId,
+        productName: item.productName,
+        variantLabel: item.variantLabel,
+        variantSku: item.variantSku,
+        price: item.price,
+        quantity: item.quantity,
+      })));
 
       if (actualUsedPoints > 0) {
         const pointsUpdate = await tx.update(customers)

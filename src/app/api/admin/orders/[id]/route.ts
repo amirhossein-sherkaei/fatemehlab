@@ -3,10 +3,11 @@ import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validateOrigin, rejectCsrf } from '@/lib/security';
 import { db } from '@/lib/db';
-import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts, products } from '@/db/schema';
+import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts } from '@/db/schema';
 import { verifyAdmin } from '@/lib/auth';
 import { sendOrderNotification } from '@/lib/sms';
 import { appendOrderEvent, cancelPendingOrderInTransaction, isUnresolvedPaymentAttempt } from '@/lib/order-payment';
+import { restoreOrderLineStock } from '@/lib/admin-product-variants';
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   pending: ['cancelled'],
@@ -79,10 +80,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
           .returning({ id: orders.id });
         if (!updated) return { kind: 'race' as const };
 
-        const items = await tx.select({ productId: orderItems.productId, quantity: orderItems.quantity })
+        const items = await tx.select({ productId: orderItems.productId, productVariantId: orderItems.productVariantId, quantity: orderItems.quantity })
           .from(orderItems).where(eq(orderItems.orderId, id));
+        const legacyVariantAllocationRequired = new Set<string>();
         for (const item of items) {
-          await tx.update(products).set({ stock: sql`${products.stock} + ${item.quantity}` }).where(eq(products.id, item.productId));
+          const restored = await restoreOrderLineStock(tx, item);
+          if (restored.legacyVariantAllocationRequired) legacyVariantAllocationRequired.add(item.productId);
         }
         if (existing.customerId) {
           const pointDelta = Math.max(0, existing.usedPoints || 0) - earnedPoints;
@@ -97,8 +100,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         await appendOrderEvent(tx, {
           orderId: id, actorType: 'admin', actorId: typeof admin?.id === 'string' ? admin.id : null,
           eventType: 'order.refund_recorded_and_cancelled', fromStatus: existing.status, toStatus: 'cancelled',
-          summary: 'مدیر بازپرداخت دستی را ثبت و سفارش را لغو کرد.',
-          metadata: { refundReference, refundReason, refundAmount: existing.totalAmount, restoredPoints: existing.usedPoints, reversedEarnedPoints: earnedPoints },
+          summary: legacyVariantAllocationRequired.size > 0
+            ? 'مدیر بازپرداخت دستی را ثبت و سفارش را لغو کرد؛ موجودی اقلام قدیمی برای تخصیص به تنوع‌های فعلی نیازمند بررسی دستی است.'
+            : 'مدیر بازپرداخت دستی را ثبت و سفارش را لغو کرد.',
+          metadata: { refundReference, refundReason, refundAmount: existing.totalAmount, restoredPoints: existing.usedPoints, reversedEarnedPoints: earnedPoints, legacyVariantAllocationRequired: [...legacyVariantAllocationRequired] },
         });
         return { kind: 'updated' as const, phone: existing.phone, trackingCode: existing.trackingCode };
       }

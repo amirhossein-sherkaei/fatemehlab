@@ -262,12 +262,12 @@ const handleSubmit = async (e: React.FormEvent) => {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         credentials: 'same-origin',
         cache: 'no-store',
-        body: JSON.stringify({ idempotencyKey, customer: formData, cartItems: items, couponCode: appliedCoupon?.code || null, usedPoints: effectiveUsedPoints }),
+        body: JSON.stringify({ idempotencyKey, customer: formData, cartItems: items.map((item) => ({ id: item.productId || item.id, variantId: item.variantId, expectedPrice: item.price, expectedVariantLabel: item.variantLabel || null, quantity: item.quantity })), couponCode: appliedCoupon?.code || null, usedPoints: effectiveUsedPoints }),
       });
       const data = await res.json();
 
       if (!res.ok) {
-        if (data?.code === 'ORDER_ATTEMPT_EXPIRED') {
+        if (data?.code === 'ORDER_ATTEMPT_EXPIRED' || data?.code === 'IDEMPOTENCY_KEY_REUSED' || data?.code === 'CART_PRICE_CHANGED' || data?.code === 'CART_VARIANT_CHANGED') {
           try { sessionStorage.removeItem(idempotencyStorageKey); } catch {}
         }
         throw new Error(data.message || 'خطا در ثبت سفارش');
@@ -477,7 +477,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <div key={item.id} className="flex justify-between items-center text-sm">
                     <div className="flex items-center gap-3">
                       <span className="w-8 h-8 flex items-center justify-center bg-[#f8f7fa] border border-[#e9e5eb] rounded-lg text-xs font-bold">{item.quantity.toLocaleString('fa-IR')}×</span>
-                      <span className="text-[#77717b] font-medium truncate max-w-[150px]">{item.name}</span>
+                      <span className="text-[#77717b] font-medium truncate max-w-[150px]">{item.name}{item.variantLabel ? <small className="block text-[10px] text-[#9a8f99]">{item.variantLabel}</small> : null}</span>
                     </div>
                     <span className="font-bold text-[#28242b] whitespace-nowrap">{formatToman(item.price * item.quantity)}</span>
                   </div>

@@ -9,6 +9,7 @@ import {
   type TouchEvent as ReactTouchEvent,
 } from 'react';
 import Image from 'next/image';
+import { useCurrentProductVariant } from '@/components/product/ProductVariantPurchase';
 import { ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from 'lucide-react';
 
 function formatFaNumber(value: number, minimumDigits = 1) {
@@ -26,9 +27,10 @@ type ProductGalleryProps = {
  * mobile thumbnail strip. Original image sources remain untouched.
  */
 export default function ProductGallery({ mainImage, gallery, name }: ProductGalleryProps) {
+  const selectedVariant = useCurrentProductVariant();
   const allImages = useMemo(
-    () => Array.from(new Set([mainImage, ...(gallery || [])].filter((value): value is string => Boolean(value)))),
-    [mainImage, gallery],
+    () => Array.from(new Set([selectedVariant?.image || null, mainImage, ...(gallery || [])].filter((value): value is string => Boolean(value)))),
+    [selectedVariant?.image, mainImage, gallery],
   );
   const imageSignature = allImages.join('\u001f');
   const [activeIndex, setActiveIndex] = useState(0);

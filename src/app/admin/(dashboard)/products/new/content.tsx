@@ -5,6 +5,7 @@ import { ArrowRight, Loader2, UploadCloud, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import ProductVariantEditor, { type ProductVariantFormValue } from '@/components/admin/ProductVariantEditor';
 
 
 const normalizeDigits = (str: string) => {
@@ -20,6 +21,9 @@ export default function NewProductPage() {
   const [mainImage, setMainImage] = useState('');
   const [gallery, setGallery] = useState<string[]>([]);
   const [specs, setSpecs] = useState([{ key: '', value: '' }]);
+  const [hasVariants, setHasVariants] = useState(false);
+  const [uploadingVariantImage, setUploadingVariantImage] = useState(false);
+  const [variants, setVariants] = useState<ProductVariantFormValue[]>([]);
   
   const [formData, setFormData] = useState({ 
     name: '', slug: '', description: '', price: '', stock: '', status: 'draft', ingredients: '', usage: '' 
@@ -85,6 +89,8 @@ export default function NewProductPage() {
       mainImage: mainImage,
       gallery,
       specifications: specs.filter(s => s.key.trim() && s.value.trim()),
+      hasVariants,
+      variants: hasVariants ? variants.map((variant) => ({ ...variant, price: Number(variant.price) || 0, compareAtPrice: variant.compareAtPrice == null ? null : Number(variant.compareAtPrice), stock: Number(variant.stock) || 0 })) : [],
     };
 
     try {
@@ -152,10 +158,20 @@ export default function NewProductPage() {
 
         <div className="space-y-2"><label className="text-sm font-medium">توضیحات کوتاه</label><textarea name="description" value={formData.description} onChange={handleChange} rows={2} className="w-full px-4 py-2.5 bg-[#F8F9FA] border border-border rounded-xl focus:ring-2 focus:ring-sage/50"></textarea></div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2"><label className="text-sm font-medium">قیمت (تومان)</label><input type="text" name="price" value={formatNumberInput(formData.price)} onChange={(e) => setFormData({ ...formData, price: parseNumberInput(e.target.value) as any })} dir="ltr" className="w-full px-4 py-2.5 bg-[#F8F9FA] border border-border rounded-xl focus:ring-2 focus:ring-sage/50" /></div>
-          <div className="space-y-2"><label className="text-sm font-medium">موجودی</label><input type="text" name="stock" value={formatNumberInput(formData.stock)} onChange={(e) => setFormData({ ...formData, stock: parseNumberInput(e.target.value) as any })} dir="ltr" className="w-full px-4 py-2.5 bg-[#F8F9FA] border border-border rounded-xl focus:ring-2 focus:ring-sage/50" /></div>
-        </div>
+        {hasVariants ? (
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#eadfe7] bg-[#fffafd] p-4 sm:grid-cols-2">
+            <div><p className="text-xs font-semibold text-[#887b87]">کمترین قیمت تنوع‌های ثبت‌شده</p><strong className="mt-1 block text-base font-black text-[#a51f66]">{formatNumberInput(variants.length ? Math.min(...variants.map((item) => Number(item.price) || 0)) : 0)} تومان</strong></div>
+            <div><p className="text-xs font-semibold text-[#887b87]">مجموع موجودی تنوع‌ها</p><strong className="mt-1 block text-base font-black text-[#3d7650]">{formatNumberInput(variants.reduce((sum, item) => sum + (Number(item.stock) || 0), 0))} عدد</strong></div>
+            <p className="text-xs leading-6 text-[#887b87] sm:col-span-2">قیمت و موجودی پایه به‌صورت خودکار از تنوع‌های فعال محاسبه می‌شوند؛ قیمت و موجودی هر مدل یا رنگ را در بخش تنوع‌ها مدیریت کنید.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2"><label className="text-sm font-medium">قیمت (تومان)</label><input type="text" name="price" value={formatNumberInput(formData.price)} onChange={(e) => setFormData({ ...formData, price: parseNumberInput(e.target.value) as any })} dir="ltr" className="w-full px-4 py-2.5 bg-[#F8F9FA] border border-border rounded-xl focus:ring-2 focus:ring-sage/50" /></div>
+            <div className="space-y-2"><label className="text-sm font-medium">موجودی</label><input type="text" name="stock" value={formatNumberInput(formData.stock)} onChange={(e) => setFormData({ ...formData, stock: parseNumberInput(e.target.value) as any })} dir="ltr" className="w-full px-4 py-2.5 bg-[#F8F9FA] border border-border rounded-xl focus:ring-2 focus:ring-sage/50" /></div>
+          </div>
+        )}
+
+        <ProductVariantEditor enabled={hasVariants} onEnabledChange={setHasVariants} value={variants} onChange={setVariants} onUploadingChange={setUploadingVariantImage} />
 
         <div className="space-y-2"><label className="text-sm font-medium">وضعیت انتشار</label><select name="status" value={formData.status} onChange={handleChange} className="w-full px-4 py-2.5 bg-[#F8F9FA] border border-border rounded-xl cursor-pointer"><option value="draft">پیش‌نویس</option><option value="published">منتشر شده</option></select></div>
 
@@ -183,7 +199,7 @@ export default function NewProductPage() {
 
         <div className="pt-6 border-t border-border flex justify-end gap-3">
           <Link href="/admin/products" className="px-6 py-2.5 text-sm font-medium hover:bg-background-secondary rounded-lg">انصراف</Link>
-          <button type="submit" disabled={loading || uploading || uploadingGallery} className="px-6 py-2.5 text-sm font-medium bg-sage text-white rounded-lg shadow-sm flex items-center gap-2 disabled:opacity-50">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'ذخیره محصول'}</button>
+          <button type="submit" disabled={loading || uploading || uploadingGallery || uploadingVariantImage} className="px-6 py-2.5 text-sm font-medium bg-sage text-white rounded-lg shadow-sm flex items-center gap-2 disabled:opacity-50">{loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'ذخیره محصول'}</button>
         </div>
       </form>
     </div>

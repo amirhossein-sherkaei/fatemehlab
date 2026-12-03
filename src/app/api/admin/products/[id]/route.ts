@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { validateOrigin, rejectCsrf } from '@/lib/security';
 import { db } from '@/lib/db';
 import { products, stockNotifications } from '@/db/schema';
+import { productVariantsInputSchema, syncProductVariants } from '@/lib/admin-product-variants';
 import { eq, and } from 'drizzle-orm';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { verifyAdmin } from '@/lib/auth';
@@ -28,6 +29,8 @@ const updateSchema = z.object({
   skinType: z.string().optional().nullable(),
   expiryDate: z.string().optional().nullable(),
   warnings: z.string().optional().nullable(),
+  hasVariants: z.boolean().optional(),
+  variants: productVariantsInputSchema.shape.variants,
 });
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -43,7 +46,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     }
 
     const data = parsed.data;
-    if (data.compareAtPrice != null && data.compareAtPrice <= data.price) {
+    if (data.hasVariants !== true && data.compareAtPrice != null && data.compareAtPrice <= data.price) {
       return NextResponse.json({ message: 'قیمت قبل از تخفیف باید بیشتر از قیمت فروش باشد.' }, { status: 400 });
     }
 
@@ -69,10 +72,18 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       updatedAt: new Date(),
     };
 
-    const [updatedProduct] = await db.update(products)
-      .set(updateValues)
-      .where(eq(products.id, id))
-      .returning();
+    const updatedProduct = await db.transaction(async (tx) => {
+      const [updated] = await tx.update(products)
+        .set(updateValues)
+        .where(eq(products.id, id))
+        .returning();
+      if (!updated) return null;
+      if (data.hasVariants !== undefined) {
+        await syncProductVariants(tx, id, data.variants || [], data.hasVariants);
+      }
+      const [fresh] = await tx.select().from(products).where(eq(products.id, id)).limit(1);
+      return fresh;
+    });
 
     if (!updatedProduct) {
       return NextResponse.json({ message: 'محصول موردنظر پیدا نشد.' }, { status: 404 });
@@ -112,7 +123,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json({ success: true, product: updatedProduct });
   } catch (error: any) {
     if (error.message === 'UNAUTHORIZED') return NextResponse.json({ message: 'دسترسی غیرمجاز' }, { status: 401 });
-    if (error?.cause?.code === '23505') return NextResponse.json({ message: 'این شناسه قبلاً استفاده شده است.' }, { status: 400 });
+    if (error?.cause?.code === '23505' || error?.code === '23505') return NextResponse.json({ message: 'شناسه محصول، ترکیب تنوع یا SKU تکراری است.' }, { status: 400 });
+    if (String(error?.message || '').startsWith('VARIANT_')) {
+      const messages: Record<string, string> = { VARIANT_REQUIRED: 'برای محصول دارای تنوع، حداقل یک ترکیب ثبت کنید.', VARIANT_OPTION_NAMES_MISMATCH: 'نام گزینه‌ها باید در تمام تنوع‌ها یکسان باشد.', VARIANT_OPTION_VALUE_REQUIRED: 'مقدار گزینه دوم را کامل کنید.', VARIANT_OPTION2_NAME_REQUIRED: 'برای مقدار گزینه دوم، نام گزینه دوم را وارد کنید.', VARIANT_DUPLICATE_COMBINATION: 'ترکیب مدل و رنگ تکراری است.', VARIANT_DUPLICATE_SKU: 'شناسه کالا (SKU) در تنوع‌ها تکراری است.', VARIANT_DUPLICATE_ID: 'یک تنوع دوبار در فرم ارسال شده است؛ صفحه را تازه‌سازی کنید.', VARIANT_HAS_ORDER_HISTORY: 'مشخصات مدلی که سفارش قبلی دارد قابل تغییر نیست؛ آن را حذف و یک تنوع جدید با مشخصات تازه اضافه کنید.', VARIANT_COMPARE_PRICE_INVALID: 'قیمت قبل از تخفیف هر تنوع باید بیشتر از قیمت فروش آن باشد.', VARIANT_PRICE_REQUIRED: 'قیمت فروش هر تنوع باید بیشتر از صفر باشد.', VARIANT_STOCK_OVERFLOW: 'مجموع موجودی تنوع‌ها از حد مجاز قابل ذخیره بیشتر است.', VARIANT_ID_NOT_OWNED: 'شناسه یکی از تنوع‌ها متعلق به این محصول نیست.' };
+      return NextResponse.json({ message: messages[error.message] || 'اطلاعات تنوع محصول معتبر نیست.' }, { status: 400 });
+    }
     console.error('[admin/products/update]', error);
     return NextResponse.json({ message: 'خطا در ویرایش محصول' }, { status: 500 });
   }

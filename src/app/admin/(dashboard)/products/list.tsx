@@ -72,7 +72,7 @@ export default function ProductsPage({ initialProducts }: { initialProducts: any
                         <div className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e9e5eb] bg-[#f8f7fa]">
                           {product.mainImage ? <Image src={product.mainImage} alt={product.name} fill sizes="88px" className="object-cover" /> : <Package size={20} className="text-[#918a95]" />}
                         </div>
-                        <div><span className="block font-bold text-[#28242b]">{product.name}</span><span className="text-[10px] text-[#77717b]" dir="ltr">{product.slug}</span></div>
+                        <div><span className="block font-bold text-[#28242b]">{product.name}</span><span className="text-[10px] text-[#77717b]" dir="ltr">{product.slug}</span>{product.hasVariants ? <span className="mt-1 inline-flex rounded-md bg-[#fff0f7] px-2 py-0.5 text-[9px] font-bold text-[#a51f66]">دارای تنوع</span> : null}</div>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-[#77717b]" dir="auto">{product.price > 0 ? formatTomanPlain(product.price) : 'تعیین نشده'}</td>
@@ -101,7 +101,7 @@ export default function ProductsPage({ initialProducts }: { initialProducts: any
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm font-bold text-[#28242b]">{product.name}</h3>
-                    <span className={`mt-1 inline-flex items-center rounded-md px-2 py-0.5 text-[9px] font-bold ${product.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{product.status === 'published' ? 'منتشر شده' : 'پیش‌نویس'}</span>
+                    <div className="mt-1 flex flex-wrap items-center gap-1"><span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[9px] font-bold ${product.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{product.status === 'published' ? 'منتشر شده' : 'پیش‌نویس'}</span>{product.hasVariants ? <span className="inline-flex rounded-md bg-[#fff0f7] px-2 py-0.5 text-[9px] font-bold text-[#a51f66]">دارای تنوع</span> : null}</div>
                   </div>
                 </div>
                 <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-[#f8f7fa] p-2 text-center text-xs">

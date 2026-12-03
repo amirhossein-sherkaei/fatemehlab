@@ -18,7 +18,7 @@ import {
   Star,
 } from 'lucide-react';
 import { db } from '@/lib/db';
-import { products, orderItems, orders, reviews } from '@/db/schema';
+import { products, productVariants, orderItems, orders, reviews } from '@/db/schema';
 import { formatToman } from '@/lib/currency';
 import { getPlainProductText, getPublicProductDescription, getPublicProductImage } from '@/lib/product-content';
 import ProductRichText from '@/components/product/ProductRichText';
@@ -34,6 +34,7 @@ import ProductReviews from '@/components/storefront/ProductReviews';
 import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtTogether';
 import ShareButton from '@/components/storefront/ShareButton';
 import RecentlyViewedTracker from '@/components/storefront/RecentlyViewedTracker';
+import { ProductVariantMobilePurchaseBar, ProductVariantProvider, ProductVariantPurchasePanel } from '@/components/product/ProductVariantPurchase';
 
 function safeJsonLd(value: unknown) {
   return (JSON.stringify(value) ?? 'null').replace(/</g, '\\u003c');
@@ -98,6 +99,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const [product] = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
 
   if (!product || product.status !== 'published') notFound();
+  const activeProductVariants = await db.select().from(productVariants)
+    .where(and(eq(productVariants.productId, product.id), eq(productVariants.isActive, true)))
+    .orderBy(productVariants.sortOrder);
 
   // Aggregate only approved reviews in PostgreSQL; never expose pending moderation data.
   const [approvedRatingStats] = await db.select({
@@ -110,6 +114,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const reviewCount = Number(approvedRatingStats?.total ?? 0);
   const averageRating = reviewCount > 0 ? Number(approvedRatingStats?.average ?? 0) : 0;
 
+  const hasVariants = Boolean(product.hasVariants || activeProductVariants.length > 0);
+  const hasAvailableVariant = activeProductVariants.some((variant) => variant.price > 0 && variant.stock > 0);
   const isPriced = product.price > 0;
   const isAvailable = product.stock > 0 && isPriced;
   const hasDiscount = isPriced && typeof product.compareAtPrice === 'number' && product.compareAtPrice > product.price;
@@ -150,7 +156,23 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       bestRating: 5,
       worstRating: 1,
     } : undefined,
-    offers: isPriced ? {
+    offers: activeProductVariants.length > 0 ? {
+      '@type': 'AggregateOffer',
+      url: `${baseUrl}/products/${product.slug}`,
+      priceCurrency: 'IRR',
+      lowPrice: Math.min(...activeProductVariants.map((variant) => variant.price)),
+      highPrice: Math.max(...activeProductVariants.map((variant) => variant.price)),
+      offerCount: activeProductVariants.length,
+      offers: activeProductVariants.map((variant) => ({
+        '@type': 'Offer',
+        url: `${baseUrl}/products/${product.slug}`,
+        priceCurrency: 'IRR',
+        price: variant.price,
+        sku: variant.sku || undefined,
+        availability: variant.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      })),
+      seller: { '@type': 'Organization', name: 'فاطمه بیوتی لند' },
+    } : hasVariants ? undefined : isPriced ? {
       '@type': 'Offer',
       url: `${baseUrl}/products/${product.slug}`,
       priceCurrency: 'IRR',
@@ -280,7 +302,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         fbtProducts = fbtIds
           .map((id) => productById.get(id))
           .filter((item): item is typeof products.$inferSelect => Boolean(item))
-          .filter((item) => item.price > 0 && item.stock > 0)
+          .filter((item) => !item.hasVariants && item.price > 0 && item.stock > 0)
           .slice(0, 2);
       }
     }
@@ -289,7 +311,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     fbtProducts = [];
   }
 
-  const hasAvailableRecommendations = isAvailable && fbtProducts.length > 0;
+  const hasAvailableRecommendations = !hasVariants && isAvailable && fbtProducts.length > 0;
 
   const sections = [
     ...(specs.length > 0 ? [{ id: 'product-specifications', label: 'مشخصات' }] : []),
@@ -301,6 +323,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   ];
 
   return (
+    <ProductVariantProvider product={product} variants={activeProductVariants}>
     <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
@@ -380,10 +403,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
               <div className="fbl-v7-status-line">
                 <span
-                  className={`fbl-v7-stock ${isAvailable ? 'is-available' : product.stock > 0 ? 'is-unpriced' : 'is-out-of-stock'}`}
+                  className={`fbl-v7-stock ${hasVariants ? (hasAvailableVariant ? 'is-available' : 'is-out-of-stock') : isAvailable ? 'is-available' : product.stock > 0 ? 'is-unpriced' : 'is-out-of-stock'}`}
                   role="status"
                 >
-                  {isAvailable ? (
+                  {hasVariants ? (
+                    hasAvailableVariant
+                      ? <>موجودی و قیمت بر اساس مدل انتخابی</>
+                      : <>فعلاً تنوع قابل سفارش موجود نیست</>
+                  ) : isAvailable ? (
                     <><CheckCircle2 size={14} aria-hidden="true" /> موجود در انبار</>
                   ) : product.stock > 0 ? (
                     <>قیمت به‌زودی اعلام می‌شود</>
@@ -435,6 +462,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               )}
 
               <section className="fbl-v7-purchase-card" aria-label="اطلاعات قیمت و خرید">
+                {hasVariants ? (
+                  <ProductVariantPurchasePanel product={product} />
+                ) : (
+                  <>
                 <div className="fbl-v7-price-heading">
                   <div>
                     <span className="fbl-v7-section-label">قیمت محصول</span>
@@ -494,6 +525,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     <ChevronLeft size={15} aria-hidden="true" />
                   </Link>
                 </div>
+                  </>
+                )}
               </section>
 
               <div className="fbl-v7-quiet-note">
@@ -593,7 +626,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           {hasAvailableRecommendations && (
             <section className="fbl-v7-cross-sell" aria-label="محصولاتی که در سفارش‌های تکمیل‌شده همراه این محصول خریداری شده‌اند">
-              <FrequentlyBoughtTogether key={product.id} currentProduct={product} fbtProducts={fbtProducts} />
+              <FrequentlyBoughtTogether key={product.id} currentProduct={{ ...product, hasVariants }} fbtProducts={fbtProducts} />
             </section>
           )}
 
@@ -637,7 +670,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       </div>
                       <div className="fbl-v7-related-card__copy">
                         <h3>{related.name}</h3>
-                        <span>{related.price > 0 ? formatToman(related.price) : 'به‌زودی'}</span>
+                        <span>{related.hasVariants ? <small className="ml-1 text-[10px] font-semibold text-[#8b7c89]">شروع از</small> : null}{related.price > 0 ? formatToman(related.price) : 'به‌زودی'}</span>
                       </div>
                     </Link>
                   );
@@ -648,6 +681,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
       </main>
 
+      {hasVariants ? (
+        <ProductVariantMobilePurchaseBar product={product} />
+      ) : (
       <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید و دسترسی سریع ${product.name}`}>
         <div className="fbl-v7-mobile-purchase__inner">
           <div className="fbl-v7-mobile-purchase__price" aria-live="polite">
@@ -677,7 +713,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
+      )}
+
       <Footer />
     </div>
+    </ProductVariantProvider>
   );
 }

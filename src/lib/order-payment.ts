@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts, products } from '@/db/schema';
+import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts } from '@/db/schema';
+import { restoreOrderLineStock } from '@/lib/admin-product-variants';
 
 export const SETTLED_ORDER_STATUSES = ['paid', 'processing', 'shipped', 'delivered'] as const;
 export const ACTIVE_PAYMENT_ATTEMPT_STATUSES = ['requesting', 'unknown', 'awaiting_customer', 'in_bank', 'verified'] as const;
@@ -24,7 +25,7 @@ export async function appendOrderEvent(
     fromStatus?: string | null;
     toStatus?: string | null;
     summary: string;
-    metadata?: Record<string, string | number | boolean | null>;
+    metadata?: Record<string, string | number | boolean | string[] | null>;
   },
 ): Promise<void> {
   await tx.insert(orderEvents).values({
@@ -167,12 +168,12 @@ export async function cancelPendingOrderInTransaction(
     .returning({ id: orders.id, customerId: orders.customerId, usedPoints: orders.usedPoints, couponCode: orders.couponCode });
   if (!claimed) return false;
 
-  const items = await tx.select({ productId: orderItems.productId, quantity: orderItems.quantity })
+  const items = await tx.select({ productId: orderItems.productId, productVariantId: orderItems.productVariantId, quantity: orderItems.quantity })
     .from(orderItems).where(eq(orderItems.orderId, orderId));
+  const legacyVariantAllocationRequired = new Set<string>();
   for (const item of items) {
-    await tx.update(products)
-      .set({ stock: sql`${products.stock} + ${item.quantity}` })
-      .where(eq(products.id, item.productId));
+    const restored = await restoreOrderLineStock(tx, item);
+    if (restored.legacyVariantAllocationRequired) legacyVariantAllocationRequired.add(item.productId);
   }
 
   if (claimed.usedPoints > 0 && claimed.customerId) {
@@ -194,8 +195,10 @@ export async function cancelPendingOrderInTransaction(
     eventType: 'order.cancelled',
     fromStatus: 'pending',
     toStatus: 'cancelled',
-    summary: options.summary ?? 'سفارش پرداخت‌نشده لغو و منابع رزروشده آزاد شد.',
-    metadata: { releasedItemLines: items.length, restoredPoints: claimed.usedPoints, couponRestored: Boolean(claimed.couponCode) },
+    summary: legacyVariantAllocationRequired.size > 0
+      ? 'سفارش پرداخت‌نشده لغو و منابع رزروشده آزاد شد؛ موجودی اقلام قدیمی برای تخصیص به تنوع‌های فعلی نیازمند بررسی دستی است.'
+      : options.summary ?? 'سفارش پرداخت‌نشده لغو و منابع رزروشده آزاد شد.',
+    metadata: { releasedItemLines: items.length, restoredPoints: claimed.usedPoints, couponRestored: Boolean(claimed.couponCode), legacyVariantAllocationRequired: [...legacyVariantAllocationRequired] },
   });
   return true;
 }

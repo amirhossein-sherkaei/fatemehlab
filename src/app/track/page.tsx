@@ -138,7 +138,7 @@ export default function TrackPage() {
                 <div key={item.id} className="flex justify-between items-center text-sm">
                   <div className="flex items-center gap-3">
                     <span className="w-8 h-8 flex items-center justify-center bg-white border border-line rounded-lg text-xs font-bold">{item.quantity.toLocaleString('fa-IR')}</span>
-                    <span className="font-medium text-ink truncate max-w-[150px] md:max-w-none">{item.productName}</span>
+                    <span className="font-medium text-ink truncate max-w-[150px] md:max-w-none">{item.productName}{item.variantLabel ? <small className="mt-0.5 block text-xs text-muted-foreground">{item.variantLabel}</small> : null}</span>
                   </div>
                   <span className="font-bold text-ink whitespace-nowrap">{formatToman(item.price * item.quantity)}</span>
                 </div>

@@ -20,6 +20,7 @@ export const products = pgTable("products", {
   price: integer("price").notNull().default(0),
   compareAtPrice: integer("compare_at_price"),
   stock: integer("stock").notNull().default(0),
+  hasVariants: boolean("has_variants").notNull().default(false),
   status: text("status").notNull().default("draft"),
   isFeatured: boolean("is_featured").notNull().default(false),
   mainImage: text("main_image"),
@@ -36,6 +37,29 @@ export const products = pgTable("products", {
   brandIdx: index("products_brand_idx").on(table.brand),
   statusIdx: index("products_status_idx").on(table.status),
   categoryIdx: index("products_category_idx").on(table.categoryId),
+}));
+
+/** Sellable product option combination with its own price, stock, SKU and image. */
+export const productVariants = pgTable("product_variants", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  productId: uuid("product_id").references(() => products.id, { onDelete: "cascade" }).notNull(),
+  option1Name: text("option1_name").notNull().default("مدل"),
+  option1Value: text("option1_value").notNull(),
+  option2Name: text("option2_name").notNull().default(""),
+  option2Value: text("option2_value").notNull().default(""),
+  sku: text("sku"),
+  price: integer("price").notNull().default(0),
+  compareAtPrice: integer("compare_at_price"),
+  stock: integer("stock").notNull().default(0),
+  image: text("image"),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  productIdx: index("product_variants_product_idx").on(table.productId, table.isActive, table.sortOrder),
+  optionsUnique: uniqueIndex("product_variants_product_options_unique").on(table.productId, table.option1Value, table.option2Value),
+  skuUnique: uniqueIndex("product_variants_sku_unique").on(table.sku),
 }));
 
 export const adminUsers = pgTable("admin_users", {
@@ -126,12 +150,16 @@ export const orderItems = pgTable("order_items", {
   id: uuid("id").defaultRandom().primaryKey(),
   orderId: uuid("order_id").references(() => orders.id).notNull(),
   productId: uuid("product_id").references(() => products.id).notNull(),
+  productVariantId: uuid("product_variant_id").references(() => productVariants.id, { onDelete: "set null" }),
   productName: text("product_name").notNull(),
+  variantLabel: text("variant_label"),
+  variantSku: text("variant_sku"),
   price: integer("price").notNull(),
   quantity: integer("quantity").notNull(),
 }, (table) => ({
   orderIdx: index("order_items_order_idx").on(table.orderId),
   productIdx: index("order_items_product_idx").on(table.productId),
+  variantIdx: index("order_items_variant_idx").on(table.productVariantId),
 }));
 
 /** Immutable record of each gateway attempt; orders.paymentAuthority remains the active pointer. */
@@ -169,7 +197,7 @@ export const orderEvents = pgTable("order_events", {
   fromStatus: text("from_status"),
   toStatus: text("to_status"),
   summary: text("summary").notNull(),
-  metadata: jsonb("metadata").$type<Record<string, string | number | boolean | null>>().notNull().default({}),
+  metadata: jsonb("metadata").$type<Record<string, string | number | boolean | string[] | null>>().notNull().default({}),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => ({
   orderCreatedIdx: index("order_events_order_created_idx").on(table.orderId, table.createdAt),

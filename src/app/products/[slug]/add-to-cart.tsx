@@ -12,6 +12,9 @@ type CartProduct = {
   price: number;
   stock: number;
   mainImage: string | null;
+  variantId?: string;
+  variantLabel?: string;
+  sku?: string | null;
 };
 
 type AddToCartButtonProps = {
@@ -42,7 +45,11 @@ export default function AddToCartButton({
     window.setTimeout(() => {
       addItem(
         {
-          id: product.id,
+          id: product.variantId ? `${product.id}::${product.variantId}` : product.id,
+          productId: product.id,
+          variantId: product.variantId,
+          variantLabel: product.variantLabel,
+          sku: product.sku ?? null,
           name: product.name,
           slug: product.slug,
           price: product.price,

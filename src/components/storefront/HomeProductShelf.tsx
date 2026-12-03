@@ -25,6 +25,7 @@ export type HomeShelfProduct = {
   compareAtPrice: number | null;
   stock: number;
   mainImage: string | null;
+  hasVariants?: boolean;
 };
 
 type HomeProductShelfProps = {
@@ -302,7 +303,7 @@ export default function HomeProductShelf({
             <div className="fbl-luxe-product-card__price-stack">
               {hasDiscount && <del className="fl-shelf-old-price">{formatToman(product.compareAtPrice!)}</del>}
               <div className="fl-shelf-price-row">
-                <strong className={hasDiscount ? "has-discount" : ""}>{hasPrice ? formatToman(product.price) : "قیمت ثبت نشده"}</strong>
+                <strong className={hasDiscount ? "has-discount" : ""}>{hasPrice ? <>{product.hasVariants ? <small className="ml-1 text-[10px] font-semibold text-[#8b7c89]">شروع از</small> : null}{formatToman(product.price)}</> : "قیمت ثبت نشده"}</strong>
                 <span className={`fl-shelf-status ${isAvailable ? "" : "is-out"}`}>
                   {isAvailable ? "موجود" : hasPrice ? "ناموجود" : "به‌زودی"}
                 </span>

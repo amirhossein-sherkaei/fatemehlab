@@ -3,6 +3,12 @@ import { persist } from 'zustand/middleware';
 
 export interface CartItem {
   id: string;
+  /** Stable product ID; id may be a variant-specific cart line key. */
+  productId?: string;
+  variantId?: string;
+  variantLabel?: string;
+  sku?: string | null;
+  hasVariants?: boolean;
   name: string;
   slug: string;
   price: number;
