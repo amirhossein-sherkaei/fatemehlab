@@ -1,12 +1,30 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ChevronDown, type LucideIcon } from 'lucide-react';
+import {
+  ChevronDown,
+  Droplets,
+  Package,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  type LucideIcon,
+} from 'lucide-react';
 
 function readHashTarget() {
   const value = window.location.hash.slice(1);
   try { return decodeURIComponent(value); } catch { return value; }
 }
+
+export type ProductSectionIcon = 'package' | 'droplets' | 'sparkles' | 'shield-check' | 'star';
+
+const SECTION_ICONS: Record<ProductSectionIcon, LucideIcon> = {
+  package: Package,
+  droplets: Droplets,
+  sparkles: Sparkles,
+  'shield-check': ShieldCheck,
+  star: Star,
+};
 
 export type ProductSectionDisclosureProps = {
   id: string;
@@ -14,7 +32,7 @@ export type ProductSectionDisclosureProps = {
   description: string;
   eyebrow?: string;
   meta?: string;
-  icon: LucideIcon;
+  icon: ProductSectionIcon;
   initialOpen?: boolean;
   variant?: 'default' | 'warning';
   children: ReactNode;
@@ -30,7 +48,7 @@ export default function ProductSectionDisclosure({
   description,
   eyebrow = 'جزئیات محصول',
   meta,
-  icon: Icon,
+  icon,
   initialOpen = false,
   variant = 'default',
   children,
@@ -39,6 +57,7 @@ export default function ProductSectionDisclosure({
   const headingId = `${id}-disclosure-heading`;
   const descriptionId = `${id}-disclosure-description`;
   const contentId = `${id}-disclosure-content`;
+  const Icon = SECTION_ICONS[icon];
 
   useEffect(() => {
     const details = detailsRef.current;

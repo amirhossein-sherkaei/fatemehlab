@@ -563,7 +563,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         eyebrow="ویژگی‌ها و جزئیات"
                         description="اطلاعات اصلی و ویژگی‌های ثبت‌شده برای این محصول"
                         meta={`${specs.length.toLocaleString('fa-IR')} مورد`}
-                        icon={Package}
+                        icon="package"
                         initialOpen={firstDetailsSectionId === 'product-specifications'}
                       >
                         <dl className="fbl-v7-spec-list fbl-v15-spec-list">
@@ -583,7 +583,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         title="ترکیبات"
                         eyebrow="مواد تشکیل‌دهنده"
                         description="فهرست ترکیبات ثبت‌شده برای این محصول"
-                        icon={Droplets}
+                        icon="droplets"
                         initialOpen={firstDetailsSectionId === 'product-ingredients'}
                       >
                         <ProductRichText content={product.ingredients} className="fbl-v7-detail-panel__body fbl-v15-richtext" />
@@ -596,7 +596,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         title="روش استفاده"
                         eyebrow="راهنمای مصرف"
                         description="نحوه استفاده و نکات کاربردی مصرف محصول"
-                        icon={Sparkles}
+                        icon="sparkles"
                         initialOpen={firstDetailsSectionId === 'product-usage'}
                       >
                         <ProductRichText content={product.usage} className="fbl-v7-detail-panel__body fbl-v15-richtext" />
@@ -609,7 +609,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                         title="هشدارهای ایمنی"
                         eyebrow="پیش از مصرف بخوان"
                         description="نکات ایمنی، نگهداری و موارد احتیاط"
-                        icon={ShieldCheck}
+                        icon="shield-check"
                         variant="warning"
                         initialOpen={firstDetailsSectionId === 'product-warnings'}
                       >
@@ -625,7 +625,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 title="دیدگاه‌های خریداران"
                 eyebrow="تجربه مشتریان"
                 description="نظرها و تجربه‌های ثبت‌شده درباره این محصول"
-                icon={Star}
+                icon="star"
                 initialOpen={false}
               >
                 <div className="fbl-v15-reviews">
