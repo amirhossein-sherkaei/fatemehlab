@@ -557,6 +557,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 id="product-specifications"
                 className="fbl-v20-chapter fbl-v20-specifications"
                 aria-labelledby="fbl-v20-specifications-title"
+                tabIndex={-1}
               >
                 <div className="fbl-v20-chapter-heading">
                   <div>
@@ -591,6 +592,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   id="product-expert-review"
                   className="fbl-v20-chapter fbl-v20-expert-review"
                   aria-labelledby="fbl-v20-expert-review-title"
+                  tabIndex={-1}
                 >
                   <div className="fbl-v20-chapter-heading">
                     <div>
@@ -636,6 +638,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 id="product-reviews"
                 className="fbl-v20-chapter fbl-v20-reviews"
                 aria-label="دیدگاه خریداران دربارهٔ محصول"
+                tabIndex={-1}
               >
                 <div className="fbl-v20-reviews-intro">
                   <span className="fbl-v20-chapter-heading__eyebrow">تجربهٔ واقعی خریداران</span>
@@ -652,6 +655,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   id="product-recommendations"
                   className="fbl-v20-chapter fbl-v20-recommendations"
                   aria-labelledby="fbl-v20-recommendations-title"
+                  tabIndex={-1}
                 >
                   <div className="fbl-v20-chapter-heading">
                     <div>
