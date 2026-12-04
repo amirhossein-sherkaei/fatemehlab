@@ -28,7 +28,6 @@ import AddToCartButton from './add-to-cart';
 import ProductGallery from '@/components/product/ProductGallery';
 import ProductComparison from '@/components/product/ProductComparison';
 import ProductSectionNav from '@/components/product/ProductSectionNav';
-import ProductSectionDisclosure from '@/components/product/ProductSectionDisclosure';
 import StockNotifyButton from '@/components/product/StockNotifyButton';
 import WishlistButton from '@/components/storefront/WishlistButton';
 import ProductReviews from '@/components/storefront/ProductReviews';
@@ -224,8 +223,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       || right.product.updatedAt.getTime() - left.product.updatedAt.getTime())
     .slice(0, 4)
     .map((entry) => entry.product);
-  const specs = Array.isArray(product.specifications) ? product.specifications : [];
-  const hasProductDetails = specs.length > 0 || Boolean(product.ingredients || product.usage || product.warnings);
+  const specificationRows = [
+    ...toPublicComparisonSpecifications(product.specifications),
+    ...(product.brand ? [{ key: 'برند', value: product.brand }] : []),
+    ...(product.skinType ? [{ key: 'نوع پوست', value: product.skinType }] : []),
+    ...(product.countryOfOrigin ? [{ key: 'کشور سازنده', value: product.countryOfOrigin }] : []),
+    ...(product.sku ? [{ key: 'شناسه محصول', value: product.sku }] : []),
+  ].filter((item, index, all) =>
+    all.findIndex((candidate) => normalizeComparisonKey(candidate.key) === normalizeComparisonKey(item.key)) === index,
+  );
+  const hasExpertContent = Boolean(publicDescription || product.ingredients || product.usage || product.warnings);
 
   // Only surface comparison candidates that share at least two registered spec keys
   // with the current product. This avoids presenting unrelated catalog items as peers.
@@ -314,21 +321,22 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const hasAvailableRecommendations = !hasVariants && isAvailable && fbtProducts.length > 0;
 
+  const hasRecommendationContent = Boolean(
+    comparisonCandidates.length > 0 || hasAvailableRecommendations || relatedProducts.length > 0,
+  );
+
+  // The tabs mirror the familiar marketplace information architecture.
+  // Each item is a real in-page destination, not a content toggle.
   const sections = [
-    ...(specs.length > 0 ? [{ id: 'product-specifications', label: 'مشخصات' }] : []),
-    ...(product.ingredients ? [{ id: 'product-ingredients', label: 'ترکیبات' }] : []),
-    ...(product.usage ? [{ id: 'product-usage', label: 'روش استفاده' }] : []),
-    ...(product.warnings ? [{ id: 'product-warnings', label: 'هشدارها' }] : []),
+    { id: 'product-specifications', label: 'مشخصات' },
+    ...(hasExpertContent ? [{ id: 'product-expert-review', label: 'بررسی تخصصی' }] : []),
     { id: 'product-reviews', label: 'دیدگاه‌ها' },
-    ...(comparisonCandidates.length > 0 ? [{ id: 'product-comparison', label: 'مقایسه' }] : []),
+    ...(hasRecommendationContent ? [{ id: 'product-recommendations', label: 'پیشنهادها' }] : []),
   ];
-  const firstDetailsSectionId = sections.find(
-    (section) => section.id !== 'product-reviews' && section.id !== 'product-comparison',
-  )?.id;
 
   return (
     <ProductVariantProvider product={product} variants={activeProductVariants}>
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 min-h-screen flex flex-col">
+    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
@@ -541,158 +549,202 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </section>
 
 
-          <div className={`fbl-product-info-layout fbl-product-info-layout--v16 ${sections.length < 2 ? 'fbl-product-info-layout--no-rail' : ''}`.trim()}>
-            <aside className="fbl-product-info-layout__rail" aria-label="راهنمای اطلاعات محصول">
-              <ProductSectionNav sections={sections} />
-            </aside>
+          <div className="fbl-v20-product-information">
+            <ProductSectionNav sections={sections} />
 
-            <div className="fbl-product-info-layout__main">
-            <div className="fbl-v17-information-stack">
-              {hasProductDetails && (
-                <section className="fbl-v7-guide fbl-v15-guide fbl-v16-guide fbl-v17-guide" aria-labelledby="fbl-v7-guide-title">
-                  <div className="fbl-v7-guide-heading fbl-v14-guide-heading fbl-v15-guide-heading">
-                    <span className="fbl-v7-section-label">اطلاعات بیشتر</span>
-                    <h2 id="fbl-v7-guide-title">مشخصات و راهنمای محصول</h2>
-                    <p>ترکیبات، روش مصرف، نکات ایمنی و تجربه خریداران را مرور کن.</p>
+            <div className="fbl-v20-product-information__chapters">
+              <section
+                id="product-specifications"
+                className="fbl-v20-chapter fbl-v20-specifications"
+                aria-labelledby="fbl-v20-specifications-title"
+              >
+                <div className="fbl-v20-chapter-heading">
+                  <div>
+                    <span className="fbl-v20-chapter-heading__eyebrow">اطلاعات ثبت‌شدهٔ محصول</span>
+                    <h2 id="fbl-v20-specifications-title">مشخصات محصول</h2>
+                  </div>
+                  <span className="fbl-v20-chapter-heading__meta">
+                    {specificationRows.length.toLocaleString('fa-IR')} مورد
+                  </span>
+                </div>
+
+                {specificationRows.length > 0 ? (
+                  <div className="fbl-v20-specification-table-wrap">
+                    <table className="fbl-v20-specification-table">
+                      <tbody>
+                        {specificationRows.map((specification, index) => (
+                          <tr key={`${specification.key}-${index}`}>
+                            <th scope="row">{specification.key}</th>
+                            <td dir="auto">{specification.value}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="fbl-v20-empty-state">هنوز مشخصات تکمیلی برای این محصول ثبت نشده است.</p>
+                )}
+              </section>
+
+              {hasExpertContent && (
+                <section
+                  id="product-expert-review"
+                  className="fbl-v20-chapter fbl-v20-expert-review"
+                  aria-labelledby="fbl-v20-expert-review-title"
+                >
+                  <div className="fbl-v20-chapter-heading">
+                    <div>
+                      <span className="fbl-v20-chapter-heading__eyebrow">بررسی و راهنمای محصول</span>
+                      <h2 id="fbl-v20-expert-review-title">بررسی تخصصی</h2>
+                    </div>
+                    <p>با شناخت ترکیبات و شیوهٔ مصرف، آگاهانه‌تر انتخاب کن.</p>
                   </div>
 
-                  <div className="fbl-v7-guide-grid fbl-v15-guide-grid fbl-v17-accordion-list">
-                    {specs.length > 0 && (
-                      <ProductSectionDisclosure
-                        id="product-specifications"
-                        title="مشخصات محصول"
-                        eyebrow="ویژگی‌ها و جزئیات"
-                        description="اطلاعات اصلی و ویژگی‌های ثبت‌شده برای این محصول"
-                        meta={`${specs.length.toLocaleString('fa-IR')} مورد`}
-                        icon="package"
-                        initialOpen={firstDetailsSectionId === 'product-specifications'}
-                      >
-                        <dl className="fbl-v7-spec-list fbl-v15-spec-list">
-                          {specs.map((spec, index) => (
-                            <div className="fbl-v7-spec-row" key={`${spec.key}-${index}`}>
-                              <dt>{spec.key}</dt>
-                              <dd dir="auto">{spec.value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </ProductSectionDisclosure>
+                  <div className="fbl-v20-editorial-content">
+                    {publicDescription && (
+                      <article className="fbl-v20-editorial-block">
+                        <h3>معرفی محصول</h3>
+                        <ProductRichText content={publicDescription} className="fbl-v20-richtext" />
+                      </article>
                     )}
 
                     {product.ingredients && (
-                      <ProductSectionDisclosure
-                        id="product-ingredients"
-                        title="ترکیبات"
-                        eyebrow="مواد تشکیل‌دهنده"
-                        description="فهرست ترکیبات ثبت‌شده برای این محصول"
-                        icon="droplets"
-                        initialOpen={firstDetailsSectionId === 'product-ingredients'}
-                      >
-                        <ProductRichText content={product.ingredients} className="fbl-v7-detail-panel__body fbl-v15-richtext" />
-                      </ProductSectionDisclosure>
+                      <article className="fbl-v20-editorial-block">
+                        <h3>ترکیبات</h3>
+                        <ProductRichText content={product.ingredients} className="fbl-v20-richtext" />
+                      </article>
                     )}
 
                     {product.usage && (
-                      <ProductSectionDisclosure
-                        id="product-usage"
-                        title="روش استفاده"
-                        eyebrow="راهنمای مصرف"
-                        description="نحوه استفاده و نکات کاربردی مصرف محصول"
-                        icon="sparkles"
-                        initialOpen={firstDetailsSectionId === 'product-usage'}
-                      >
-                        <ProductRichText content={product.usage} className="fbl-v7-detail-panel__body fbl-v15-richtext" />
-                      </ProductSectionDisclosure>
+                      <article className="fbl-v20-editorial-block">
+                        <h3>روش استفاده</h3>
+                        <ProductRichText content={product.usage} className="fbl-v20-richtext" />
+                      </article>
                     )}
 
                     {product.warnings && (
-                      <ProductSectionDisclosure
-                        id="product-warnings"
-                        title="هشدارهای ایمنی"
-                        eyebrow="پیش از مصرف بخوان"
-                        description="نکات ایمنی، نگهداری و موارد احتیاط"
-                        icon="shield-check"
-                        variant="warning"
-                        initialOpen={firstDetailsSectionId === 'product-warnings'}
-                      >
-                        <ProductRichText content={product.warnings} className="fbl-v7-detail-panel__body fbl-v15-richtext" />
-                      </ProductSectionDisclosure>
+                      <article className="fbl-v20-editorial-block fbl-v20-editorial-block--warning">
+                        <h3>هشدارها و نکات ایمنی</h3>
+                        <ProductRichText content={product.warnings} className="fbl-v20-richtext" />
+                      </article>
                     )}
                   </div>
                 </section>
               )}
 
-              <ProductSectionDisclosure
+              <section
                 id="product-reviews"
-                title="دیدگاه‌های خریداران"
-                eyebrow="تجربه مشتریان"
-                description="نظرها و تجربه‌های ثبت‌شده درباره این محصول"
-                icon="star"
-                initialOpen={false}
+                className="fbl-v20-chapter fbl-v20-reviews"
+                aria-label="دیدگاه خریداران دربارهٔ محصول"
               >
-                <div className="fbl-v15-reviews">
+                <div className="fbl-v20-reviews-intro">
+                  <span className="fbl-v20-chapter-heading__eyebrow">تجربهٔ واقعی خریداران</span>
+                  <p>امتیازها و تجربه‌های ثبت‌شده دربارهٔ همین محصول.</p>
+                </div>
+
+                <div className="fbl-v20-reviews-shell">
                   <ProductReviews productId={product.id} />
                 </div>
-              </ProductSectionDisclosure>
-            </div>
+              </section>
 
-              {comparisonCandidates.length > 0 && (
-                <div className="fbl-v15-comparison-section">
-                  <ProductComparison
-                    currentProduct={comparisonCurrentProduct}
-                    candidates={comparisonCandidates}
-                  />
-                </div>
+              {hasRecommendationContent && (
+                <section
+                  id="product-recommendations"
+                  className="fbl-v20-chapter fbl-v20-recommendations"
+                  aria-labelledby="fbl-v20-recommendations-title"
+                >
+                  <div className="fbl-v20-chapter-heading">
+                    <div>
+                      <span className="fbl-v20-chapter-heading__eyebrow">انتخاب‌های مرتبط</span>
+                      <h2 id="fbl-v20-recommendations-title">پیشنهادها</h2>
+                    </div>
+                    <p>محصولات مرتبط و گزینه‌هایی برای تکمیل انتخابت.</p>
+                  </div>
+
+                  <div className="fbl-v20-recommendation-content">
+                    {comparisonCandidates.length > 0 && (
+                      <div className="fbl-v20-comparison-section">
+                        <ProductComparison
+                          currentProduct={comparisonCurrentProduct}
+                          candidates={comparisonCandidates}
+                        />
+                      </div>
+                    )}
+
+                    {hasAvailableRecommendations && (
+                      <section
+                        className="fbl-v7-cross-sell"
+                        aria-label="محصولاتی که در سفارش‌های تکمیل‌شده همراه این محصول خریداری شده‌اند"
+                      >
+                        <FrequentlyBoughtTogether
+                          key={product.id}
+                          currentProduct={{ ...product, hasVariants }}
+                          fbtProducts={fbtProducts}
+                        />
+                      </section>
+                    )}
+
+                    {relatedProducts.length > 0 && (
+                      <section
+                        className="fbl-v7-related fbl-v7-related--v16 fbl-v17-related-products"
+                        aria-labelledby="fbl-v7-related-title"
+                      >
+                        <div className="fbl-v7-related-heading">
+                          <div>
+                            <span className="fbl-v7-section-label">از فروشگاه بیشتر ببین</span>
+                            <h2 id="fbl-v7-related-title">محصولات مرتبط</h2>
+                            <p>بر اساس دسته، برند، نوع پوست و مشخصات مشترک مرتب شده‌اند.</p>
+                          </div>
+                          <Link href="/products" className="fbl-v7-related-all">
+                            همهٔ محصولات <ArrowUpLeft size={16} aria-hidden="true" />
+                          </Link>
+                        </div>
+                        <div className="fbl-v7-related-grid">
+                          {relatedProducts.map((related) => {
+                            const relatedImage = getPublicProductImage(related.mainImage);
+                            return (
+                              <Link
+                                key={related.id}
+                                href={`/products/${related.slug}`}
+                                className="fbl-v7-related-card"
+                              >
+                                <div className="fbl-v7-related-card__image">
+                                  {relatedImage ? (
+                                    <Image
+                                      src={relatedImage}
+                                      alt={related.name}
+                                      fill
+                                      sizes="(max-width: 767px) 46vw, (max-width: 1100px) 23vw, 300px"
+                                      className="object-contain"
+                                    />
+                                  ) : (
+                                    <Package size={32} aria-hidden="true" />
+                                  )}
+                                  <span className="fbl-v7-related-card__arrow">
+                                    <ArrowUpLeft size={16} aria-hidden="true" />
+                                  </span>
+                                </div>
+                                <div className="fbl-v7-related-card__copy">
+                                  <h3>{related.name}</h3>
+                                  <span>
+                                    {related.hasVariants ? (
+                                      <small className="ml-1 text-[10px] font-semibold text-[#8b7c89]">شروع از</small>
+                                    ) : null}
+                                    {related.price > 0 ? formatToman(related.price) : 'به‌زودی'}
+                                  </span>
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    )}
+                  </div>
+                </section>
               )}
             </div>
           </div>
 
-          {hasAvailableRecommendations && (
-            <section className="fbl-v7-cross-sell" aria-label="محصولاتی که در سفارش‌های تکمیل‌شده همراه این محصول خریداری شده‌اند">
-              <FrequentlyBoughtTogether key={product.id} currentProduct={{ ...product, hasVariants }} fbtProducts={fbtProducts} />
-            </section>
-          )}
-
-          {relatedProducts.length > 0 && (
-            <section className="fbl-v7-related fbl-v7-related--v16 fbl-v17-related-products" aria-labelledby="fbl-v7-related-title">
-              <div className="fbl-v7-related-heading">
-                <div>
-                  <span className="fbl-v7-section-label">از فروشگاه بیشتر ببین</span>
-                  <h2 id="fbl-v7-related-title">محصولات مرتبط</h2>
-                  <p>بر اساس دسته، برند، نوع پوست و مشخصات مشترک مرتب شده‌اند.</p>
-                </div>
-                <Link href="/products" className="fbl-v7-related-all">
-                  همهٔ محصولات <ArrowUpLeft size={16} aria-hidden="true" />
-                </Link>
-              </div>
-              <div className="fbl-v7-related-grid">
-                {relatedProducts.map((related) => {
-                  const relatedImage = getPublicProductImage(related.mainImage);
-                  return (
-                    <Link key={related.id} href={`/products/${related.slug}`} className="fbl-v7-related-card">
-                      <div className="fbl-v7-related-card__image">
-                        {relatedImage ? (
-                          <Image
-                            src={relatedImage}
-                            alt={related.name}
-                            fill
-                            sizes="(max-width: 767px) 46vw, (max-width: 1100px) 23vw, 300px"
-                            className="object-contain"
-                          />
-                        ) : (
-                          <Package size={32} aria-hidden="true" />
-                        )}
-                        <span className="fbl-v7-related-card__arrow"><ArrowUpLeft size={16} aria-hidden="true" /></span>
-                      </div>
-                      <div className="fbl-v7-related-card__copy">
-                        <h3>{related.name}</h3>
-                        <span>{related.hasVariants ? <small className="ml-1 text-[10px] font-semibold text-[#8b7c89]">شروع از</small> : null}{related.price > 0 ? formatToman(related.price) : 'به‌زودی'}</span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          )}
         </div>
       </main>
 
