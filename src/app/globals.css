@@ -25102,3 +25102,330 @@ body {
   .fbl-luxe-shelf--editorial .fbl-luxe-shelf__progress-fill { transition: none !important; }
 }
 
+/* ============================================================
+   FATEMEH BEAUTY LAND — FULL-BLEED HOMEPAGE BANNER V24
+   Source artwork uses a 1672 × 941 campaign canvas. The stage
+   preserves that ratio so cover fills the whole stage without
+   squeezing the artwork into a short, letterboxed strip.
+   ============================================================ */
+.fbl-home-banner-v24 {
+  --fbl-banner-ink: #342733;
+  --fbl-banner-muted: #887b86;
+  --fbl-banner-accent: #b3266b;
+  --fbl-banner-line: #eee5eb;
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.fbl-home-banner-v24__stage {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f7eaf1;
+  touch-action: pan-y pinch-zoom;
+}
+
+.fbl-home-banner-v24__slide {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 380ms ease, visibility 380ms ease;
+}
+
+.fbl-home-banner-v24__slide.is-active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.fbl-home-banner-v24__link,
+.fbl-home-banner-v24__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.fbl-home-banner-v24__link {
+  outline-offset: -5px;
+}
+
+.fbl-home-banner-v24__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  object-fit: cover;
+  object-position: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.fbl-home-banner-v24__stage:focus-visible,
+.fbl-home-banner-v24__link:focus-visible,
+.fbl-home-banner-v24__action:focus-visible,
+.fbl-home-banner-v24__dot:focus-visible {
+  outline: 3px solid rgba(179, 38, 107, .72);
+  outline-offset: -4px;
+}
+
+/* Controls live below the artwork, so they never cover campaign copy or products. */
+.fbl-home-banner-v24__controlbar {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  min-height: 64px;
+  grid-template-columns: minmax(80px, 1fr) auto minmax(120px, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  margin-inline: auto;
+  padding: 8px clamp(18px, 3.6vw, 54px);
+  border-bottom: 1px solid #f0e8ee;
+  background: #fff;
+  direction: rtl;
+}
+
+.fbl-home-banner-v24__counter {
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: start;
+  gap: 7px;
+  color: #a69aa4;
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fbl-home-banner-v24__counter .is-current {
+  color: var(--fbl-banner-accent);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.fbl-home-banner-v24__counter .is-separator {
+  color: #c9bdc6;
+  font-size: 10px;
+}
+
+.fbl-home-banner-v24__pagination {
+  display: flex;
+  max-width: min(52vw, 520px);
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.fbl-home-banner-v24__pagination::-webkit-scrollbar { display: none; }
+
+.fbl-home-banner-v24__dot {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fbl-home-banner-v24__dot > span {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: #d7cbd3;
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.fbl-home-banner-v24__dot.is-active > span {
+  width: 22px;
+  background: var(--fbl-banner-accent);
+}
+
+.fbl-home-banner-v24__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 7px;
+}
+
+.fbl-home-banner-v24__action {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #eadfe7;
+  border-radius: 13px;
+  background: #fff;
+  color: #76566a;
+  box-shadow: 0 2px 8px rgba(67, 39, 57, .035);
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fbl-home-banner-v24__action:hover {
+  transform: translateY(-1px);
+  border-color: #dfb4ca;
+  background: #fff6fa;
+  color: var(--fbl-banner-accent);
+}
+
+.fbl-home-banner-v24__action:active { transform: scale(.96); }
+
+.fbl-home-banner-v24__action--motion {
+  border-color: #f0d7e4;
+  background: #fff7fb;
+  color: var(--fbl-banner-accent);
+}
+
+.fbl-home-banner-v24__intro {
+  width: min(100% - 32px, 1280px);
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-top: clamp(22px, 2.6vw, 34px);
+  padding-bottom: clamp(18px, 2.4vw, 30px);
+}
+
+.fbl-home-banner-v24__intro-inner {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: end;
+  gap: clamp(20px, 4vw, 58px);
+  border-bottom: 1px solid #f0e8ee;
+  padding-bottom: clamp(18px, 2vw, 25px);
+}
+
+.fbl-home-banner-v24__intro-heading { min-width: 0; }
+
+.fbl-home-banner-v24__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #9b6683;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .13em;
+}
+
+.fbl-home-banner-v24__eyebrow i {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #bc7e9f);
+}
+
+.fbl-home-banner-v24__title {
+  margin-top: 7px;
+  color: #302530;
+  font-size: clamp(20px, 2.1vw, 27px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: 1.65;
+}
+
+.fbl-home-banner-v24__description {
+  max-width: 690px;
+  margin: 0;
+  color: #817580;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 2.05;
+}
+
+@media (max-width: 767px) {
+  .fbl-home-banner-v24__stage {
+    aspect-ratio: 16 / 9;
+  }
+
+  .fbl-home-banner-v24__controlbar {
+    min-height: 56px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 6px 10px;
+  }
+
+  .fbl-home-banner-v24__counter { gap: 4px; font-size: 9px; }
+  .fbl-home-banner-v24__counter .is-current { font-size: 11px; }
+  .fbl-home-banner-v24__pagination { max-width: 100%; gap: 0; }
+  .fbl-home-banner-v24__dot {
+    width: 32px;
+    height: 40px;
+    min-width: 32px;
+    min-height: 40px;
+    border-radius: 10px;
+  }
+  .fbl-home-banner-v24__dot > span { width: 5px; height: 5px; }
+  .fbl-home-banner-v24__dot.is-active > span { width: 17px; }
+  .fbl-home-banner-v24__actions { gap: 4px; }
+  .fbl-home-banner-v24__action {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    min-height: 35px;
+    border-radius: 11px;
+  }
+
+  .fbl-home-banner-v24__intro {
+    width: min(100% - 28px, 1280px);
+    padding-top: 19px;
+    padding-bottom: 19px;
+  }
+
+  .fbl-home-banner-v24__intro-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-bottom: 16px;
+  }
+
+  .fbl-home-banner-v24__eyebrow { gap: 7px; font-size: 8px; }
+  .fbl-home-banner-v24__eyebrow i { width: 17px; }
+  .fbl-home-banner-v24__title { margin-top: 5px; font-size: clamp(18px, 5vw, 21px); line-height: 1.65; }
+  .fbl-home-banner-v24__description { font-size: 10.5px; line-height: 1.95; }
+}
+
+@media (max-width: 360px) {
+  .fbl-home-banner-v24__controlbar { gap: 4px; padding-inline: 7px; }
+  .fbl-home-banner-v24__counter { font-size: 8px; }
+  .fbl-home-banner-v24__counter .is-current { font-size: 10px; }
+  .fbl-home-banner-v24__dot { width: 27px; min-width: 27px; }
+  .fbl-home-banner-v24__action { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-home-banner-v24__slide,
+  .fbl-home-banner-v24__dot > span,
+  .fbl-home-banner-v24__action { transition: none !important; }
+}
+

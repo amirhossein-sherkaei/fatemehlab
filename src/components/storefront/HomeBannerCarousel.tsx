@@ -2,8 +2,15 @@
 
 import { getImageProps } from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type TouchEvent, type MouseEvent } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type TouchEvent,
+} from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 
 export type HomeBanner = {
   id: string;
@@ -20,26 +27,48 @@ type HomeBannerCarouselProps = {
   autoPlay?: boolean;
 };
 
-export default function HomeBannerCarousel({ slides, interval = 5600, autoPlay = true }: HomeBannerCarouselProps) {
+const SWIPE_THRESHOLD = 44;
+
+function formatSlideNumber(value: number) {
+  return value.toLocaleString('fa-IR', {
+    minimumIntegerDigits: 2,
+    maximumFractionDigits: 0,
+    useGrouping: false,
+  });
+}
+
+export default function HomeBannerCarousel({
+  slides,
+  interval = 5600,
+  autoPlay = true,
+}: HomeBannerCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const total = slides.length;
 
   useEffect(() => {
-    if (total < 2 || isPaused || !autoPlay) return;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(media.matches);
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reducedMotion.matches) return;
+    updatePreference();
+    media.addEventListener('change', updatePreference);
+    return () => media.removeEventListener('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (total < 2 || !autoPlay || isManuallyPaused || isHovered || prefersReducedMotion) return;
 
     const timer = window.setInterval(() => {
-      if (!document.hidden) {
+      if (document.visibilityState === 'visible') {
         setActiveIndex((current) => (current + 1) % total);
       }
     }, Math.max(4000, interval));
 
     return () => window.clearInterval(timer);
-  }, [interval, isPaused, total, autoPlay]);
+  }, [autoPlay, interval, isHovered, isManuallyPaused, prefersReducedMotion, total]);
 
   useEffect(() => {
     if (activeIndex >= total && total > 0) setActiveIndex(0);
@@ -47,8 +76,14 @@ export default function HomeBannerCarousel({ slides, interval = 5600, autoPlay =
 
   if (total === 0) return null;
 
+  const isAutoRotating = autoPlay && total > 1 && !isManuallyPaused && !isHovered && !prefersReducedMotion;
+  const currentNumber = formatSlideNumber(activeIndex + 1);
+  const totalNumber = formatSlideNumber(total);
+
   const goTo = (index: number) => {
+    if (total < 2) return;
     setActiveIndex(((index % total) + total) % total);
+    setIsManuallyPaused(true);
   };
 
   const handleArrowClick = (event: MouseEvent<HTMLButtonElement>, index: number) => {
@@ -63,36 +98,58 @@ export default function HomeBannerCarousel({ slides, interval = 5600, autoPlay =
 
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     const startX = touchStartX.current;
-    if (startX === null) return;
+    touchStartX.current = null;
+    if (startX === null || total < 2) return;
 
     const endX = event.changedTouches[0]?.clientX ?? startX;
     const distance = endX - startX;
-    if (Math.abs(distance) >= 44 && total > 1) {
-      goTo(activeIndex + (distance > 0 ? -1 : 1));
+    if (Math.abs(distance) < SWIPE_THRESHOLD) return;
+
+    // In RTL, a leftward swipe advances to the next campaign.
+    goTo(activeIndex + (distance < 0 ? 1 : -1));
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || total < 2) return;
+
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goTo(activeIndex + 1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goTo(activeIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      goTo(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      goTo(total - 1);
     }
-    touchStartX.current = null;
   };
 
   return (
     <section
-      className="container-custom fl-banner-section"
-      aria-label="پیشنهادها و بنرهای فروشگاه"
-      data-fl-carousel-refined="true"
+      className="fbl-home-banner-v24"
+      dir="rtl"
+      aria-label="پیشنهادها و بنرهای فاطمه بیوتی لند"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={(event) => {
+        const target = event.target as HTMLElement;
+        // Focusing the rotation control itself must not invert the requested action.
+        if (!target.closest('.fbl-home-banner-v24__action--motion')) {
+          setIsManuallyPaused(true);
+        }
+      }}
     >
       <div
-        className="fl-banner-carousel"
-        role="region"
+        className="fbl-home-banner-v24__stage"
+        role="group"
         aria-roledescription="اسلایدر"
-        aria-label="بنرهای فاطمه بیوتی لند"
+        aria-label={`بنر ${currentNumber} از ${totalNumber}`}
+        tabIndex={0}
         data-current-slide={activeIndex + 1}
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onFocusCapture={() => setIsPaused(true)}
-        onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            setIsPaused(false);
-          }
-        }}
+        onKeyDown={handleKeyDown}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => { touchStartX.current = null; }}
@@ -105,34 +162,37 @@ export default function HomeBannerCarousel({ slides, interval = 5600, autoPlay =
             alt: altText,
             width: 1672,
             height: 941,
-            quality: 75,
-            sizes: '(max-width: 767px) 100vw, (max-width: 1280px) 94vw, 1280px',
+            quality: 82,
+            sizes: '100vw',
           });
           const mobileImage = slide.mobileImage
             ? getImageProps({
                 src: slide.mobileImage,
                 alt: altText,
                 width: 750,
-                height: 1000,
-                quality: 75,
+                height: 422,
+                quality: 82,
                 sizes: '100vw',
               })
             : null;
+
           return (
             <div
               key={slide.id}
-              className={`fl-banner-slide${isActive ? ' is-active' : ''}`}
+              className={`fbl-home-banner-v24__slide${isActive ? ' is-active' : ''}`}
+              role="group"
+              aria-roledescription="اسلاید"
+              aria-label={`بنر ${formatSlideNumber(index + 1)} از ${totalNumber}`}
               aria-hidden={!isActive}
             >
-              <span className="fl-banner-backdrop" aria-hidden="true" />
               <Link
                 href={slide.href || '/products'}
-                className="fl-banner-slide-link"
-                aria-label={slide.alt || `مشاهده پیشنهاد شماره ${index + 1}`}
+                className="fbl-home-banner-v24__link"
+                aria-label={altText}
                 tabIndex={isActive ? 0 : -1}
                 draggable={false}
               >
-                <picture className="fl-banner-picture">
+                <picture className="fbl-home-banner-v24__picture">
                   {mobileImage && (
                     <source
                       media="(max-width: 767px)"
@@ -142,7 +202,7 @@ export default function HomeBannerCarousel({ slides, interval = 5600, autoPlay =
                   )}
                   <img
                     {...desktopImage.props}
-                    className="fl-banner-image"
+                    className="fbl-home-banner-v24__image"
                     style={{ objectPosition: slide.objectPosition || 'center center' }}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     fetchPriority={index === 0 ? 'high' : 'auto'}
@@ -154,48 +214,75 @@ export default function HomeBannerCarousel({ slides, interval = 5600, autoPlay =
             </div>
           );
         })}
+      </div>
 
-        {total > 1 && (
-          <>
+      {total > 1 && (
+        <div className="fbl-home-banner-v24__controlbar" aria-label="کنترل بنرها">
+          <div className="fbl-home-banner-v24__counter" aria-hidden="true">
+            <span className="is-current">{currentNumber}</span>
+            <span className="is-separator">/</span>
+            <span>{totalNumber}</span>
+          </div>
+
+          <div className="fbl-home-banner-v24__pagination" role="group" aria-label="انتخاب بنر">
+            {slides.map((slide, index) => (
+              <button
+                key={slide.id}
+                type="button"
+                className={`fbl-home-banner-v24__dot${index === activeIndex ? ' is-active' : ''}`}
+                onClick={() => goTo(index)}
+                aria-label={`رفتن به بنر ${formatSlideNumber(index + 1)}`}
+                aria-current={index === activeIndex ? 'true' : undefined}
+                aria-controls="fbl-home-banner-v24-stage"
+              >
+                <span aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+
+          <div className="fbl-home-banner-v24__actions">
             <button
               type="button"
-              className="fl-banner-arrow fl-banner-arrow-prev"
+              className="fbl-home-banner-v24__action"
               onClick={(event) => handleArrowClick(event, activeIndex - 1)}
+              aria-controls="fbl-home-banner-v24-stage"
               aria-label="بنر قبلی"
               title="بنر قبلی"
             >
-              <ChevronRight size={21} aria-hidden="true" />
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
+            {autoPlay && !prefersReducedMotion && (
+              <button
+                type="button"
+                className="fbl-home-banner-v24__action fbl-home-banner-v24__action--motion"
+                aria-controls="fbl-home-banner-v24-stage"
+                onClick={() => setIsManuallyPaused((current) => !current)}
+                aria-label={isManuallyPaused ? 'ادامه تغییر خودکار بنرها' : 'توقف تغییر خودکار بنرها'}
+                aria-pressed={isManuallyPaused}
+                title={isManuallyPaused ? 'ادامه پخش خودکار' : 'توقف پخش خودکار'}
+              >
+                {isManuallyPaused
+                  ? <Play size={15} aria-hidden="true" />
+                  : <Pause size={15} aria-hidden="true" />}
+              </button>
+            )}
             <button
               type="button"
-              className="fl-banner-arrow fl-banner-arrow-next"
+              className="fbl-home-banner-v24__action"
               onClick={(event) => handleArrowClick(event, activeIndex + 1)}
+              aria-controls="fbl-home-banner-v24-stage"
               aria-label="بنر بعدی"
               title="بنر بعدی"
             >
-              <ChevronLeft size={21} aria-hidden="true" />
+              <ChevronLeft size={18} aria-hidden="true" />
             </button>
-            <div className="fl-banner-pagination" role="group" aria-label="انتخاب بنر">
-              {slides.map((slide, index) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  className={`fl-banner-dot${index === activeIndex ? ' is-active' : ''}`}
-                  onClick={(event) => handleArrowClick(event, index)}
-                  aria-label={`رفتن به بنر ${index + 1}`}
-                  aria-current={index === activeIndex ? 'true' : undefined}
-                  aria-pressed={index === activeIndex}
-                >
-                  <span className="fl-banner-dot-indicator" aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        <span className="sr-only" aria-live="polite">
-          بنر {activeIndex + 1} از {total}
-        </span>
-      </div>
+          </div>
+        </div>
+      )}
+
+      <span className="sr-only" aria-live={isAutoRotating ? 'off' : 'polite'} aria-atomic="true">
+        بنر {currentNumber} از {totalNumber}
+      </span>
     </section>
   );
 }

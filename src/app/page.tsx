@@ -155,13 +155,18 @@ export default async function Home() {
         {homeBannerSlides.length > 0 ? (
           <>
             <HomeBannerCarousel slides={homeBannerSlides} interval={homeBannerInterval} autoPlay={homeBannerAutoPlay} />
-            <section className="container-custom px-4 pt-7 pb-2 md:pt-9">
-              <h1 className="text-xl md:text-2xl font-black text-[#28242b] tracking-tight">
-                فروشگاه آنلاین محصولات آرایشی و بهداشتی
-              </h1>
-              <p className="mt-2 max-w-3xl text-sm leading-8 text-[#77717b]">
-                در فاطمه بیوتی لند می‌توانید محصولات آرایشی و مراقبت پوست و مو را بررسی کنید و با مشاهده مشخصات و قیمت، انتخاب آگاهانه‌تری داشته باشید.
-              </p>
+            <section className="fbl-home-banner-v24__intro container-custom px-4" aria-labelledby="fbl-home-banner-v24-title">
+              <div className="fbl-home-banner-v24__intro-inner">
+                <div className="fbl-home-banner-v24__intro-heading">
+                  <span className="fbl-home-banner-v24__eyebrow"><i aria-hidden="true" /> فاطمه بیوتی لند | زیبایی و مراقبت</span>
+                  <h1 id="fbl-home-banner-v24-title" className="fbl-home-banner-v24__title">
+                    فروشگاه آنلاین محصولات آرایشی و بهداشتی
+                  </h1>
+                </div>
+                <p className="fbl-home-banner-v24__description">
+                  در فاطمه بیوتی لند می‌توانید محصولات آرایشی و مراقبت پوست و مو را بررسی کنید و با مشاهده مشخصات و قیمت، انتخاب آگاهانه‌تری داشته باشید.
+                </p>
+              </div>
             </section>
           </>
       ) : (
