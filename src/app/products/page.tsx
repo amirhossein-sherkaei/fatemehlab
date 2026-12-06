@@ -135,7 +135,7 @@ export default async function ProductsPage({
   };
 
   return (
-    <div className="fbl-catalog-page fbl-catalog-page--v261 min-h-screen flex flex-col">
+    <div className="fbl-catalog-page fbl-catalog-page--v261 fbl-catalog-page--v27 min-h-screen flex flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdCollection) }} />
       <Header />
       <main className="flex-1 pb-24 md:pb-16">
@@ -207,7 +207,30 @@ export default async function ProductsPage({
             </nav>
           )}
 
-          <div className="fbl-catalog-results-heading" aria-live="polite">
+          <div className="fbl-catalog-v27-snapshot" aria-label="نمای کلی مجموعه محصولات">
+            <div className="fbl-catalog-v27-snapshot__lead">
+              <span className="fbl-catalog-v27-snapshot__eyebrow">A MORE CONSIDERED ROUTINE</span>
+              <strong>انتخاب خوب، از جزئیات درست شروع می‌شود.</strong>
+              <small>نتایج را بر اساس نیاز، برند و بودجه‌ات محدود کن.</small>
+            </div>
+            <div className="fbl-catalog-v27-snapshot__metric">
+              <span>نتیجهٔ فعلی</span>
+              <strong>{totalResults.toLocaleString('fa-IR')}</strong>
+              <small>محصول</small>
+            </div>
+            <div className="fbl-catalog-v27-snapshot__metric">
+              <span>دسته‌بندی</span>
+              <strong>{categoryRows.length.toLocaleString('fa-IR')}</strong>
+              <small>گروه محصول</small>
+            </div>
+            <div className="fbl-catalog-v27-snapshot__metric">
+              <span>قابل فیلتر بر اساس برند</span>
+              <strong>{uniqueBrands.length.toLocaleString('fa-IR')}</strong>
+              <small>برند</small>
+            </div>
+          </div>
+
+          <div className="fbl-catalog-results-heading fbl-catalog-results-heading--v27" aria-live="polite">
             <div>
               <span className="fbl-catalog-overline">THE BEAUTY EDIT</span>
               <h2>{selectedCategory?.name || (searchTerm ? `نتایج جست‌وجوی «${searchTerm}»` : 'همهٔ محصولات')}</h2>

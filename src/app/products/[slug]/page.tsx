@@ -336,7 +336,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <ProductVariantProvider product={product} variants={activeProductVariants}>
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 fbl-product-detail-page--v26 fbl-product-detail-page--v261 min-h-screen flex flex-col">
+    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 fbl-product-detail-page--v26 fbl-product-detail-page--v261 fbl-product-detail-page--v27 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
