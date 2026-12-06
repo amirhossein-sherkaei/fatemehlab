@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { and, asc, count, eq, gt, gte, ilike, inArray, lte, max, or, SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { categories, products } from '@/db/schema';
@@ -8,7 +9,7 @@ import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import AdvancedFilters from '@/components/storefront/AdvancedFilters';
 import LoadMoreProducts from '@/components/storefront/LoadMoreProducts';
-import { ArrowLeft, ArrowUpLeft, CheckCircle2, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft, CheckCircle2, Search, SlidersHorizontal } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'محصولات آرایشی و بهداشتی',
@@ -159,8 +160,14 @@ export default async function ProductsPage({
               </div>
             </div>
             <div className="fbl-catalog-hero__seal" aria-hidden="true">
-              <span className="fbl-catalog-hero__seal-ring" />
-              <Sparkles size={28} strokeWidth={1.1} />
+              <Image
+                src="/logo.png"
+                alt=""
+                width={120}
+                height={120}
+                sizes="120px"
+                className="fbl-catalog-hero__seal-logo"
+              />
               <small>CARE · BEAUTY · YOU</small>
             </div>
           </div>
@@ -217,11 +224,6 @@ export default async function ProductsPage({
               <span>نتیجهٔ فعلی</span>
               <strong>{totalResults.toLocaleString('fa-IR')}</strong>
               <small>محصول</small>
-            </div>
-            <div className="fbl-catalog-v27-snapshot__metric">
-              <span>دسته‌بندی</span>
-              <strong>{categoryRows.length.toLocaleString('fa-IR')}</strong>
-              <small>گروه محصول</small>
             </div>
             <div className="fbl-catalog-v27-snapshot__metric">
               <span>قابل فیلتر بر اساس برند</span>
