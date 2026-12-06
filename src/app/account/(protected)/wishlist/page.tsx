@@ -81,7 +81,7 @@ export default async function WishlistPage() {
             return (
               <div key={item.id} className="group bg-white rounded-2xl border border-[#e9e5eb] overflow-hidden hover:shadow-xl hover:shadow-[#c61d70]/5 transition-all">
                 <Link href={`/products/${product.slug}`} className="block">
-                  <div className="relative aspect-square bg-[#fafafc] p-4">
+                  <div className="fbl-wishlist-card__media relative aspect-square bg-[#fafafc] p-4">
                     {productImage ? (
                       <SafeImage src={productImage} alt={product.name} fill className="object-contain transition-transform duration-500 group-hover:scale-105" />
                     ) : (
