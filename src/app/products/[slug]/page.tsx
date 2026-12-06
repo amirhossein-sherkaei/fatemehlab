@@ -336,7 +336,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <ProductVariantProvider product={product} variants={activeProductVariants}>
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 min-h-screen flex flex-col">
+    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 fbl-product-detail-page--v26 fbl-product-detail-page--v261 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
@@ -437,19 +437,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 )}
               </div>
 
-              {publicDescription && (
-                <div className="fbl-v7-description fbl-v13-description">
-                  <span className="fbl-v7-section-label">دربارهٔ محصول</span>
-                  <p>{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
-                  {descriptionRemainder && (
-                    <details className="fbl-v13-description__more">
-                      <summary>ادامهٔ توضیحات</summary>
-                      <ProductRichText content={publicDescription || descriptionRemainder} className="fbl-v13-description__rich" />
-                    </details>
-                  )}
-                </div>
-              )}
-
               {(product.skinType || product.countryOfOrigin) && (
                 <div className="fbl-v7-facts" aria-label="اطلاعات کلیدی محصول">
                   {product.skinType && (
@@ -473,7 +460,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 </div>
               )}
 
-              <section className="fbl-v7-purchase-card" aria-label="اطلاعات قیمت و خرید">
+              <section className="fbl-v7-purchase-card fbl-v26-purchase-card" aria-label="اطلاعات قیمت و خرید">
                 {hasVariants ? (
                   <ProductVariantPurchasePanel product={product} />
                 ) : (
@@ -540,6 +527,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   </>
                 )}
               </section>
+
+              {publicDescription && (
+                <div className="fbl-v7-description fbl-v13-description fbl-v26-description">
+                  <span className="fbl-v7-section-label">دربارهٔ محصول</span>
+                  <p>{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
+                  {descriptionRemainder && (
+                    <details className="fbl-v13-description__more">
+                      <summary>ادامهٔ توضیحات</summary>
+                      <ProductRichText content={publicDescription || descriptionRemainder} className="fbl-v13-description__rich" />
+                    </details>
+                  )}
+                </div>
+              )}
 
               <div className="fbl-v7-quiet-note">
                 <Leaf size={15} aria-hidden="true" />

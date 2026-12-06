@@ -8,7 +8,7 @@ import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import AdvancedFilters from '@/components/storefront/AdvancedFilters';
 import LoadMoreProducts from '@/components/storefront/LoadMoreProducts';
-import { ArrowLeft, ArrowUpLeft, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft, CheckCircle2, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'محصولات آرایشی و بهداشتی',
@@ -135,11 +135,11 @@ export default async function ProductsPage({
   };
 
   return (
-    <div className="fbl-catalog-page min-h-screen flex flex-col">
+    <div className="fbl-catalog-page fbl-catalog-page--v261 min-h-screen flex flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdCollection) }} />
       <Header />
       <main className="flex-1 pb-24 md:pb-16">
-        <section className="fbl-catalog-hero">
+        <section className="fbl-catalog-hero fbl-catalog-hero--v261">
           <div className="fbl-catalog-hero__ornament" aria-hidden="true" />
           <div className="container-custom fbl-catalog-hero__inner">
             <nav className="fbl-catalog-breadcrumb" aria-label="مسیر صفحه">
@@ -154,7 +154,8 @@ export default async function ProductsPage({
               <div className="fbl-catalog-hero__footnote">
                 <span>کالکشن محصولات</span>
                 <span aria-hidden="true" />
-                <span>{totalResults.toLocaleString('fa-IR')} محصول</span>
+                <strong>{totalResults.toLocaleString('fa-IR')}</strong>
+                <span>محصول قابل بررسی</span>
               </div>
             </div>
             <div className="fbl-catalog-hero__seal" aria-hidden="true">
@@ -165,14 +166,14 @@ export default async function ProductsPage({
           </div>
         </section>
 
-        <section className="container-custom fbl-catalog-main px-4 md:px-6" aria-labelledby="fbl-catalog-section-title">
-          <div className="fbl-catalog-overview">
+        <section className="container-custom fbl-catalog-main fbl-catalog-main--v261 px-4 md:px-6" aria-labelledby="fbl-catalog-section-title">
+          <div className="fbl-catalog-overview fbl-catalog-overview--v261">
             <div className="fbl-catalog-overview__copy">
               <span className="fbl-catalog-overline">DISCOVER YOUR ROUTINE</span>
-              <h2 id="fbl-catalog-section-title">کالکشن فاطمه بیوتی لند</h2>
-              <p>برای پیدا کردن محصول مناسب، از جست‌وجو و فیلترهای تخصصی استفاده کنید.</p>
+              <h2 id="fbl-catalog-section-title">انتخابی که با نیازت هماهنگ است</h2>
+              <p>نام محصول، برند یا نیاز مراقبتی‌ات را جست‌وجو کن؛ بعد نتایج را با فیلترهای دقیق‌تر محدود کن.</p>
             </div>
-            <form action="/products" method="get" role="search" className="fbl-catalog-search">
+            <form action="/products" method="get" role="search" className="fbl-catalog-search fbl-catalog-search--v261">
               <label className="sr-only" htmlFor="fbl-product-search">جست‌وجوی محصولات</label>
               <Search size={19} aria-hidden="true" />
               <input id="fbl-product-search" type="search" name="q" defaultValue={searchTerm}
@@ -184,14 +185,21 @@ export default async function ProductsPage({
               {maxPrice && <input type="hidden" name="maxPrice" value={maxPrice} />}
               {inStock && <input type="hidden" name="inStock" value={inStock} />}
               {sort && <input type="hidden" name="sort" value={sort} />}
-              <button type="submit" aria-label="جست‌وجو"><ArrowUpLeft size={18} aria-hidden="true" /></button>
+              <button type="submit" aria-label="جست‌وجوی محصولات"><span>جست‌وجو</span><ArrowUpLeft size={18} aria-hidden="true" /></button>
             </form>
           </div>
 
+          <div className="fbl-catalog-discovery-points" aria-label="امکانات جست‌وجوی محصولات">
+            <div><span className="fbl-catalog-discovery-points__icon"><Search size={16} aria-hidden="true" /></span><span><strong>جست‌وجوی سریع</strong><small>نام محصول یا برند</small></span></div>
+            <div><span className="fbl-catalog-discovery-points__icon"><SlidersHorizontal size={16} aria-hidden="true" /></span><span><strong>فیلترهای دقیق</strong><small>برند، نوع پوست و قیمت</small></span></div>
+            <div><span className="fbl-catalog-discovery-points__icon"><CheckCircle2 size={16} aria-hidden="true" /></span><span><strong>انتخاب آگاهانه</strong><small>بررسی موجودی و جزئیات</small></span></div>
+          </div>
+
           {categoryRows.length > 0 && (
-            <nav className="fbl-catalog-category-rail" aria-label="دسته‌بندی سریع محصولات">
+            <nav className="fbl-catalog-category-rail fbl-catalog-category-rail--v261" aria-label="دسته‌بندی سریع محصولات">
+              <span className="fbl-catalog-category-rail__label">دسته‌بندی‌ها</span>
               <Link href="/products" className={!category ? 'is-active' : ''}>همه محصولات</Link>
-              {categoryRows.slice(0, 6).map((item) => {
+              {categoryRows.map((item) => {
                 const nextParams = new URLSearchParams(initialQuery);
                 nextParams.set('category', item.slug);
                 return <Link key={item.id} href={`/products?${nextParams.toString()}`} className={category === item.slug ? 'is-active' : ''}>{item.name}</Link>;
@@ -199,15 +207,27 @@ export default async function ProductsPage({
             </nav>
           )}
 
-          <div className="fbl-catalog-results-layout">
+          <div className="fbl-catalog-results-heading" aria-live="polite">
+            <div>
+              <span className="fbl-catalog-overline">THE BEAUTY EDIT</span>
+              <h2>{selectedCategory?.name || (searchTerm ? `نتایج جست‌وجوی «${searchTerm}»` : 'همهٔ محصولات')}</h2>
+              <p>محصولات را مقایسه کن و جزئیات هر انتخاب را پیش از خرید ببین.</p>
+            </div>
+            <div className="fbl-catalog-results-heading__count">
+              <strong>{totalResults.toLocaleString('fa-IR')}</strong>
+              <span>نتیجه</span>
+            </div>
+          </div>
+
+          <div className="fbl-catalog-results-layout fbl-catalog-results-layout--v261">
             <AdvancedFilters data={filterData} totalResults={totalResults} />
             {dbProducts.length === 0 ? (
               <div className="fbl-catalog-empty" role="status" aria-live="polite">
                 <span className="fbl-catalog-empty__icon"><Search size={25} aria-hidden="true" /></span>
                 <span className="fbl-catalog-overline">NO MATCHING PRODUCTS</span>
                 <h2>محصولی با این مشخصات پیدا نشد.</h2>
-                <p>می‌توانید عبارت جست‌وجو یا فیلترهای انتخاب‌شده را تغییر دهید.</p>
-                <Link href="/products">مشاهده همه محصولات <ArrowLeft size={15} aria-hidden="true" /></Link>
+                <p>عبارت جست‌وجو را کوتاه‌تر کن یا فیلترهای انتخاب‌شده را بردار تا گزینه‌های بیشتری ببینی.</p>
+                <Link href="/products">حذف همهٔ فیلترها و مشاهدهٔ محصولات <ArrowLeft size={15} aria-hidden="true" /></Link>
               </div>
             ) : (
               <LoadMoreProducts

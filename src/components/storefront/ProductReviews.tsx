@@ -1,7 +1,7 @@
 'use client';
 import { formatPersianDate, formatPersianDateTime } from '@/lib/format';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Star, Send, Loader2, User, UploadCloud, X, ThumbsUp, ThumbsDown, ShieldCheck, MessageCircle, Camera, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import Image from 'next/image';
@@ -16,6 +16,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
   const [reviews, setReviews] = useState<any[]>([]);
   const [stats, setStats] = useState<ReviewStats>({ total: 0, average: null, distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } });
   const [loading, setLoading] = useState(true);
+  const [reviewError, setReviewError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [sort, setSort] = useState('newest');
@@ -29,24 +30,39 @@ export default function ProductReviews({ productId }: { productId: string }) {
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  const fetchReviews = () => {
+  const fetchReviews = useCallback((signal?: AbortSignal) => {
     const params = new URLSearchParams({ productId, sort, rating: ratingFilter });
-    fetch(`/api/reviews?${params.toString()}`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setReviews(data.reviews);
-          setStats(data.stats);
-        }
+    setLoading(true);
+    setReviewError(null);
+    fetch(`/api/reviews?${params.toString()}`, { signal })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'دریافت دیدگاه‌ها ناموفق بود.');
+        return data;
       })
-      .finally(() => setLoading(false));
-  };
+      .then(data => {
+        setReviews(data.reviews);
+        setStats(data.stats);
+      })
+      .catch((error: unknown) => {
+        if (signal?.aborted || (error instanceof Error && error.name === 'AbortError')) return;
+        setReviewError(error instanceof Error ? error.message : 'ارتباط با سرور برقرار نشد.');
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
+  }, [productId, sort, ratingFilter]);
 
-  useEffect(() => { 
-    fetchReviews(); 
-    
-    // دریافت اطلاعات کاربر لاگین شده
-    fetch('/api/account/me')
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchReviews(controller.signal);
+    return () => controller.abort();
+  }, [fetchReviews]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    // دریافت اطلاعات کاربر لاگین شده فقط هنگام ورود به صفحهٔ محصول
+    fetch('/api/account/me', { signal: controller.signal })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data?.success && data.customer) {
@@ -55,8 +71,11 @@ export default function ProductReviews({ productId }: { productId: string }) {
         }
       })
       .catch(() => {})
-      .finally(() => setCheckingAuth(false));
-  }, [productId, sort, ratingFilter]);
+      .finally(() => {
+        if (!controller.signal.aborted) setCheckingAuth(false);
+      });
+    return () => controller.abort();
+  }, [productId]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -119,16 +138,25 @@ export default function ProductReviews({ productId }: { productId: string }) {
       return;
     }
     try {
-      await fetch('/api/reviews', {
+      const response = await fetch('/api/reviews', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, action }),
       });
-      setVotedReviews(new Set([...votedReviews, id]));
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success) {
+        if (response.status === 409 || data?.code === 'REVIEW_ALREADY_VOTED') {
+          setVotedReviews(previous => new Set([...previous, id]));
+          toast.error(data?.message || 'شما قبلاً به این نظر رأی داده‌اید');
+          return;
+        }
+        throw new Error(data?.message || 'ثبت رأی ناموفق بود.');
+      }
+      setVotedReviews(previous => new Set([...previous, id]));
       fetchReviews();
       toast.success('ممنون از بازخورد شما');
-    } catch {
-      toast.error('خطا در ثبت رأی');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'خطا در ثبت رأی');
     }
   };
 
@@ -136,7 +164,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
 
   return (
     <>
-      <div className="mt-12 md:mt-16 bg-white rounded-3xl border border-[#e9e5eb] p-6 md:p-10 shadow-sm">
+      <div className="fbl-v261-reviews mt-12 md:mt-16 bg-white rounded-3xl border border-[#e9e5eb] p-6 md:p-10 shadow-sm" aria-busy={loading}>
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8 border-b border-[#e9e5eb] pb-6">
           <div className="flex-1">
             <h2 className="text-xl md:text-2xl font-black text-[#28242b] mb-4 flex items-center gap-2">
@@ -147,28 +175,44 @@ export default function ProductReviews({ productId }: { productId: string }) {
               <div className="flex flex-col md:flex-row gap-6 md:items-center">
                 <div className="text-center md:text-right">
                   <div className="text-4xl md:text-5xl font-black text-[#28242b] mb-1">{stats.average}</div>
-                  <div className="flex justify-center md:justify-start text-amber-400 mb-1">
+                  <div className="flex justify-center md:justify-start text-amber-400 mb-1" aria-label={`${stats.average} از ۵`}>
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={18} fill={i < Math.round(Number(stats.average)) ? 'currentColor' : 'none'} className={i < Math.round(Number(stats.average)) ? '' : 'text-gray-300'} />
                     ))}
                   </div>
-                  <span className="text-xs text-[#77717b]">از {stats.total} نظر</span>
+                  <span className="text-xs text-[#77717b]">از {stats.total.toLocaleString('fa-IR')} نظر تأییدشده</span>
                 </div>
-                <div className="flex-1 space-y-1">
-                  {[5, 4, 3, 2, 1].map(star => {
-                    const count = stats.distribution[star as keyof typeof stats.distribution];
-                    const percent = stats.total > 0 ? (count / stats.total) * 100 : 0;
-                    return (
-                      <div key={star} className="flex items-center gap-2 text-xs">
-                        <span className="w-10 text-[#77717b]">{star} ★</span>
-                        <div className="flex-1 h-2 bg-[#f8f7fa] rounded-full overflow-hidden">
-                          <div className="h-full bg-amber-400 rounded-full transition-all" style={{ width: `${percent}%` }} />
-                        </div>
-                        <span className="w-8 text-left text-[#77717b]">{count.toLocaleString('fa-IR')}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+                {stats.total > 5 && (
+                  <div className="fbl-v26-rating-distribution" role="group" aria-label="فیلتر دیدگاه‌ها بر اساس امتیاز">
+                    {[5, 4, 3, 2, 1].map((star) => {
+                      const count = stats.distribution[star as keyof typeof stats.distribution];
+                      const percent = stats.total > 0 ? (count / stats.total) * 100 : 0;
+                      const selected = ratingFilter === String(star);
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          className={`fbl-v26-rating-distribution__row ${selected ? 'is-selected' : ''}`}
+                          onClick={() => setRatingFilter((current) => current === String(star) ? 'all' : String(star))}
+                          aria-pressed={selected}
+                          disabled={count === 0}
+                          aria-label={`نمایش دیدگاه‌های ${star} ستاره، ${count.toLocaleString('fa-IR')} دیدگاه`}
+                        >
+                          <span className="fbl-v26-rating-distribution__label" dir="ltr">{star}<Star size={12} fill="currentColor" aria-hidden="true" /></span>
+                          <span className="fbl-v26-rating-distribution__track" aria-hidden="true">
+                            <span style={{ width: `${percent}%` }} />
+                          </span>
+                          <span className="fbl-v26-rating-distribution__count">{count.toLocaleString('fa-IR')}</span>
+                        </button>
+                      );
+                    })}
+                    {ratingFilter !== 'all' && (
+                      <button type="button" className="fbl-v26-rating-distribution__clear" onClick={() => setRatingFilter('all')}>
+                        پاک کردن فیلتر
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -196,9 +240,16 @@ export default function ProductReviews({ productId }: { productId: string }) {
 
             <div>
               <label className="text-xs font-bold text-[#28242b] mb-2 block">امتیاز شما به این محصول *</label>
-              <div className="flex gap-2 items-center">
+              <div className="fbl-v26-review-rating-picker flex gap-2 items-center" role="group" aria-label="انتخاب امتیاز از یک تا پنج ستاره">
                 {[1, 2, 3, 4, 5].map(star => (
-                  <button key={star} type="button" onClick={() => setFormData({ ...formData, rating: star })} className="transition-transform hover:scale-110">
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, rating: star })}
+                    className="transition-transform hover:scale-110"
+                    aria-label={`${star} ستاره از ۵`}
+                    aria-pressed={formData.rating === star}
+                  >
                     <Star size={32} fill={star <= formData.rating ? '#fbbf24' : 'none'} className={star <= formData.rating ? 'text-amber-400' : 'text-gray-300'} />
                   </button>
                 ))}
@@ -247,11 +298,24 @@ export default function ProductReviews({ productId }: { productId: string }) {
         )}
 
         {loading ? (
-          <div className="text-center py-12"><Loader2 className="w-8 h-8 animate-spin mx-auto text-[#c61d70]" /></div>
+          <div className="text-center py-12" role="status" aria-live="polite"><Loader2 className="w-8 h-8 animate-spin mx-auto text-[#c61d70]" /><span className="mt-3 block text-xs text-[#77717b]">در حال دریافت دیدگاه‌ها…</span></div>
+        ) : reviewError ? (
+          <div className="fbl-v26-review-state text-center py-10 text-[#77717b] text-sm bg-[#fafafc] rounded-2xl border border-dashed border-[#e9e5eb]" role="alert">
+            <MessageCircle size={34} className="mx-auto mb-3 text-[#c61d70]/45" />
+            <p>{reviewError}</p>
+            <button type="button" onClick={() => fetchReviews()} className="mt-4 rounded-xl bg-[#c61d70] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#a9155d] transition-colors">تلاش دوباره</button>
+          </div>
         ) : reviews.length === 0 ? (
-          <div className="text-center py-12 text-[#77717b] text-sm bg-[#fafafc] rounded-2xl border border-dashed border-[#e9e5eb]">
+          <div className="fbl-v26-review-state text-center py-12 text-[#77717b] text-sm bg-[#fafafc] rounded-2xl border border-dashed border-[#e9e5eb]">
             <Star size={40} className="mx-auto mb-3 text-[#c61d70]/30" />
-            هنوز نظری برای این محصول ثبت نشده. اولین نفر باشید!
+            {ratingFilter !== 'all' ? (
+              <>
+                <p>هنوز دیدگاهی با امتیاز {Number(ratingFilter).toLocaleString('fa-IR')} ستاره برای این محصول ثبت نشده است.</p>
+                <button type="button" onClick={() => setRatingFilter('all')} className="mt-4 rounded-xl border border-[#e8cfdd] bg-white px-5 py-2.5 text-xs font-bold text-[#a12a65] hover:bg-[#fff0f6]">نمایش همهٔ دیدگاه‌ها</button>
+              </>
+            ) : (
+              <p>هنوز نظری برای این محصول ثبت نشده. اولین نفر باشید!</p>
+            )}
           </div>
         ) : (
           <>

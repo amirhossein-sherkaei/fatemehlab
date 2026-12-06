@@ -27,6 +27,7 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
+  const [priceError, setPriceError] = useState('');
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -88,6 +89,7 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
   }, [isOpen]);
 
   const updateURL = (updates: Record<string, string | null>) => {
+    setPriceError('');
     const params = new URLSearchParams(searchParams.toString());
     Object.entries(updates).forEach(([key, value]) => {
       if (value === null || value === '') params.delete(key);
@@ -103,16 +105,38 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
   };
 
   const applyPriceRange = () => {
-    const min = priceRange.min.trim() ? Math.max(0, Math.floor(Number(priceRange.min))) : 0;
-    const max = priceRange.max.trim() ? Math.max(0, Math.floor(Number(priceRange.max))) : Math.floor(data.maxPrice / 10);
-    if (!Number.isFinite(min) || !Number.isFinite(max) || min > max) return;
+    const minRaw = priceRange.min.trim();
+    const maxRaw = priceRange.max.trim();
+    const min = minRaw ? Number(minRaw) : 0;
+    const max = maxRaw ? Number(maxRaw) : Math.floor(data.maxPrice / 10);
+    const ceiling = Math.floor(data.maxPrice / 10);
+
+    if ((minRaw && !Number.isFinite(min)) || (maxRaw && !Number.isFinite(max))) {
+      setPriceError('لطفاً مبلغ معتبر وارد کن.');
+      return;
+    }
+    if (min < 0 || max < 0) {
+      setPriceError('محدودهٔ قیمت نمی‌تواند منفی باشد.');
+      return;
+    }
+    if (min > max) {
+      setPriceError('قیمت شروع نباید از قیمت پایان بیشتر باشد.');
+      return;
+    }
+    if (max > ceiling) {
+      setPriceError(`حداکثر قیمت قابل انتخاب ${ceiling.toLocaleString('fa-IR')} تومان است.`);
+      return;
+    }
+
+    setPriceError('');
     updateURL({
-      minPrice: min > 0 ? String(min * 10) : null,
-      maxPrice: max < Math.floor(data.maxPrice / 10) ? String(max * 10) : null,
+      minPrice: min > 0 ? String(Math.floor(min) * 10) : null,
+      maxPrice: max < ceiling ? String(Math.floor(max) * 10) : null,
     });
   };
 
   const clearAllFilters = () => {
+    setPriceError('');
     router.push(pathname, { scroll: false });
   };
 
@@ -138,10 +162,10 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
   const activeFiltersCount = activeChips.length;
   const selectedSort = SORT_OPTIONS.some((option) => option.value === currentSort) ? currentSort : 'newest';
 
-  const FilterContent = () => (
+  const FilterContent = ({ idPrefix }: { idPrefix: string }) => (
     <div className="fbl-filter-content">
-      <section className="fbl-filter-group" aria-labelledby="fbl-filter-category-title">
-        <h3 id="fbl-filter-category-title">دسته‌بندی</h3>
+      <section className="fbl-filter-group" aria-labelledby={`${idPrefix}-category-title`}>
+        <h3 id={`${idPrefix}-category-title`}>دسته‌بندی</h3>
         <div className="fbl-filter-category-list">
           <button type="button" aria-pressed={!currentCategory} className={!currentCategory ? 'is-active' : ''} onClick={() => updateURL({ category: null })}>
             <span>همه محصولات</span>{!currentCategory && <Check size={15} aria-hidden="true" />}
@@ -156,8 +180,8 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
       </section>
 
       {data.brands.length > 0 && (
-        <section className="fbl-filter-group" aria-labelledby="fbl-filter-brand-title">
-          <h3 id="fbl-filter-brand-title">برند محصولات</h3>
+        <section className="fbl-filter-group" aria-labelledby={`${idPrefix}-brand-title`}>
+          <h3 id={`${idPrefix}-brand-title`}>برند محصولات</h3>
           <div className="fbl-filter-check-list">
             {data.brands.map((brand) => (
               <label key={brand} className="fbl-filter-checkbox">
@@ -171,8 +195,8 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
       )}
 
       {data.skinTypes.length > 0 && (
-        <section className="fbl-filter-group" aria-labelledby="fbl-filter-skin-title">
-          <h3 id="fbl-filter-skin-title">نوع پوست و مو</h3>
+        <section className="fbl-filter-group" aria-labelledby={`${idPrefix}-skin-title`}>
+          <h3 id={`${idPrefix}-skin-title`}>نوع پوست و مو</h3>
           <div className="fbl-filter-pills">
             {data.skinTypes.map((skinType) => (
               <button type="button" key={skinType} aria-pressed={currentSkinTypes.includes(skinType)}
@@ -183,28 +207,30 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
         </section>
       )}
 
-      <section className="fbl-filter-group" aria-labelledby="fbl-filter-price-title">
-        <h3 id="fbl-filter-price-title">محدوده قیمت <small>(تومان)</small></h3>
+      <section className="fbl-filter-group" aria-labelledby={`${idPrefix}-price-title`}>
+        <h3 id={`${idPrefix}-price-title`}>محدوده قیمت <small>(تومان)</small></h3>
         <div className="fbl-filter-price-fields">
           <label>
             <span>از</span>
             <input type="number" inputMode="numeric" min="0" max={priceRange.max || undefined} step="1000"
-              value={priceRange.min} onChange={(event) => setPriceRange((previous) => ({ ...previous, min: event.target.value }))} />
+              value={priceRange.min} aria-invalid={Boolean(priceError)} aria-describedby={priceError ? `${idPrefix}-price-error` : undefined}
+              onChange={(event) => { setPriceError(''); setPriceRange((previous) => ({ ...previous, min: event.target.value })); }} />
           </label>
           <label>
             <span>تا</span>
             <input type="number" inputMode="numeric" min={priceRange.min || 0} max={Math.floor(data.maxPrice / 10)} step="1000"
-              value={priceRange.max} onChange={(event) => setPriceRange((previous) => ({ ...previous, max: event.target.value }))} />
+              value={priceRange.max} aria-invalid={Boolean(priceError)} aria-describedby={priceError ? `${idPrefix}-price-error` : undefined}
+              onChange={(event) => { setPriceError(''); setPriceRange((previous) => ({ ...previous, max: event.target.value })); }} />
           </label>
         </div>
-        <button type="button" className="fbl-filter-apply" onClick={applyPriceRange}
-          disabled={Boolean(priceRange.min && priceRange.max && Number(priceRange.min) > Number(priceRange.max))}>
+        {priceError && <p id={`${idPrefix}-price-error`} className="fbl-filter-price-error" role="alert">{priceError}</p>}
+        <button type="button" className="fbl-filter-apply" onClick={applyPriceRange}>
           اعمال محدوده قیمت <ArrowIcon />
         </button>
       </section>
 
-      <section className="fbl-filter-group" aria-labelledby="fbl-filter-stock-title">
-        <h3 id="fbl-filter-stock-title">وضعیت محصول</h3>
+      <section className="fbl-filter-group" aria-labelledby={`${idPrefix}-stock-title`}>
+        <h3 id={`${idPrefix}-stock-title`}>وضعیت محصول</h3>
         <label className="fbl-filter-stock">
           <input type="checkbox" checked={currentInStock} onChange={() => updateURL({ inStock: currentInStock ? null : 'true' })} />
           <span>فقط محصولات قابل سفارش</span>
@@ -229,30 +255,31 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
             <div><strong>فیلترهای انتخاب</strong><small>نتایج را دقیق‌تر کنید</small></div>
             {activeFiltersCount > 0 && <span className="fbl-catalog-filter-count">{activeFiltersCount.toLocaleString('fa-IR')}</span>}
           </div>
-          <FilterContent />
+          <FilterContent idPrefix="sidebar" />
         </div>
       </aside>
 
       <div className="fbl-catalog-filter-tools">
         <div className="fbl-catalog-toolbar">
-          <button type="button" className="fbl-mobile-filter-trigger" onClick={() => setIsOpen(true)}>
+          <button type="button" className="fbl-mobile-filter-trigger" onClick={() => setIsOpen(true)}
+            aria-expanded={isOpen} aria-controls="fbl-catalog-filter-drawer" aria-haspopup="dialog">
             <Filter size={16} aria-hidden="true" /> فیلترها
             {activeFiltersCount > 0 && <span>{activeFiltersCount.toLocaleString('fa-IR')}</span>}
           </button>
           <label className="fbl-catalog-sort">
             <span>مرتب‌سازی</span>
-            <select value={selectedSort} onChange={(event) => updateURL({ sort: event.target.value === 'newest' ? null : event.target.value })}>
+            <select aria-label="مرتب‌سازی محصولات" value={selectedSort} onChange={(event) => updateURL({ sort: event.target.value === 'newest' ? null : event.target.value })}>
               {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
             <ChevronDown size={14} aria-hidden="true" />
           </label>
-          <span className="fbl-catalog-result-count" aria-live="polite">{totalResults.toLocaleString('fa-IR')} نتیجه</span>
+          <span className="fbl-catalog-result-count" role="status" aria-live="polite" aria-atomic="true">{totalResults.toLocaleString('fa-IR')} نتیجه</span>
         </div>
 
         {activeChips.length > 0 && (
-          <div className="fbl-catalog-active-filters" aria-label="فیلترهای فعال">
+          <div className="fbl-catalog-active-filters" role="group" aria-label="فیلترهای فعال؛ برای حذف هر مورد روی آن بزنید">
             {activeChips.map((chip) => (
-              <button type="button" key={chip.key} onClick={chip.remove}>
+              <button type="button" key={chip.key} onClick={chip.remove} aria-label={`حذف فیلتر ${chip.label}`}>
                 <span>{chip.label}</span><X size={12} aria-hidden="true" />
               </button>
             ))}
@@ -264,12 +291,12 @@ export default function AdvancedFilters({ data, totalResults }: { data: FilterDa
       {isOpen && (
         <div className="fbl-filter-drawer" role="presentation">
           <button type="button" className="fbl-filter-drawer__backdrop" aria-label="بستن فیلترها" onClick={() => setIsOpen(false)} />
-          <div className="fbl-filter-drawer__dialog" role="dialog" aria-modal="true" aria-labelledby="fbl-filter-drawer-title" ref={dialogRef}>
+          <div id="fbl-catalog-filter-drawer" className="fbl-filter-drawer__dialog" role="dialog" aria-modal="true" aria-labelledby="fbl-filter-drawer-title" ref={dialogRef}>
             <div className="fbl-filter-drawer__header">
               <div><span>REFINE YOUR SELECTION</span><h2 id="fbl-filter-drawer-title">فیلترهای محصولات</h2></div>
               <button ref={closeButtonRef} type="button" onClick={() => setIsOpen(false)} aria-label="بستن پنل فیلترها"><X size={19} /></button>
             </div>
-            <div className="fbl-filter-drawer__body"><FilterContent /></div>
+            <div className="fbl-filter-drawer__body"><FilterContent idPrefix="drawer" /></div>
             <div className="fbl-filter-drawer__footer">
               <button type="button" onClick={() => setIsOpen(false)}>مشاهده {totalResults.toLocaleString('fa-IR')} محصول</button>
               {activeFiltersCount > 0 && <button type="button" onClick={clearAllFilters}>پاک کردن</button>}
