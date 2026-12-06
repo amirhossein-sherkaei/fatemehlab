@@ -152,11 +152,10 @@ export default async function ProductsPage({
               <span className="fbl-catalog-eyebrow" dir="ltr"><i aria-hidden="true" /><span>FATEMEH BEAUTY LAND</span><b>/</b><span>THE COLLECTION</span></span>
               <h1>زیبایی، با انتخابی آگاهانه.</h1>
               <p>محصولات را با آرامش ببینید، جزئیات را مقایسه کنید و انتخابی متناسب با نیاز خود داشته باشید.</p>
-              <div className="fbl-catalog-hero__footnote">
-                <span>کالکشن محصولات</span>
+              <div className="fbl-catalog-hero__footnote" aria-label="مراقبت روزانه با انتخاب آگاهانه">
+                <span>مراقبت روزانه</span>
                 <span aria-hidden="true" />
-                <strong>{totalResults.toLocaleString('fa-IR')}</strong>
-                <span>محصول قابل بررسی</span>
+                <strong>انتخاب آگاهانه</strong>
               </div>
             </div>
             <div className="fbl-catalog-hero__seal" aria-hidden="true">
@@ -213,24 +212,6 @@ export default async function ProductsPage({
               })}
             </nav>
           )}
-
-          <div className="fbl-catalog-v27-snapshot" aria-label="نمای کلی مجموعه محصولات">
-            <div className="fbl-catalog-v27-snapshot__lead">
-              <span className="fbl-catalog-v27-snapshot__eyebrow">A MORE CONSIDERED ROUTINE</span>
-              <strong>انتخاب خوب، از جزئیات درست شروع می‌شود.</strong>
-              <small>نتایج را بر اساس نیاز، برند و بودجه‌ات محدود کن.</small>
-            </div>
-            <div className="fbl-catalog-v27-snapshot__metric">
-              <span>نتیجهٔ فعلی</span>
-              <strong>{totalResults.toLocaleString('fa-IR')}</strong>
-              <small>محصول</small>
-            </div>
-            <div className="fbl-catalog-v27-snapshot__metric">
-              <span>قابل فیلتر بر اساس برند</span>
-              <strong>{uniqueBrands.length.toLocaleString('fa-IR')}</strong>
-              <small>برند</small>
-            </div>
-          </div>
 
           <div className="fbl-catalog-results-heading fbl-catalog-results-heading--v27" aria-live="polite">
             <div>
