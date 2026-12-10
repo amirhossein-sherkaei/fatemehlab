@@ -15,7 +15,7 @@ import {
   type SmsEventKey,
   type SmsTemplateKey,
 } from '@/lib/sms-automation-settings';
-export { normalizeIranMobile } from '@/lib/sms-automation-settings';
+export { DEFAULT_SMS_SETTINGS, normalizeIranMobile, parseSmsAutomationSettings };
 
 export const SMS_SETTINGS_KEY = 'smsAutomation';
 

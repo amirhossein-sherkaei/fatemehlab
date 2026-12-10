@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { enqueueDailySmsSummaryIfDue, enqueueLowCreditSmsAlertIfNeeded, enqueueStaleUnpaidOrderAlerts, processSmsOutboxBatch, refreshSmsDeliveryStatuses } from '@/lib/sms-automation';
 
 export const maxDuration = 60;
-export const dynamic = 'force-dynamic';
 
 async function runSmsAutomationCron(request: Request) {
   const cronSecret = process.env.CRON_SECRET;

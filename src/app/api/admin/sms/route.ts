@@ -17,7 +17,6 @@ import {
   saveSmsAutomationSettings,
 } from '@/lib/sms-automation';
 
-export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 const settingsSchema = z.object({
