@@ -2,13 +2,17 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  title: 'فروشگاه آنلاین محصولات آرایشی و بهداشتی',
-  description: 'خرید آنلاین محصولات آرایشی و مراقبت پوست با تضمین اصالت، ارسال سریع و پرداخت امن. فاطمه بیوتی لند، همراه زیبایی شما.',
+  title: 'خرید محصولات آرایشی و مراقبت پوست و مو',
+  description: 'در فاطمه بیوتی لند محصولات آرایشی، مراقبت پوست و مو را با بررسی مشخصات، تصاویر، قیمت و موجودی انتخاب کنید و سفارش خود را آنلاین ثبت کنید.',
   openGraph: {
-    title: 'فاطمه بیوتی لند',
-    description: 'فروشگاه لوکس محصولات آرایشی و بهداشتی',
+    title: 'خرید محصولات آرایشی و مراقبت پوست و مو | فاطمه بیوتی لند',
+    description: 'مشاهده و مقایسه محصولات آرایشی و مراقبتی همراه با مشخصات، قیمت و وضعیت موجودی.',
     type: 'website',
+    url: '/',
+    siteName: 'فاطمه بیوتی لند',
+    locale: 'fa_IR',
   },
+  twitter: { card: 'summary_large_image' },
 };
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpLeft, BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from 'lucide-react';
@@ -190,7 +194,7 @@ export default async function Home() {
               <div className="fl-hero-art-top"><span>FATEMEH BEAUTY LAND</span><span>BEAUTY · CARE</span></div>
               <div className="fl-orbit" aria-hidden="true" />
               <div className="fl-hero-art-mark">
-                <SafeImage src="/logo.png" alt="نشان" width={174} height={174} priority />
+                <SafeImage src="/logo.png" alt="لوگوی فاطمه بیوتی لند" width={174} height={174} priority />
               </div>
               <div className="fl-hero-art-caption">
                 <div><strong>فاطمه بیوتی لند</strong><br /><span>زیبایی در جزئیات انتخاب</span></div>

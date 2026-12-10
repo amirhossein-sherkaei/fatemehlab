@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { formatPersianDate, formatPersianDateTime } from '@/lib/format';
 import { db } from '@/lib/db';
 import { articles } from '@/db/schema';
@@ -20,16 +21,36 @@ const categoryLabels: Record<string, string> = {
   makeup: 'آرایشی',
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const [article] = await db.select().from(articles).where(eq(articles.slug, slug)).limit(1);
-  
-  if (!article) return { title: 'مقاله یافت نشد' };
-  
+  const [article] = await db.select().from(articles)
+    .where(and(eq(articles.slug, slug), eq(articles.status, 'published')))
+    .limit(1);
+
+  if (!article) return { title: 'مقاله یافت نشد', robots: { index: false, follow: false } };
+
+  const title = article.seoTitle?.trim() || article.title;
+  const description = (article.seoDescription?.trim() || article.excerpt || '').slice(0, 300);
+  const image = article.coverImage || undefined;
   return {
-    title: article.seoTitle || article.title,
-    description: article.seoDescription || article.excerpt,
+    title,
+    description,
     alternates: { canonical: `/journal/${article.slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/journal/${article.slug}`,
+      siteName: 'فاطمه بیوتی لند',
+      locale: 'fa_IR',
+      type: 'article',
+      ...(image ? { images: [{ url: image, alt: article.title }] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
   };
 }
 

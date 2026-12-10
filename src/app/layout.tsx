@@ -28,10 +28,10 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://fatemehbeautyland.i
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "فاطمه بیوتی لند | فروشگاه لوکس محصولات آرایشی و بهداشتی",
+    default: "فاطمه بیوتی لند | فروشگاه آنلاین محصولات آرایشی و مراقبتی",
     template: "%s | فاطمه بیوتی لند",
   },
-  description: "خرید آنلاین محصولات آرایشی و مراقبت پوست با تضمین اصالت، ارسال سریع و پرداخت امن. فاطمه بیوتی لند، همراه زیبایی شما.",
+  description: "محصولات آرایشی و مراقبت پوست و مو را با بررسی مشخصات، تصاویر، قیمت و موجودی در فاطمه بیوتی لند انتخاب کنید.",
   keywords: ["فروشگاه آرایشی", "محصولات بهداشتی", "مراقبت پوست", "فاطمه بیوتی لند", "خرید آنلاین لوازم آرایشی"],
   authors: [{ name: "فاطمه بیوتی لند", url: baseUrl }],
   creator: "فاطمه بیوتی لند",
@@ -49,13 +49,11 @@ export const metadata: Metadata = {
     siteName: "فاطمه بیوتی لند",
     title: "فاطمه بیوتی لند | فروشگاه لوکس محصولات آرایشی و بهداشتی",
     description: "خرید آنلاین محصولات آرایشی و مراقبت پوست با تضمین اصالت و ارسال سریع.",
-    images: [{ url: `${baseUrl}/logo.png`, width: 512, height: 512, alt: "فاطمه بیوتی لند" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "فاطمه بیوتی لند",
     description: "فروشگاه لوکس محصولات آرایشی و بهداشتی",
-    images: [`${baseUrl}/logo.png`],
   },
   icons: {
     icon: "/logo.png",

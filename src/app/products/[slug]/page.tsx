@@ -61,8 +61,8 @@ function toPublicComparisonSpecifications(value: unknown): PublicComparisonSpeci
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const [product] = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
-  if (!product || product.status !== 'published') return { title: 'محصول یافت نشد' };
+  const [product] = await db.select().from(products).where(and(eq(products.slug, slug), eq(products.status, 'published'))).limit(1);
+  if (!product) return { title: 'محصول یافت نشد', robots: { index: false, follow: false } };
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://fatemehbeautyland.ir';
   const productUrl = `${baseUrl}/products/${product.slug}`;
@@ -81,13 +81,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       siteName: 'فاطمه بیوتی لند',
       locale: 'fa_IR',
       type: 'website',
-      images: image ? [{ url: image, width: 800, height: 800, alt: product.name }] : [],
+      ...(image ? { images: [{ url: image, width: 800, height: 800, alt: product.name }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: image ? [image] : [],
+      ...(image ? { images: [image] } : {}),
     },
   };
 }
