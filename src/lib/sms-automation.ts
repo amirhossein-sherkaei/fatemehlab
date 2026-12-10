@@ -15,7 +15,7 @@ import {
   type SmsEventKey,
   type SmsTemplateKey,
 } from '@/lib/sms-automation-settings';
-export { DEFAULT_SMS_SETTINGS, normalizeIranMobile, parseSmsAutomationSettings };
+export { normalizeIranMobile } from '@/lib/sms-automation-settings';
 
 export const SMS_SETTINGS_KEY = 'smsAutomation';
 
@@ -348,8 +348,14 @@ export async function refreshSmsDeliveryStatuses(limit = 30): Promise<{ checked:
   const sms = getSmsir();
   let updated = 0;
   for (const row of rows) {
+    const messageId = positiveId(row.providerMessageId);
+    if (messageId === null) {
+      // SMS.ir reportMessage expects a numeric message ID. Skip malformed IDs safely.
+      await db.update(smsOutbox).set({ deliveryCheckedAt: new Date(), updatedAt: new Date() }).where(eq(smsOutbox.id, row.id));
+      continue;
+    }
     try {
-      const result: any = await sms.reportMessage(String(row.providerMessageId));
+      const result: any = await sms.reportMessage(messageId);
       const state = Number(result?.data?.deliveryState ?? result?.data?.DeliveryState);
       if (Number.isFinite(state) && state !== row.deliveryState) {
         await db.update(smsOutbox).set({ deliveryState: state, deliveryCheckedAt: new Date(), updatedAt: new Date() }).where(eq(smsOutbox.id, row.id));
