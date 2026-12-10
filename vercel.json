@@ -16,5 +16,13 @@
       "path": "/api/cron/home-banners",
       "schedule": "0 5 * * *"
     }
-  ]
+  ],
+  "schedules": {
+    "fatemehlab-sms-outbox": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Asia/Tehran",
+      "path": "/api/cron/sms-outbox",
+      "requestMethod": "POST"
+    }
+  }
 }

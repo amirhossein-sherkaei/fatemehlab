@@ -23,7 +23,7 @@ const optionsByStatus: Record<string, Array<{ value: string; label: string; colo
   delivered: [], cancelled: [],
 };
 
-export default function StatusUpdater({ orderId, currentStatus }: { orderId: string; currentStatus: string }) {
+export default function StatusUpdater({ orderId, currentStatus, shippingTrackingCode = '' }: { orderId: string; currentStatus: string; shippingTrackingCode?: string }) {
   const router = useRouter();
   const [status, setStatus] = useState(currentStatus);
   const [loading, setLoading] = useState(false);
@@ -31,8 +31,13 @@ export default function StatusUpdater({ orderId, currentStatus }: { orderId: str
   const [refundReference, setRefundReference] = useState("");
   const [refundReason, setRefundReason] = useState("");
   const [refundAcknowledged, setRefundAcknowledged] = useState(false);
+  const [shipmentCode, setShipmentCode] = useState(shippingTrackingCode);
 
   const sendStatus = async (newStatus: string, refund?: { refundReference: string; refundReason: string }) => {
+    if (newStatus === 'shipped' && shipmentCode.trim().length < 3) {
+      toast.error('کد رهگیری واقعی شرکت حمل‌ونقل را وارد کنید.');
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch(`/api/admin/orders/${orderId}`, {
@@ -40,7 +45,7 @@ export default function StatusUpdater({ orderId, currentStatus }: { orderId: str
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         credentials: "same-origin",
         cache: "no-store",
-        body: JSON.stringify({ status: newStatus, ...refund }),
+        body: JSON.stringify({ status: newStatus, ...(newStatus === 'shipped' ? { shippingTrackingCode: shipmentCode.trim() } : {}), ...refund }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -94,6 +99,13 @@ export default function StatusUpdater({ orderId, currentStatus }: { orderId: str
           تغییر وضعیت {loading && <Loader2 className="h-4 w-4 animate-spin text-[#c61d70]" />}
         </h2>
         <p className="mb-4 text-xs text-[#77717b]">وضعیت فعلی: <strong>{statusLabels[status] || status}</strong></p>
+        {status === 'processing' && options.some((option) => option.value === 'shipped') && (
+          <label className="mb-4 block space-y-1.5">
+            <span className="text-xs font-bold text-[#342633]">کد رهگیری مرسوله (پست / تیپاکس / شرکت حمل‌ونقل)</span>
+            <input value={shipmentCode} onChange={(event) => setShipmentCode(event.target.value)} maxLength={120} minLength={3} dir="ltr" autoComplete="off" placeholder="مثلاً کد رهگیری مرسوله" className="min-h-11 w-full rounded-xl border border-[#e9e5eb] bg-[#faf9fb] px-3 text-sm outline-none focus:border-[#c61d70]" />
+            <span className="block text-[11px] leading-5 text-[#8a818c]">تا زمانی که کد رهگیری وارد نشود، وضعیت ارسال ثبت نمی‌شود و پیامک ارسال هم فعال نخواهد شد.</span>
+          </label>
+        )}
         {options.length ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {options.map((option) => (

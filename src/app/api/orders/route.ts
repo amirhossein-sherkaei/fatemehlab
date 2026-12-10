@@ -9,6 +9,7 @@ import { rateLimit } from '@/lib/rate-limit';
 import { calculateCheckoutPricing, normalizeCheckoutFeeSettings } from '@/lib/order-pricing';
 import { createHmac, randomBytes } from 'node:crypto';
 import { buildProductVariantLabel } from '@/lib/product-variant-utils';
+import { dispatchOrderSmsEvent, enqueueAdminSms, getSmsAutomationSettings, scheduleSmsOutboxProcessing } from '@/lib/sms-automation';
 
 const orderSchema = z.object({
   idempotencyKey: z.string().uuid(),
@@ -387,7 +388,7 @@ export async function POST(req: Request) {
         const parentStockUpdate = await tx.update(products)
           .set({ stock: sql`${products.stock} - ${item.quantity}` })
           .where(and(...parentConditions))
-          .returning({ id: products.id });
+          .returning({ id: products.id, stock: products.stock });
         if (parentStockUpdate.length === 0) {
           const [currentProduct] = await tx.select({ status: products.status, price: products.price, stock: products.stock, hasVariants: products.hasVariants })
             .from(products).where(eq(products.id, item.productId)).limit(1);
@@ -396,6 +397,25 @@ export async function POST(req: Request) {
             throw new Error('PRODUCT_CHANGED:' + item.productName);
           }
           throw new Error('STOCK_UNAVAILABLE:' + item.productName);
+        }
+
+        const stockAfterOrder = Number(parentStockUpdate[0]?.stock ?? 0);
+        const stockBeforeOrder = stockAfterOrder + item.quantity;
+        const smsSettings = await getSmsAutomationSettings(tx);
+        if (stockAfterOrder === 0) {
+          await enqueueAdminSms(tx, {
+            idempotencyKey: `inventory-out:${orderId}:${item.productId}`,
+            eventType: 'adminOutOfStock',
+            messageText: `هشدار اتمام موجودی\nمحصول: ${item.productName}\nبعد از ثبت سفارش ${trackingCode} موجودی به صفر رسید.\nپنل محصولات: fatemehbeautyland.ir/admin/products`,
+            metadata: { productId: item.productId, orderId },
+          });
+        } else if (stockAfterOrder > 0 && stockBeforeOrder > smsSettings.thresholds.lowStock && stockAfterOrder <= smsSettings.thresholds.lowStock) {
+          await enqueueAdminSms(tx, {
+            idempotencyKey: `inventory-low:${orderId}:${item.productId}:${stockAfterOrder}`,
+            eventType: 'adminLowStock',
+            messageText: `هشدار موجودی کم\nمحصول: ${item.productName}\nموجودی باقی‌مانده: ${stockAfterOrder}\nسفارش: ${trackingCode}`,
+            metadata: { productId: item.productId, orderId, stock: stockAfterOrder },
+          });
         }
 
         if (item.productVariantId) {
@@ -473,7 +493,7 @@ export async function POST(req: Request) {
         await tx.update(customers).set({ tier }).where(eq(customers.id, currentCustomer.id));
       }
 
-      await tx.insert(orderEvents).values({
+      const [createdOrderEvent] = await tx.insert(orderEvents).values({
         orderId,
         actorType: 'customer',
         actorId: currentCustomer.id,
@@ -494,7 +514,8 @@ export async function POST(req: Request) {
           freeShippingApplied: pricing.freeShippingApplied,
           finalAmount,
         },
-      });
+      }).returning({ id: orderEvents.id });
+      await dispatchOrderSmsEvent(tx, { orderId, eventId: createdOrderEvent?.id, eventType: 'order.created', fromStatus: null, toStatus: order.status });
       if (finalAmount === 0) {
         await tx.insert(orderEvents).values({
           orderId,
@@ -512,6 +533,7 @@ export async function POST(req: Request) {
 
     if (transactionResult.kind !== 'created') return responseForReusedOrder(transactionResult);
     const newOrder = transactionResult.order;
+    scheduleSmsOutboxProcessing(8);
 
     return NextResponse.json({
       success: true,

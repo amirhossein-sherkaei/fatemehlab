@@ -132,6 +132,7 @@ export const orders = pgTable("orders", {
   taxRateBasisPoints: integer("tax_rate_basis_points"),
   status: text("status").notNull().default("pending"),
   trackingCode: text("tracking_code").notNull().unique().default("FL-PENDING"),
+  shippingTrackingCode: text("shipping_tracking_code"),
   paymentAuthority: text("payment_authority"),
   paymentRefId: text("payment_ref_id"),
   couponCode: text("coupon_code"),
@@ -358,4 +359,40 @@ export const stockNotifications = pgTable("stock_notifications", {
 }, (table) => ({
   productIdx: index("stock_notify_product_idx").on(table.productId),
   statusIdx: index("stock_notify_status_idx").on(table.status),
+}));
+
+/** Durable transactional SMS queue. Idempotency is enforced by a unique event key. */
+export const smsOutbox = pgTable("sms_outbox", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  eventType: text("event_type").notNull(),
+  recipientType: text("recipient_type").notNull(), // admin | customer
+  recipient: text("recipient").notNull(),
+  messageType: text("message_type").notNull().default("text"), // text | template
+  messageText: text("message_text"),
+  templateId: integer("template_id"),
+  templateParams: jsonb("template_params").$type<Array<{ name: string; value: string }>>().notNull().default([]),
+  sourceType: text("source_type"),
+  sourceId: text("source_id"),
+  status: text("status").notNull().default("pending"), // pending | processing | retry | sent | failed | blocked | unknown
+  attempts: integer("attempts").notNull().default(0),
+  maxAttempts: integer("max_attempts").notNull().default(5),
+  nextAttemptAt: timestamp("next_attempt_at").defaultNow().notNull(),
+  lockedAt: timestamp("locked_at"),
+  providerMessageId: text("provider_message_id"),
+  providerPackId: text("provider_pack_id"),
+  providerCost: text("provider_cost"),
+  deliveryState: integer("delivery_state"),
+  deliveryCheckedAt: timestamp("delivery_checked_at"),
+  lastError: text("last_error"),
+  metadata: jsonb("metadata").$type<Record<string, string | number | boolean | null>>().notNull().default({}),
+  sentAt: timestamp("sent_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  statusNextIdx: index("sms_outbox_status_next_idx").on(table.status, table.nextAttemptAt),
+  createdIdx: index("sms_outbox_created_idx").on(table.createdAt),
+  eventIdx: index("sms_outbox_event_idx").on(table.eventType, table.createdAt),
+  recipientIdx: index("sms_outbox_recipient_idx").on(table.recipient, table.createdAt),
+  providerMessageIdx: index("sms_outbox_provider_message_idx").on(table.providerMessageId),
 }));

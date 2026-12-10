@@ -3,11 +3,11 @@ import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { validateOrigin, rejectCsrf } from '@/lib/security';
 import { db } from '@/lib/db';
-import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts } from '@/db/schema';
+import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts, products } from '@/db/schema';
 import { verifyAdmin } from '@/lib/auth';
-import { sendOrderNotification } from '@/lib/sms';
 import { appendOrderEvent, cancelPendingOrderInTransaction, isUnresolvedPaymentAttempt } from '@/lib/order-payment';
 import { restoreOrderLineStock } from '@/lib/admin-product-variants';
+import { enqueueRestockNotifications, scheduleSmsOutboxProcessing } from '@/lib/sms-automation';
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   pending: ['cancelled'],
@@ -21,6 +21,7 @@ const updateSchema = z.object({
   status: z.enum(['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled']),
   refundReference: z.string().trim().min(4).max(120).regex(/^[\p{L}\p{N}._/-]+$/u, 'شناسه بازپرداخت فقط می‌تواند شامل حروف، عدد و خط تیره باشد.').optional(),
   refundReason: z.string().trim().min(8).max(400).optional(),
+  shippingTrackingCode: z.string().trim().min(3).max(120).optional(),
 });
 
 async function recalculateTier(tx: any, customerId: string) {
@@ -40,7 +41,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) return NextResponse.json({ message: 'شناسه سفارش معتبر نیست.' }, { status: 400 });
     const parsed = updateSchema.safeParse(await req.json());
     if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.message || 'اطلاعات تغییر وضعیت معتبر نیست.' }, { status: 400 });
-    const { status, refundReference, refundReason } = parsed.data;
+    const { status, refundReference, refundReason, shippingTrackingCode } = parsed.data;
+    if (status === 'shipped' && !shippingTrackingCode) {
+      return NextResponse.json({ message: 'برای ثبت ارسال، کد رهگیری واقعی مرسوله الزامی است.' }, { status: 400 });
+    }
 
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('fatemehlab:payment'), hashtext(${id}))`);
@@ -86,6 +90,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         for (const item of items) {
           const restored = await restoreOrderLineStock(tx, item);
           if (restored.legacyVariantAllocationRequired) legacyVariantAllocationRequired.add(item.productId);
+          const [freshProduct] = await tx.select({ id: products.id, name: products.name, stock: products.stock }).from(products).where(eq(products.id, item.productId)).limit(1);
+          if (freshProduct && freshProduct.stock > 0) await enqueueRestockNotifications(tx, freshProduct);
         }
         if (existing.customerId) {
           const pointDelta = Math.max(0, existing.usedPoints || 0) - earnedPoints;
@@ -108,7 +114,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         return { kind: 'updated' as const, phone: existing.phone, trackingCode: existing.trackingCode };
       }
 
-      const [updated] = await tx.update(orders).set({ status })
+      const [updated] = await tx.update(orders).set({ status, ...(status === 'shipped' ? { shippingTrackingCode } : {}) })
         .where(and(eq(orders.id, id), eq(orders.status, existing.status)))
         .returning({ id: orders.id });
       if (!updated) return { kind: 'race' as const };
@@ -127,10 +133,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     if (result.kind === 'loyalty-adjustment-required') return NextResponse.json({ message: 'موجودی امتیاز مشتری برای برگشت امتیاز کسب‌شده کافی نیست. ابتدا مانده امتیاز را با سوابق تطبیق دهید؛ لغو خودکار انجام نشد.' }, { status: 409 });
     if (result.kind === 'race') return NextResponse.json({ message: 'وضعیت سفارش هم‌زمان تغییر کرده است. صفحه را تازه‌سازی کنید.' }, { status: 409 });
 
-    if (status === 'shipped') {
-      sendOrderNotification(result.phone, result.trackingCode)
-        .catch((error) => console.error('[SMS shipping]', error));
-    }
+    scheduleSmsOutboxProcessing(8);
     return NextResponse.json({ success: true });
   } catch (error: any) {
     if (error?.message === 'UNAUTHORIZED') return NextResponse.json({ message: 'دسترسی غیرمجاز' }, { status: 401 });

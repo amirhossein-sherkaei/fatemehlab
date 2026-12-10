@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts } from '@/db/schema';
+import { coupons, customers, orderEvents, orderItems, orders, paymentAttempts, products } from '@/db/schema';
 import { restoreOrderLineStock } from '@/lib/admin-product-variants';
+import { dispatchOrderSmsEvent, enqueueRestockNotifications, scheduleSmsOutboxProcessing } from '@/lib/sms-automation';
 
 export const SETTLED_ORDER_STATUSES = ['paid', 'processing', 'shipped', 'delivered'] as const;
 export const ACTIVE_PAYMENT_ATTEMPT_STATUSES = ['requesting', 'unknown', 'awaiting_customer', 'in_bank', 'verified'] as const;
@@ -28,7 +29,7 @@ export async function appendOrderEvent(
     metadata?: Record<string, string | number | boolean | string[] | null>;
   },
 ): Promise<void> {
-  await tx.insert(orderEvents).values({
+  const [createdEvent] = await tx.insert(orderEvents).values({
     orderId: event.orderId,
     actorType: event.actorType,
     actorId: event.actorId ?? null,
@@ -37,7 +38,8 @@ export async function appendOrderEvent(
     toStatus: event.toStatus ?? null,
     summary: event.summary,
     metadata: event.metadata ?? {},
-  });
+  }).returning({ id: orderEvents.id });
+  await dispatchOrderSmsEvent(tx, { orderId: event.orderId, eventId: createdEvent?.id, eventType: event.eventType, fromStatus: event.fromStatus, toStatus: event.toStatus });
 }
 
 async function recalculateCustomerTier(tx: any, customerId: string): Promise<void> {
@@ -137,10 +139,12 @@ export async function finalizePaymentInTransaction(
 
 /** Reconciles an order only after the gateway has independently confirmed payment. */
 export async function finalizeVerifiedOrder(orderId: string, authority: string, refId: string | null): Promise<boolean> {
-  return db.transaction(async (tx) => {
+  const finalized = await db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('fatemehlab:payment'), hashtext(${orderId}))`);
     return finalizePaymentInTransaction(tx, orderId, authority, refId, 'system');
   });
+  if (finalized) scheduleSmsOutboxProcessing(8);
+  return finalized;
 }
 
 /**
@@ -174,6 +178,8 @@ export async function cancelPendingOrderInTransaction(
   for (const item of items) {
     const restored = await restoreOrderLineStock(tx, item);
     if (restored.legacyVariantAllocationRequired) legacyVariantAllocationRequired.add(item.productId);
+    const [freshProduct] = await tx.select({ id: products.id, name: products.name, stock: products.stock }).from(products).where(eq(products.id, item.productId)).limit(1);
+    if (freshProduct && freshProduct.stock > 0) await enqueueRestockNotifications(tx, freshProduct);
   }
 
   if (claimed.usedPoints > 0 && claimed.customerId) {

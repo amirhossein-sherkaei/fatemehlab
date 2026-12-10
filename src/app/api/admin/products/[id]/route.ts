@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { validateOrigin, rejectCsrf } from '@/lib/security';
 import { db } from '@/lib/db';
-import { products, stockNotifications } from '@/db/schema';
+import { products } from '@/db/schema';
 import { productVariantsInputSchema, syncProductVariants } from '@/lib/admin-product-variants';
-import { eq, and } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { verifyAdmin } from '@/lib/auth';
 import { tomanToRial } from '@/lib/currency';
-import { sendBackInStockSms } from '@/lib/sms';
+import { enqueueAdminSms, enqueueRestockNotifications, getSmsAutomationSettings, scheduleSmsOutboxProcessing } from '@/lib/sms-automation';
 import { z } from 'zod';
 
 const updateSchema = z.object({
@@ -73,6 +73,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     };
 
     const updatedProduct = await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM products WHERE id = ${id} FOR UPDATE`);
+      const [before] = await tx.select({ id: products.id, name: products.name, stock: products.stock }).from(products).where(eq(products.id, id)).limit(1);
       const [updated] = await tx.update(products)
         .set(updateValues)
         .where(eq(products.id, id))
@@ -82,6 +84,28 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         await syncProductVariants(tx, id, data.variants || [], data.hasVariants);
       }
       const [fresh] = await tx.select().from(products).where(eq(products.id, id)).limit(1);
+      if (before && fresh) {
+        const settings = await getSmsAutomationSettings(tx);
+        const eventKey = fresh.updatedAt instanceof Date ? fresh.updatedAt.getTime() : Date.now();
+        if (before.stock > 0 && fresh.stock === 0) {
+          await enqueueAdminSms(tx, {
+            idempotencyKey: `inventory-manual-out:${id}:${eventKey}`,
+            eventType: 'adminOutOfStock',
+            messageText: `هشدار اتمام موجودی\nمحصول: ${fresh.name}\nموجودی محصول توسط مدیر به صفر رسید.\nپنل: fatemehbeautyland.ir/admin/products`,
+            metadata: { productId: id, stock: 0 },
+          });
+        } else if (fresh.stock > 0 && fresh.stock <= settings.thresholds.lowStock && before.stock > settings.thresholds.lowStock) {
+          await enqueueAdminSms(tx, {
+            idempotencyKey: `inventory-manual-low:${id}:${eventKey}`,
+            eventType: 'adminLowStock',
+            messageText: `هشدار موجودی کم\nمحصول: ${fresh.name}\nموجودی فعلی: ${fresh.stock}`, 
+            metadata: { productId: id, stock: fresh.stock },
+          });
+        }
+        if (before.stock <= 0 && fresh.stock > 0) {
+          await enqueueRestockNotifications(tx, { id: fresh.id, name: fresh.name });
+        }
+      }
       return fresh;
     });
 
@@ -89,31 +113,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ message: 'محصول موردنظر پیدا نشد.' }, { status: 404 });
     }
 
-    if (updatedProduct.stock > 0) {
-      const pendingNotifs = await db.select()
-        .from(stockNotifications)
-        .where(and(eq(stockNotifications.productId, id), eq(stockNotifications.status, 'pending')))
-        .limit(15);
-
-      for (const notif of pendingNotifs) {
-        try {
-          if (notif.phoneOrEmail.startsWith('09')) {
-            const result = await sendBackInStockSms(notif.phoneOrEmail, updatedProduct.name);
-            if (!result.success) continue;
-          } else {
-            // No email provider is configured. Keep the request pending instead of marking a mock as sent.
-            console.warn('[stock-notify] Email delivery is not configured; notification remains pending:', notif.id);
-            continue;
-          }
-          await db.update(stockNotifications)
-            .set({ status: 'notified' })
-            .where(and(eq(stockNotifications.id, notif.id), eq(stockNotifications.status, 'pending')));
-        } catch (err) {
-          console.error('[stock-notify] Failed:', err);
-        }
-      }
-    }
-
+    scheduleSmsOutboxProcessing(15);
     revalidateTag('products', 'max');
     revalidatePath('/admin/products');
     revalidatePath('/products');

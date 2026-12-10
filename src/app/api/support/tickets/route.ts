@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { supportTickets, supportMessages } from '@/db/schema';
+import { supportTickets, supportMessages, customers } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { getCurrentCustomer } from '@/lib/customer-auth';
 import { z } from 'zod';
 import { rateLimit } from '@/lib/rate-limit';
 import { validateOrigin, rejectCsrf, isAllowedVercelBlobUrl } from '@/lib/security';
+import { enqueueAdminSms, scheduleSmsOutboxProcessing } from '@/lib/sms-automation';
 
 const createSchema = z.object({
   subject: z.string().trim().min(5).max(200),
@@ -57,8 +58,16 @@ export async function POST(req: Request) {
         message: validated.message,
         attachmentUrl: validated.attachmentUrl || null,
       });
+      const [customer] = await tx.select({ phone: customers.phone }).from(customers).where(eq(customers.id, current.id)).limit(1);
+      await enqueueAdminSms(tx, {
+        idempotencyKey: `support-ticket-created:${created.id}`,
+        eventType: 'adminNewTicket',
+        messageText: `تیکت پشتیبانی جدید\nموضوع: ${validated.subject}\nدسته: ${validated.category}\nمشتری: ${current.name}\nموبایل: ${customer?.phone || 'ثبت نشده'}\nپنل: fatemehbeautyland.ir/admin/support`,
+        metadata: { ticketId: created.id, customerId: current.id },
+      });
       return created;
     });
+    scheduleSmsOutboxProcessing(5);
     return NextResponse.json({ success: true, ticket });
   } catch (error) {
     console.error('[support/tickets/create]', error);

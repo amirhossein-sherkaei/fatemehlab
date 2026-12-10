@@ -57,6 +57,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         {order.status === 'pending' && <p className="mt-1 text-xs leading-6 text-amber-800">تا دریافت تأیید سروری درگاه، سفارش را پرداخت‌شده یا آماده ارسال در نظر نگیرید.</p>}
       </div>
 
+      {order.shippingTrackingCode && <div className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm"><span className="font-bold text-sky-900">کد رهگیری مرسوله: </span><span dir="ltr" className="font-mono font-semibold text-sky-900">{order.shippingTrackingCode}</span></div>}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-1 bg-white border border-border rounded-2xl shadow-sm p-6 space-y-4">
           <h2 className="text-lg font-bold border-b border-border pb-3 mb-4 flex items-center gap-2"><User className="w-5 h-5 text-sage" /> مشتری</h2>
@@ -123,7 +125,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             <h2 className="mb-5 flex items-center gap-2 text-base font-black text-foreground"><History className="h-5 w-5 text-sage" /> تاریخچه تغییرات سفارش</h2>
             <OrderActivityTimeline events={events} />
           </section>
-          <StatusUpdater orderId={order.id} currentStatus={order.status} />
+          <StatusUpdater orderId={order.id} currentStatus={order.status} shippingTrackingCode={order.shippingTrackingCode || ''} />
         </div>
       </div>
     </div>

@@ -8,7 +8,9 @@
     "start": "next start",
     "test:payments": "tsx --test tests/zibal.test.ts",
     "test:variants": "tsx --test tests/product-variants.test.ts",
-    "db:migrate:variants": "node scripts/apply-product-variants.mjs"
+    "db:migrate:variants": "node scripts/apply-product-variants.mjs",
+    "db:migrate:sms": "node scripts/apply-sms-automation.mjs",
+    "test:sms": "tsx --test tests/sms-automation.test.ts"
   },
   "dependencies": {
     "@tiptap/extension-color": "2.10.3",
