@@ -11,6 +11,7 @@ import InstantSearch from './InstantSearch';
 
 const navigation = [
   { href: '/products', label: 'محصولات' },
+  { href: '/routine-builder', label: 'روتین‌ساز' },
   { href: '/about', label: 'درباره فاطمه بیوتی لند' },
   { href: '/journal', label: 'مجله' },
   { href: '/track', label: 'رهگیری سفارش' },

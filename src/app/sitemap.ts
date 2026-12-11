@@ -7,12 +7,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || 'https://fatemehbeautyland.ir').replace(/\/+$/, '');
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    '', '/about', '/products', '/journal', '/contact', '/faq',
+    '', '/about', '/products', '/journal', '/routine-builder', '/contact', '/faq',
     '/policies/privacy', '/policies/returns', '/policies/shipping',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     changeFrequency: route === '' ? 'weekly' as const : 'monthly' as const,
-    priority: route === '' ? 1 : route === '/products' || route === '/journal' ? 0.9 : 0.6,
+    priority: route === '' ? 1 : route === '/products' || route === '/journal' || route === '/routine-builder' ? 0.9 : 0.6,
   }));
 
   const [productsResult, articlesResult] = await Promise.allSettled([

@@ -18,6 +18,7 @@ import StoreTrustBenefits from '@/components/storefront/StoreTrustBenefits';
 
 const storeLinks = [
   { href: '/products', label: 'همه محصولات' },
+  { href: '/routine-builder', label: 'روتین‌ساز هوشمند' },
   { href: '/cart', label: 'سبد خرید' },
   { href: '/track', label: 'رهگیری سفارش' },
   { href: '/journal', label: 'مجله زیبایی' },

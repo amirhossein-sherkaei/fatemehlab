@@ -121,10 +121,22 @@ export default async function Home() {
     mainImage: getPublicProductImage(product.mainImage),
     hasVariants: product.hasVariants,
   });
-  const [homeBannerSetting] = await db.select({ value: siteSettings.value })
-    .from(siteSettings)
-    .where(eq(siteSettings.key, 'homeBannerConfig'))
-    .limit(1);
+  const [homeBannerSetting, routineHeroSetting] = await Promise.all([
+    db.select({ value: siteSettings.value })
+      .from(siteSettings)
+      .where(eq(siteSettings.key, 'homeBannerConfig'))
+      .limit(1)
+      .then((rows) => rows[0]),
+    db.select({ value: siteSettings.value })
+      .from(siteSettings)
+      .where(eq(siteSettings.key, 'beautyRoutineHero'))
+      .limit(1)
+      .then((rows) => rows[0]),
+  ]);
+  const routineHeroValue = routineHeroSetting?.value as { imageUrl?: unknown } | null | undefined;
+  const routineHeroImage = typeof routineHeroValue?.imageUrl === 'string' && routineHeroValue.imageUrl.startsWith('https://')
+    ? routineHeroValue.imageUrl
+    : null;
   type ManagedBanner = { id: string; image: string; mobileImage?: string; alt: string; href?: string; active?: boolean; order?: number; objectPosition?: string };
   type ManagedBannerConfig = { slides?: ManagedBanner[]; autoPlay?: boolean; intervalMs?: number };
   const managedBannerConfig = homeBannerSetting?.value as ManagedBannerConfig | null | undefined;
@@ -210,6 +222,35 @@ export default async function Home() {
             <div className="fl-feature"><span className="fl-feature-icon"><BookOpenText size={16} /></span><span>اطلاعات ثبت‌شده محصول</span></div>
             <div className="fl-feature"><span className="fl-feature-icon"><Search size={16} /></span><span>بررسی و مقایسه آسان</span></div>
             <div className="fl-feature"><span className="fl-feature-icon"><PackageCheck size={16} /></span><span>دسترسی به رهگیری سفارش</span></div>
+          </div>
+        </section>
+
+        <section className="container-custom fbl-routine-promo" aria-labelledby="fbl-routine-promo-title">
+          <div className="fbl-routine-promo__copy">
+            <span className="fbl-routine-promo__eyebrow"><Sparkles size={13} aria-hidden="true" /> PERSONAL BEAUTY STUDIO</span>
+            <h2 id="fbl-routine-promo-title">روتین مناسب تو، از انتخاب‌های آگاهانه شروع می‌شود.</h2>
+            <p>نوع پوست یا مو، هدف مراقبتی و بودجه‌ات را مشخص کن؛ دستیار هوشمند با تکیه بر مشخصات و موجودی واقعی فروشگاه، یک پیشنهاد متناسب می‌سازد.</p>
+            <Link href="/routine-builder" className="fbl-routine-promo__action">
+              ساخت روتین اختصاصی <ArrowUpLeft size={17} aria-hidden="true" />
+            </Link>
+            <div className="fbl-routine-promo__trust"><span><BadgeCheck size={14} /> محصولات واقعی فروشگاه</span><i /><span><Heart size={14} /> بدون نیاز به ثبت‌نام</span></div>
+          </div>
+          <div className="fbl-routine-promo__visual" aria-hidden="true">
+            {routineHeroImage ? (
+              <>
+                <SafeImage src={routineHeroImage} alt="" fill sizes="(max-width: 760px) 100vw, 42vw" className="fbl-routine-promo__generated-image" />
+                <span className="fbl-routine-promo__generated-overlay" />
+              </>
+            ) : (
+              <>
+                <span className="fbl-routine-promo__orb fbl-routine-promo__orb--one" />
+                <span className="fbl-routine-promo__orb fbl-routine-promo__orb--two" />
+                <div className="fbl-routine-promo__glass fbl-routine-promo__glass--serum"><span /></div>
+                <div className="fbl-routine-promo__glass fbl-routine-promo__glass--cream"><i /></div>
+                <div className="fbl-routine-promo__seal"><Droplets size={18} /><span>FBL</span><small>CARE EDIT</small></div>
+              </>
+            )}
+            <div className="fbl-routine-promo__note"><Sparkles size={14} /><span><strong>AI BEAUTY ROUTINE</strong><small>Thoughtful care, made simple</small></span></div>
           </div>
         </section>
 
