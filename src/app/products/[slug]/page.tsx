@@ -329,18 +329,24 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   // The tabs mirror the familiar marketplace information architecture.
   // Each item is a real in-page destination, not a content toggle.
   const sections = [
-    { id: 'product-specifications', label: 'مشخصات' },
-    ...(hasExpertContent ? [{ id: 'product-expert-review', label: 'بررسی تخصصی' }] : []),
-    { id: 'product-reviews', label: 'دیدگاه‌ها' },
-    ...(hasRecommendationContent ? [{ id: 'product-recommendations', label: 'پیشنهادها' }] : []),
+    ...(hasExpertContent ? [{ id: 'product-expert-review', label: 'توضیحات محصول' }] : []),
+    { id: 'product-specifications', label: 'مشخصات فنی' },
+    { id: 'product-reviews', label: 'نظرات مشتریان' },
+    ...(hasRecommendationContent ? [{ id: 'product-recommendations', label: 'محصولات مشابه' }] : []),
   ];
 
   return (
     <ProductVariantProvider product={product} variants={activeProductVariants}>
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 fbl-product-detail-page--v26 fbl-product-detail-page--v261 fbl-product-detail-page--v27 fbl-product-detail-page--v29 min-h-screen flex flex-col">
+    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 fbl-product-detail-page--v26 fbl-product-detail-page--v261 fbl-product-detail-page--v27 fbl-product-detail-page--v29 fbl-product-detail-page--v31 fbl-product-detail-page--v32 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
+      <div className="fbl31-announcement" aria-label="پیام فروشگاه">
+        <span className="fbl31-announcement__mark" aria-hidden="true">F</span>
+        <span>فاطمه بیوتی لند</span>
+        <i aria-hidden="true" />
+        <strong>مراقبت با انتخابی آگاهانه، زیبایی با آرامش</strong>
+      </div>
       <Header />
 
       <main className="fbl-product-detail-main fbl-v7-main flex-1 has-purchase-bar">
@@ -369,6 +375,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 </div>
 
                 <div className="fbl29-gallery-frame">
+                  {hasDiscount && (
+                    <span className="fbl31-gallery-discount" aria-label={`${discountPercent.toLocaleString('fa-IR')} درصد تخفیف`}>
+                      <strong>{discountPercent.toLocaleString('fa-IR')}٪</strong>
+                      <span>تخفیف</span>
+                    </span>
+                  )}
+                  {product.isFeatured && <span className="fbl31-gallery-featured">انتخاب ویژه</span>}
                   <span className="fbl29-gallery-orbit fbl29-gallery-orbit--one" aria-hidden="true" />
                   <span className="fbl29-gallery-orbit fbl29-gallery-orbit--two" aria-hidden="true" />
                   <div className="fbl29-gallery-topline">
@@ -411,7 +424,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 )}
 
                 <h1 className="fbl29-title">{product.name}</h1>
+                {descriptionPreview && (
+                  <p className="fbl31-product-lead">{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
+                )}
 
+                <div className="fbl31-social-proof">
                 <div className="fbl29-rating" aria-label={reviewCount > 0
                   ? `امتیاز ${averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} از ۵ بر اساس ${reviewCount.toLocaleString('fa-IR')} دیدگاه تأییدشده`
                   : 'هنوز دیدگاه تأییدشده‌ای برای این محصول ثبت نشده است'}>
@@ -454,6 +471,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     )}
                   </span>
                   {product.sku && <span className="fbl29-sku"><span>کد محصول</span><code dir="ltr">{product.sku}</code></span>}
+                </div>
+
                 </div>
 
                 {(product.skinType || product.countryOfOrigin) && (
@@ -547,45 +566,29 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             </div>
           </section>
 
+          <nav className="fbl31-service-strip" aria-label="خدمات و راهنمای خرید فروشگاه">
+            <Link href="/policies/shipping" className="fbl31-service-strip__item">
+              <span className="fbl31-service-strip__icon"><Truck size={20} aria-hidden="true" /></span>
+              <span><strong>اطلاعات ارسال</strong><small>جزئیات زمان و هزینهٔ تحویل</small></span>
+            </Link>
+            <Link href="/faq" className="fbl31-service-strip__item">
+              <span className="fbl31-service-strip__icon"><ShieldCheck size={20} aria-hidden="true" /></span>
+              <span><strong>پرداخت از درگاه بانکی</strong><small>راهنمای خرید و پرداخت</small></span>
+            </Link>
+            <Link href="/policies/returns" className="fbl31-service-strip__item">
+              <span className="fbl31-service-strip__icon"><RotateCcw size={20} aria-hidden="true" /></span>
+              <span><strong>شرایط بازگشت</strong><small>قوانین و جزئیات مرجوعی</small></span>
+            </Link>
+            <Link href="/contact" className="fbl31-service-strip__item">
+              <span className="fbl31-service-strip__icon"><Package size={20} aria-hidden="true" /></span>
+              <span><strong>پشتیبانی مشتریان</strong><small>پاسخ‌گویی و پیگیری سفارش</small></span>
+            </Link>
+          </nav>
 
           <div className="fbl-v20-product-information">
             <ProductSectionNav sections={sections} />
 
             <div className="fbl-v20-product-information__chapters">
-              <section
-                id="product-specifications"
-                className="fbl-v20-chapter fbl-v20-specifications"
-                aria-labelledby="fbl-v20-specifications-title"
-                tabIndex={-1}
-              >
-                <div className="fbl-v20-chapter-heading">
-                  <div>
-                    <span className="fbl-v20-chapter-heading__eyebrow">اطلاعات ثبت‌شدهٔ محصول</span>
-                    <h2 id="fbl-v20-specifications-title">مشخصات محصول</h2>
-                  </div>
-                  <span className="fbl-v20-chapter-heading__meta">
-                    {specificationRows.length.toLocaleString('fa-IR')} مورد
-                  </span>
-                </div>
-
-                {specificationRows.length > 0 ? (
-                  <div className="fbl-v20-specification-table-wrap">
-                    <table className="fbl-v20-specification-table">
-                      <tbody>
-                        {specificationRows.map((specification, index) => (
-                          <tr key={`${specification.key}-${index}`}>
-                            <th scope="row">{specification.key}</th>
-                            <td dir="auto">{specification.value}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="fbl-v20-empty-state">هنوز مشخصات تکمیلی برای این محصول ثبت نشده است.</p>
-                )}
-              </section>
-
               {hasExpertContent && (
                 <section
                   id="product-expert-review"
@@ -595,12 +598,29 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 >
                   <div className="fbl-v20-chapter-heading">
                     <div>
-                      <span className="fbl-v20-chapter-heading__eyebrow">بررسی و راهنمای محصول</span>
-                      <h2 id="fbl-v20-expert-review-title">بررسی تخصصی</h2>
+                      <span className="fbl-v20-chapter-heading__eyebrow">راهنمای انتخاب و استفاده</span>
+                      <h2 id="fbl-v20-expert-review-title">توضیحات محصول</h2>
                     </div>
                     <p>با شناخت ترکیبات و شیوهٔ مصرف، آگاهانه‌تر انتخاب کن.</p>
                   </div>
 
+                  <div className="fbl31-editorial-banner">
+                    <div className="fbl31-editorial-banner__media">
+                      <Image
+                        src="/images/fbl31-beauty-editorial.webp"
+                        alt="تصویر ادیتوریال مراقبت و زیبایی مو"
+                        fill
+                        sizes="(max-width: 767px) 42vw, 36vw"
+                        className="fbl31-editorial-banner__image"
+                      />
+                    </div>
+                    <div className="fbl31-editorial-banner__copy">
+                      <span className="fbl31-editorial-banner__eyebrow">FATEMEH BEAUTY LAND · BEAUTY JOURNAL</span>
+                      <h3>زیبایی، از انتخاب آگاهانه آغاز می‌شود.</h3>
+                      <p>{descriptionPreview || 'اطلاعات و ویژگی‌های این محصول را با دقت بررسی کن و آگاهانه انتخاب کن.'}</p>
+                      <Link href="/journal">مطالعهٔ مجلهٔ زیبایی <ArrowUpLeft size={15} aria-hidden="true" /></Link>
+                    </div>
+                  </div>
                   <div className="fbl-v20-editorial-content">
                     {publicDescription && (
                       <article className="fbl-v20-editorial-block">
@@ -634,6 +654,40 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               )}
 
               <section
+                id="product-specifications"
+                className="fbl-v20-chapter fbl-v20-specifications"
+                aria-labelledby="fbl-v20-specifications-title"
+                tabIndex={-1}
+              >
+                <div className="fbl-v20-chapter-heading">
+                  <div>
+                    <span className="fbl-v20-chapter-heading__eyebrow">اطلاعات ثبت‌شدهٔ محصول</span>
+                    <h2 id="fbl-v20-specifications-title">مشخصات فنی</h2>
+                  </div>
+                  <span className="fbl-v20-chapter-heading__meta">
+                    {specificationRows.length.toLocaleString('fa-IR')} مورد
+                  </span>
+                </div>
+
+                {specificationRows.length > 0 ? (
+                  <div className="fbl-v20-specification-table-wrap">
+                    <table className="fbl-v20-specification-table">
+                      <tbody>
+                        {specificationRows.map((specification, index) => (
+                          <tr key={`${specification.key}-${index}`}>
+                            <th scope="row">{specification.key}</th>
+                            <td dir="auto">{specification.value}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="fbl-v20-empty-state">هنوز مشخصات تکمیلی برای این محصول ثبت نشده است.</p>
+                )}
+              </section>
+
+              <section
                 id="product-reviews"
                 className="fbl-v20-chapter fbl-v20-reviews"
                 aria-label="دیدگاه خریداران دربارهٔ محصول"
@@ -659,7 +713,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <div className="fbl-v20-chapter-heading">
                     <div>
                       <span className="fbl-v20-chapter-heading__eyebrow">انتخاب‌های مرتبط</span>
-                      <h2 id="fbl-v20-recommendations-title">پیشنهادها</h2>
+                      <h2 id="fbl-v20-recommendations-title">محصولات مشابه</h2>
                     </div>
                     <p>محصولات مرتبط و گزینه‌هایی برای تکمیل انتخابت.</p>
                   </div>

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Heart, Menu, ShoppingBag, X } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import UserMenuButton from './UserMenuButton';
 import InstantSearch from './InstantSearch';
@@ -63,7 +63,7 @@ export default function Header() {
         className="fbl-store-header fbl-header-couture sticky top-0 z-50 w-full border-b border-[#e9e5eb] bg-white/90 backdrop-blur-xl"
       >
         <div className="fbl-store-header-inner fbl-header-layout container-custom flex h-16 items-center justify-between gap-2 md:h-[74px]">
-          
+
           {/* لوگو */}
           <Link href="/" className="fbl-store-brand fbl-brand-link flex items-center gap-2 shrink-0" aria-label="صفحه اصلی فاطمه بیوتی لند">
             <span className="fbl-store-brand-mark fbl-brand-mark-couture relative w-9 h-9 overflow-hidden rounded-full border border-[#f1dce7] bg-white shrink-0">
@@ -102,6 +102,14 @@ export default function Header() {
             <div className="fbl-header-action-island" role="group" aria-label="ابزارهای فروشگاه">
               <div className="fbl-header-search-slot shrink-0"><InstantSearch /></div>
               <UserMenuButton />
+              <Link
+                href="/account/wishlist"
+                className="fbl-mobile-header-wishlist hidden"
+                aria-label="علاقه‌مندی‌ها"
+                title="علاقه‌مندی‌ها"
+              >
+                <Heart size={20} strokeWidth={1.8} aria-hidden="true" />
+              </Link>
               <button
                 type="button"
                 onClick={openCart}
