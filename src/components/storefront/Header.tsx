@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Heart, Menu, ShoppingBag, X } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import UserMenuButton from './UserMenuButton';
 import InstantSearch from './InstantSearch';
@@ -63,15 +63,18 @@ export default function Header() {
         className="fbl-store-header fbl-header-couture sticky top-0 z-50 w-full border-b border-[#e9e5eb] bg-white/90 backdrop-blur-xl"
       >
         <div className="fbl-store-header-inner fbl-header-layout container-custom flex h-16 items-center justify-between gap-2 md:h-[74px]">
-          
-          {/* لوگو */}
-          <Link href="/" className="fbl-store-brand fbl-brand-link flex items-center gap-2 shrink-0" aria-label="صفحه اصلی فاطمه بیوتی لند">
-            <span className="fbl-store-brand-mark fbl-brand-mark-couture relative w-9 h-9 overflow-hidden rounded-full border border-[#f1dce7] bg-white shrink-0">
-              <Image src="/logo.png" alt="نشان فاطمه بیوتی لند" fill sizes="48px" priority />
-            </span>
-            <span className="fbl-store-brand-copy fbl-brand-copy-couture flex flex-col whitespace-nowrap">
-              <span className="text-sm font-black text-[#28242b] leading-tight">فاطمه بیوتی لند</span>
-              <span className="fbl-header-brand-en hidden md:block text-[8px] font-bold tracking-widest text-[#a49ba5]" dir="ltr">FATEMEH BEAUTY LAND</span>
+
+          {/* لوگو: لینک خانه و لینک مجله دو عنصر مستقل و معتبر هستند. */}
+          <div className="fbl-store-brand flex shrink-0 flex-col items-start gap-0">
+            <Link href="/" className="fbl-brand-link flex items-center gap-2" aria-label="صفحه اصلی فاطمه بیوتی لند">
+              <span className="fbl-store-brand-mark fbl-brand-mark-couture relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[#f1dce7] bg-white">
+                <Image src="/logo.png" alt="نشان فاطمه بیوتی لند" fill sizes="48px" priority />
+              </span>
+              <span className="fbl-store-brand-copy fbl-brand-copy-couture flex flex-col whitespace-nowrap">
+                <span className="text-sm font-black leading-tight text-[#28242b]">فاطمه بیوتی لند</span>
+                <span className="fbl-header-brand-en hidden text-[8px] font-bold tracking-widest text-[#a49ba5] md:block" dir="ltr">FATEMEH BEAUTY LAND</span>
+              </span>
+            </Link>
             <Link
               href="/journal"
               className="fbl-mobile-journal-brand-link md:hidden"
@@ -80,8 +83,7 @@ export default function Header() {
             >
               مجله و مقالات
             </Link>
-            </span>
-          </Link>
+          </div>
 
           {/* ناوبری دسکتاپ */}
           <nav className="fbl-store-nav fbl-header-navigation hidden md:flex items-center gap-6" aria-label="ناوبری اصلی">
@@ -102,6 +104,14 @@ export default function Header() {
             <div className="fbl-header-action-island" role="group" aria-label="ابزارهای فروشگاه">
               <div className="fbl-header-search-slot shrink-0"><InstantSearch /></div>
               <UserMenuButton />
+              <Link
+                href="/account/wishlist"
+                className="fbl-mobile-header-wishlist hidden"
+                aria-label="علاقه‌مندی‌ها"
+                title="علاقه‌مندی‌ها"
+              >
+                <Heart size={20} strokeWidth={1.8} aria-hidden="true" />
+              </Link>
               <button
                 type="button"
                 onClick={openCart}

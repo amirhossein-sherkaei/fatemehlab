@@ -10,6 +10,7 @@ import {
 } from 'react';
 import Image from 'next/image';
 import { useCurrentProductVariant } from '@/components/product/ProductVariantPurchase';
+import { buildProductMediaCollection } from '@/lib/product-media';
 import { ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from 'lucide-react';
 
 function formatFaNumber(value: number, minimumDigits = 1) {
@@ -19,6 +20,7 @@ function formatFaNumber(value: number, minimumDigits = 1) {
 type ProductGalleryProps = {
   mainImage: string | null;
   gallery: string[] | null;
+  variantImages?: string[];
   name: string;
 };
 
@@ -26,11 +28,16 @@ type ProductGalleryProps = {
  * V7 gallery: a visual-first gallery with a desktop thumbnail rail and a
  * mobile thumbnail strip. Original image sources remain untouched.
  */
-export default function ProductGallery({ mainImage, gallery, name }: ProductGalleryProps) {
+export default function ProductGallery({ mainImage, gallery, variantImages = [], name }: ProductGalleryProps) {
   const selectedVariant = useCurrentProductVariant();
   const allImages = useMemo(
-    () => Array.from(new Set([selectedVariant?.image || null, mainImage, ...(gallery || [])].filter((value): value is string => Boolean(value)))),
-    [selectedVariant?.image, mainImage, gallery],
+    () => buildProductMediaCollection({
+      mainImage,
+      gallery,
+      variantImages,
+      selectedVariantImage: selectedVariant?.image,
+    }).images,
+    [selectedVariant?.image, mainImage, gallery, variantImages],
   );
   const imageSignature = allImages.join('\u001f');
   const [activeIndex, setActiveIndex] = useState(0);
