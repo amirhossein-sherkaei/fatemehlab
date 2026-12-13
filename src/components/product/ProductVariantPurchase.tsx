@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import { Check, PackageCheck } from 'lucide-react';
 import AddToCartButton from '@/app/products/[slug]/add-to-cart';
 import WishlistButton from '@/components/storefront/WishlistButton';
@@ -206,21 +207,31 @@ export function ProductVariantMobilePurchaseBar({ product }: { product: ProductB
   const stock = variant?.stock ?? 0;
   const label = variant ? buildProductVariantLabel(variant) : undefined;
   const hasDiscount = price > 0 && compareAtPrice != null && compareAtPrice > price;
+  const summaryImage = variant?.image || product.mainImage;
+  const discountPercent = hasDiscount && compareAtPrice ? Math.round((1 - price / compareAtPrice) * 100) : 0;
   return (
     <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید و دسترسی سریع ${product.name}`}>
       <div className="fbl-v7-mobile-purchase__inner">
-        <div className="fbl-v7-mobile-purchase__price" aria-live="polite">
-          {hasDiscount && compareAtPrice ? <span className="fbl-v7-mobile-purchase__discount">{Math.round((1 - price / compareAtPrice) * 100).toLocaleString('fa-IR')}٪ تخفیف</span> : null}
-          <strong>{price > 0 ? formatToman(price) : 'به‌زودی'}</strong>
-          {hasDiscount && compareAtPrice ? <del>{formatToman(compareAtPrice)}</del> : null}
-          {variant ? <small className="block text-[10px] text-[#8b7c89]">{[variant.option1Value, variant.option2Value].filter(Boolean).join(' · ')}</small> : null}
+        <div className="fbl-v7-mobile-purchase__action">
+          {variant && price > 0 && stock > 0 ? <AddToCartButton product={{ ...product, variantId: variant.id, variantLabel: label, sku: variant.sku, price, stock, mainImage: variant.image || product.mainImage }} showQuantity={false} mode="quick" /> : <div className="fbl-v7-mobile-purchase__unpriced" role="status">{!variant ? 'تنوع فعالی ثبت نشده' : stock <= 0 ? 'ناموجود' : 'قیمت ثبت نشده'}</div>}
         </div>
         <div className="fbl-v7-mobile-purchase__tools" role="group" aria-label="عملیات محصول">
           <WishlistButton productId={product.id} variant="icon" className="fbl-v7-mobile-purchase__tool fbl-v7-mobile-purchase__tool--wishlist" />
           <span className="fbl-v7-mobile-purchase__share"><ShareButton title={product.name} /></span>
         </div>
-        <div className="fbl-v7-mobile-purchase__action">
-          {variant && price > 0 && stock > 0 ? <AddToCartButton product={{ ...product, variantId: variant.id, variantLabel: label, sku: variant.sku, price, stock, mainImage: variant.image || product.mainImage }} showQuantity={false} /> : <div className="fbl-v7-mobile-purchase__unpriced" role="status">{!variant ? 'تنوع فعالی ثبت نشده' : stock <= 0 ? 'ناموجود' : 'قیمت ثبت نشده'}</div>}
+        <div className="fbl-v7-mobile-purchase__summary" aria-live="polite">
+          <span className="fbl-v7-mobile-purchase__summary-media">
+            {summaryImage ? <Image src={summaryImage} alt="" width={54} height={54} sizes="54px" loading="lazy" /> : <span aria-hidden="true">F</span>}
+          </span>
+          <span className="fbl-v7-mobile-purchase__summary-copy">
+            <strong>{product.name}</strong>
+            {variant ? <small>{[variant.option1Value, variant.option2Value].filter(Boolean).join(' · ')}</small> : null}
+            <span className="fbl-v7-mobile-purchase__summary-prices">
+              <b>{price > 0 ? formatToman(price) : 'به‌زودی'}</b>
+              {hasDiscount && compareAtPrice ? <del>{formatToman(compareAtPrice)}</del> : null}
+              {hasDiscount ? <em>{discountPercent.toLocaleString('fa-IR')}٪</em> : null}
+            </span>
+          </span>
         </div>
       </div>
     </div>

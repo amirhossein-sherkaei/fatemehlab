@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useCartStore } from '@/store/cart';
-import { ShoppingBag, Loader2, Check, Plus, Minus } from 'lucide-react';
+import { ShoppingBag, Loader2, Check, Plus, Minus, Zap, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 type CartProduct = {
@@ -21,11 +21,14 @@ type AddToCartButtonProps = {
   product: CartProduct;
   /** Hide the quantity stepper when the CTA sits in a narrow mobile purchase strip. */
   showQuantity?: boolean;
+  /** Reference-matched quick-purchase treatment for the sticky mobile CTA only. */
+  mode?: 'default' | 'quick';
 };
 
 export default function AddToCartButton({
   product,
   showQuantity = true,
+  mode = 'default',
 }: AddToCartButtonProps) {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -105,7 +108,7 @@ export default function AddToCartButton({
         type="button"
         onClick={handleAdd}
         disabled={!canPurchase || loading || added}
-        className={`fbl-add-to-cart__submit ${added ? 'is-added' : ''} ${!canPurchase ? 'is-unavailable' : ''}`}
+        className={`fbl-add-to-cart__submit ${mode === 'quick' ? 'fbl-add-to-cart__submit--quick' : ''} ${added ? 'is-added' : ''} ${!canPurchase ? 'is-unavailable' : ''}`}
         aria-live="polite"
       >
         {loading ? (
@@ -113,7 +116,11 @@ export default function AddToCartButton({
         ) : added ? (
           <><Check size={20} aria-hidden="true" /><span>به سبد اضافه شد</span></>
         ) : canPurchase ? (
-          <><ShoppingBag size={20} aria-hidden="true" /><span>افزودن به سبد خرید</span></>
+          mode === 'quick' ? (
+            <><span className="fbl-add-to-cart__quick-arrow"><ChevronRight size={19} aria-hidden="true" /></span><Zap size={19} aria-hidden="true" /><span>خرید مطمئن و سریع</span></>
+          ) : (
+            <><ShoppingBag size={20} aria-hidden="true" /><span>افزودن به سبد خرید</span></>
+          )
         ) : !hasPrice ? (
           <span>در انتظار قیمت</span>
         ) : (

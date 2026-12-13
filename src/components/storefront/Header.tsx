@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Heart, Menu, ShoppingBag, X } from 'lucide-react';
+import { Gift, Heart, Menu, Send, ShoppingBag, X } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 import UserMenuButton from './UserMenuButton';
 import InstantSearch from './InstantSearch';
@@ -52,32 +52,54 @@ export default function Header() {
     ? items.reduce((total, item) => total + item.quantity, 0)
     : 0;
   const isCartPage = pathname === '/cart' || pathname === '/checkout';
+  const isProductDetailPage = pathname.startsWith('/products/') && pathname !== '/products/';
 
   const closeOverlays = () => setMobileMenuOpen(false);
 
   return (
     <>
+      {isProductDetailPage && (
+        <div className="fbl-v36-announcement hidden md:flex" dir="rtl" aria-label="پیام فروشگاه">
+          <span className="fbl-v36-announcement__copy"><Gift size={14} aria-hidden="true" /> خریدی دلنشین، از انتخاب تا دریافت سفارش</span>
+          <span className="fbl-v36-announcement__social">
+            <a href="https://instagram.com/fatemeh_beauty_landd" target="_blank" rel="noreferrer" aria-label="اینستاگرام فاطمه بیوتی لند"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="18" cy="6" r="0.8" fill="currentColor" stroke="none" />
+              </svg></a>
+            <a href="https://rubika.ir/fatemeh_beauty_land" target="_blank" rel="noreferrer" aria-label="روبیکای فاطمه بیوتی لند"><Send size={14} /></a>
+          </span>
+        </div>
+      )}
       <header
         data-fbl-header-scroll="true"
         data-scrolled={isScrolled ? 'true' : 'false'}
-        className="fbl-store-header fbl-header-couture sticky top-0 z-50 w-full border-b border-[#e9e5eb] bg-white/90 backdrop-blur-xl"
+        className={`fbl-store-header fbl-header-couture sticky top-0 z-50 w-full border-b border-[#e9e5eb] bg-white/90 backdrop-blur-xl${isProductDetailPage ? ' fbl-product-header-v36' : ''}`}
       >
-        <div className="fbl-store-header-inner fbl-header-layout container-custom flex h-16 items-center justify-between gap-2 md:h-[74px]">
+        <div className={`fbl-store-header-inner fbl-header-layout container-custom flex h-16 items-center justify-between gap-2 md:h-[74px]${isProductDetailPage ? ' fbl-v36-header-inner' : ''}`}>
 
-          {/* لوگو: لینک خانه و لینک مجله دو عنصر مستقل و معتبر هستند. */}
-          <div className="fbl-store-brand flex shrink-0 flex-col items-start gap-0">
+          {/* در صفحه محصول از نشان نوشتاری تصویری تأییدشدهٔ برند استفاده می‌شود. */}
+          <div className={`fbl-store-brand flex shrink-0 flex-col items-start gap-0${isProductDetailPage ? ' fbl-v36-store-brand' : ''}`}>
             <Link href="/" className="fbl-brand-link flex items-center gap-2" aria-label="صفحه اصلی فاطمه بیوتی لند">
-              <span className="fbl-store-brand-mark fbl-brand-mark-couture relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[#f1dce7] bg-white">
-                <Image src="/logo.png" alt="نشان فاطمه بیوتی لند" fill sizes="48px" priority />
-              </span>
-              <span className="fbl-store-brand-copy fbl-brand-copy-couture flex flex-col whitespace-nowrap">
-                <span className="text-sm font-black leading-tight text-[#28242b]">فاطمه بیوتی لند</span>
-                <span className="fbl-header-brand-en hidden text-[8px] font-bold tracking-widest text-[#a49ba5] md:block" dir="ltr">FATEMEH BEAUTY LAND</span>
-              </span>
+              {isProductDetailPage ? (
+                <span className="fbl-v36-brand-wordmark relative block shrink-0">
+                  <Image src="/images/fbl36-brand-wordmark.webp" alt="Fatemeh Beauty Land — فاطمه بیوتی لند" fill sizes="(max-width: 767px) 140px, 190px" priority />
+                </span>
+              ) : (
+                <>
+                  <span className="fbl-store-brand-mark fbl-brand-mark-couture relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[#f1dce7] bg-white">
+                    <Image src="/logo.png" alt="نشان فاطمه بیوتی لند" fill sizes="48px" priority />
+                  </span>
+                  <span className="fbl-store-brand-copy fbl-brand-copy-couture flex flex-col whitespace-nowrap">
+                    <span className="text-sm font-black leading-tight text-[#28242b]">فاطمه بیوتی لند</span>
+                    <span className="fbl-header-brand-en hidden text-[8px] font-bold tracking-widest text-[#a49ba5] md:block" dir="ltr">FATEMEH BEAUTY LAND</span>
+                  </span>
+                </>
+              )}
             </Link>
             <Link
               href="/journal"
-              className="fbl-mobile-journal-brand-link md:hidden"
+              className={`fbl-mobile-journal-brand-link md:hidden${isProductDetailPage ? ' fbl-v36-journal-link' : ''}`}
               aria-label="رفتن به مجله و مقالات فاطمه بیوتی لند"
               aria-current={pathname.startsWith('/journal') ? 'page' : undefined}
             >
@@ -99,14 +121,41 @@ export default function Header() {
             ))}
           </nav>
 
-          {/* آیکون‌ها */}
-          <div className="fbl-header-controls">
-            <div className="fbl-header-action-island" role="group" aria-label="ابزارهای فروشگاه">
+          {/* ابزارهای موبایل در صفحه محصول به دو گروه چپ و راست تقسیم می‌شوند. */}
+          <div className={`fbl-header-controls${isProductDetailPage ? ' fbl-v36-header-controls' : ''}`}>
+            {isProductDetailPage && (
+              <div className="fbl-v36-mobile-left md:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="fbl-menu-trigger fbl-v36-icon-button"
+                  aria-label="باز کردن منو"
+                  aria-expanded={mobileMenuOpen}
+                  title="منو"
+                >
+                  <Menu size={21} strokeWidth={1.8} />
+                </button>
+                <button
+                  type="button"
+                  onClick={openCart}
+                  className="fbl-v36-mobile-cart fbl-v36-icon-button relative"
+                  aria-label="سبد خرید"
+                  title="سبد خرید"
+                >
+                  <ShoppingBag size={21} strokeWidth={1.8} />
+                  {cartCount > 0 && !isCartPage && <span className="fbl-cart-badge">{cartCount.toLocaleString('fa-IR')}</span>}
+                </button>
+              </div>
+            )}
+
+            <div className={`fbl-header-action-island${isProductDetailPage ? ' fbl-v36-action-island' : ''}`} role="group" aria-label="ابزارهای فروشگاه">
               <div className="fbl-header-search-slot shrink-0"><InstantSearch /></div>
-              <UserMenuButton />
+              {isProductDetailPage ? (
+                <div className="fbl-v36-desktop-account"><UserMenuButton /></div>
+              ) : <UserMenuButton />}
               <Link
                 href="/account/wishlist"
-                className="fbl-mobile-header-wishlist hidden"
+                className={`fbl-mobile-header-wishlist${isProductDetailPage ? ' fbl-v36-wishlist' : ' hidden'}`}
                 aria-label="علاقه‌مندی‌ها"
                 title="علاقه‌مندی‌ها"
               >
@@ -115,7 +164,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={openCart}
-                className="fbl-cart-action relative"
+                className={`fbl-cart-action relative${isProductDetailPage ? ' fbl-v36-desktop-cart' : ''}`}
                 aria-label="سبد خرید"
                 title="سبد خرید"
               >
@@ -128,16 +177,18 @@ export default function Header() {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="fbl-menu-trigger md:hidden"
-              aria-label="باز کردن منو"
-              aria-expanded={mobileMenuOpen}
-              title="منو"
-            >
-              <Menu size={20} strokeWidth={1.8} />
-            </button>
+            {!isProductDetailPage && (
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="fbl-menu-trigger md:hidden"
+                aria-label="باز کردن منو"
+                aria-expanded={mobileMenuOpen}
+                title="منو"
+              >
+                <Menu size={20} strokeWidth={1.8} />
+              </button>
+            )}
           </div>
         </div>
       </header>

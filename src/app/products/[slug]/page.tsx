@@ -346,7 +346,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   return (
     <ProductVariantProvider product={product} variants={activeProductVariants}>
-    <div className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 fbl-product-detail-page--v26 fbl-product-detail-page--v261 fbl-product-detail-page--v27 fbl-product-detail-page--v29 fbl-product-detail-page--v31 fbl-product-detail-page--v32 min-h-screen flex flex-col">
+    <div data-fbl-product-design="v36" className="fbl-product-detail-page fbl-product-detail-page--v5 fbl-product-detail-page--v7 fbl-product-detail-page--v7-1 fbl-product-detail-page--v8 fbl-product-detail-page--v9 fbl-product-detail-page--v20 fbl-product-detail-page--v26 fbl-product-detail-page--v261 fbl-product-detail-page--v27 fbl-product-detail-page--v29 fbl-product-detail-page--v31 fbl-product-detail-page--v32 fbl-product-detail-page--v36 min-h-screen flex flex-col">
       <RecentlyViewedTracker product={product} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdProduct) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdBreadcrumb) }} />
@@ -354,7 +354,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <span className="fbl31-announcement__mark" aria-hidden="true">F</span>
         <span>فاطمه بیوتی لند</span>
         <i aria-hidden="true" />
-        <strong>مراقبت با انتخابی آگاهانه، زیبایی با آرامش</strong>
+        <strong>زیبایی با انتخاب آگاهانه، خرید با آرامش</strong>
       </div>
       <Header />
 
@@ -425,6 +425,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   <span className="fbl29-product-overline__rule" />
                   <span className="fbl29-product-overline__index">PRODUCT / {product.sku || 'FBL'}</span>
                 </div>
+                {product.isFeatured && (
+                  <span className="fbl36-featured-badge">
+                    <Sparkles size={13} aria-hidden="true" />
+                    انتخاب ویژهٔ فروشگاه
+                  </span>
+                )}
 
                 {product.brand && (
                   <div className="fbl29-brand-line">
@@ -483,6 +489,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   {product.sku && <span className="fbl29-sku"><span>کد محصول</span><code dir="ltr">{product.sku}</code></span>}
                 </div>
 
+                </div>
+
+                <div className="fbl29-trust-strip" aria-label="خدمات خرید فروشگاه">
+                  <span><ShieldCheck size={15} aria-hidden="true" /><small>پرداخت آنلاین امن</small></span>
+                  <span><BadgeCheck size={15} aria-hidden="true" /><small>اطلاعات شفاف محصول</small></span>
+                  <span><Truck size={15} aria-hidden="true" /><small>اطلاعات ارسال سفارش</small></span>
                 </div>
 
                 {(product.skinType || product.countryOfOrigin) && (
@@ -548,11 +560,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     </>
                   )}
 
-                  <div className="fbl29-trust-strip">
-                    <span><ShieldCheck size={15} aria-hidden="true" /><small>پرداخت آنلاین</small></span>
-                    <span><BadgeCheck size={15} aria-hidden="true" /><small>موجودی شفاف</small></span>
-                    <span><Truck size={15} aria-hidden="true" /><small>اطلاعات ارسال</small></span>
-                  </div>
                   <p className="fbl29-shipping-note"><Truck size={15} aria-hidden="true" /> هزینه و بازهٔ تحویل با توجه به شهر مقصد، پیش از نهایی‌کردن سفارش مشخص می‌شود.</p>
                   <div className="fbl29-policy-links">
                     <Link href="/policies/shipping"><span className="fbl29-policy-links__icon"><Package size={16} aria-hidden="true" /></span><span><strong>شرایط ارسال</strong><small>جزئیات تحویل سفارش</small></span><ChevronLeft size={16} aria-hidden="true" /></Link>
@@ -820,10 +827,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       ) : (
       <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید و دسترسی سریع ${product.name}`}>
         <div className="fbl-v7-mobile-purchase__inner">
-          <div className="fbl-v7-mobile-purchase__price" aria-live="polite">
-            {hasDiscount && <span className="fbl-v7-mobile-purchase__discount">{discountPercent.toLocaleString('fa-IR')}٪ تخفیف</span>}
-            <strong>{isPriced ? formatToman(product.price) : 'به‌زودی'}</strong>
-            {hasDiscount && product.compareAtPrice && <del>{formatToman(product.compareAtPrice)}</del>}
+          <div className="fbl-v7-mobile-purchase__action">
+            {isAvailable ? (
+              <AddToCartButton product={product} showQuantity={false} mode="quick" />
+            ) : product.stock > 0 && !isPriced ? (
+              <div className="fbl-v7-mobile-purchase__unpriced" role="status">قیمت این محصول هنوز ثبت نشده است</div>
+            ) : (
+              <StockNotifyButton productId={product.id} />
+            )}
           </div>
           <div className="fbl-v7-mobile-purchase__tools" role="group" aria-label="عملیات محصول">
             <WishlistButton
@@ -835,14 +846,22 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <ShareButton title={product.name} />
             </span>
           </div>
-          <div className="fbl-v7-mobile-purchase__action">
-            {isAvailable ? (
-              <AddToCartButton product={product} showQuantity={false} />
-            ) : product.stock > 0 && !isPriced ? (
-              <div className="fbl-v7-mobile-purchase__unpriced" role="status">قیمت این محصول هنوز ثبت نشده است</div>
-            ) : (
-              <StockNotifyButton productId={product.id} />
-            )}
+          <div className="fbl-v7-mobile-purchase__summary" aria-live="polite">
+            <span className="fbl-v7-mobile-purchase__summary-media">
+              {publicMainImage ? (
+                <Image src={publicMainImage} alt="" width={54} height={54} sizes="54px" loading="lazy" />
+              ) : (
+                <Package size={22} aria-hidden="true" />
+              )}
+            </span>
+            <span className="fbl-v7-mobile-purchase__summary-copy">
+              <strong>{product.name}</strong>
+              <span className="fbl-v7-mobile-purchase__summary-prices">
+                <b>{isPriced ? formatToman(product.price) : 'به‌زودی'}</b>
+                {hasDiscount && product.compareAtPrice ? <del>{formatToman(product.compareAtPrice)}</del> : null}
+                {hasDiscount ? <em>{discountPercent.toLocaleString('fa-IR')}٪</em> : null}
+              </span>
+            </span>
           </div>
         </div>
       </div>
