@@ -28,6 +28,7 @@ interface ProfileClientProps {
     email: string;
     phone: string | null;
     avatar: string | null;
+    gender: string | null;
     createdAt: Date;
   };
   stats: {
@@ -113,6 +114,7 @@ export default function ProfileClient({ customer, stats, recentOrders, isOtpUser
     name: customer.name,
     phone: customer.phone || '',
     email: isOtpUser ? '' : customer.email,
+    gender: customer.gender || '',
   });
   const [saving, setSaving] = useState(false);
   const [phoneError, setPhoneError] = useState<string>('');
@@ -131,10 +133,11 @@ export default function ProfileClient({ customer, stats, recentOrders, isOtpUser
   const isDirty =
     formData.name !== customer.name ||
     (formData.phone || '') !== (customer.phone || '') ||
-    (isOtpUser && formData.email !== '');
+    (isOtpUser && formData.email !== '') ||
+    (formData.gender || '') !== (customer.gender || '');
 
   const resetForm = () => {
-    setFormData({ name: customer.name, phone: customer.phone || '', email: isOtpUser ? '' : customer.email });
+    setFormData({ name: customer.name, phone: customer.phone || '', email: isOtpUser ? '' : customer.email, gender: customer.gender || '' });
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -211,7 +214,7 @@ export default function ProfileClient({ customer, stats, recentOrders, isOtpUser
     
     setSaving(true);
     try {
-      const payload: any = { name: formData.name, phone: formData.phone };
+      const payload: any = { name: formData.name, phone: formData.phone, gender: formData.gender || null };
       if (isOtpUser && formData.email) payload.email = formData.email;
 
       const res = await fetch('/api/account/profile', {
@@ -245,11 +248,11 @@ export default function ProfileClient({ customer, stats, recentOrders, isOtpUser
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
 
-      if (formData.name !== customer.name || (isOtpUser && formData.email)) {
+      if (formData.name !== customer.name || (isOtpUser && formData.email) || (formData.gender || "") !== (customer.gender || "")) {
         await fetch('/api/account/profile', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: formData.name, email: isOtpUser ? formData.email : undefined, phone: formData.phone }),
+          body: JSON.stringify({ name: formData.name, email: isOtpUser ? formData.email : undefined, phone: formData.phone, gender: formData.gender || null }),
         });
       }
 
@@ -418,6 +421,24 @@ export default function ProfileClient({ customer, stats, recentOrders, isOtpUser
               </div>
             </div>
 
+            <div>
+              <label htmlFor="profile-gender" className="mb-2 block text-xs font-bold text-[#28242b] md:text-sm">
+                جنسیت برای نمایش آواتار
+              </label>
+              <select
+                id="profile-gender"
+                value={formData.gender}
+                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3 text-sm text-[#28242b] outline-none transition-all focus:border-[#c61d70] focus:bg-white focus:ring-2 focus:ring-[#c61d70]/20 md:py-3.5 md:text-base"
+              >
+                <option value="">انتخاب نمی‌کنم؛ آواتار خنثی</option>
+                <option value="female">زن</option>
+                <option value="male">مرد</option>
+              </select>
+              <p className="mt-1.5 text-[10px] leading-5 text-[#918a95]">
+                این گزینه فقط برای انتخاب آواتار پیش‌فرض حساب استفاده می‌شود.
+              </p>
+            </div>
             <div>
               <label htmlFor="profile-email" className="mb-2 block text-xs font-bold text-[#28242b] md:text-sm">{isOtpUser ? 'ایمیل واقعی خود را وارد کنید' : 'ایمیل (غیرقابل تغییر)'}</label>
               <div className="relative">

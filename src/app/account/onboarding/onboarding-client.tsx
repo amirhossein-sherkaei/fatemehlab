@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
+import CustomerDefaultAvatar from '@/components/account/CustomerDefaultAvatar';
 import { useRouter } from 'next/navigation';
 import {
   User, Mail, Lock, Eye, EyeOff, Camera, Loader2,
@@ -41,7 +42,7 @@ const BENEFITS = [
 export default function OnboardingClient({
   customer,
 }: {
-  customer: { name: string; phone: string | null };
+  customer: { name: string; phone: string | null; gender: string | null };
 }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -55,6 +56,9 @@ export default function OnboardingClient({
   const [emailError, setEmailError] = useState('');
 
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [gender, setGender] = useState<'female' | 'male' | ''>(
+    customer.gender === 'female' || customer.gender === 'male' ? customer.gender : ''
+  );
   const [uploading, setUploading] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -67,7 +71,7 @@ export default function OnboardingClient({
   const match = confirm.length > 0 && confirm === password;
   const canSubmit = nameValid && emailValid && passwordValid && match && !loading;
 
-  const initial = name.trim().charAt(0) || '؟';
+
 
   const handleAvatarSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -111,6 +115,7 @@ export default function OnboardingClient({
           name: name.trim(),
           email: email.trim().toLowerCase(),
           phone: customer.phone || '',
+          gender: gender || null,
           password,
         }),
       });
@@ -184,9 +189,10 @@ export default function OnboardingClient({
                       {avatar ? (
                         <Image src={avatar} alt="آواتار" width={96} height={96} className="h-full w-full object-cover" unoptimized />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#c61d70] to-[#e84e9e] text-4xl font-black text-white">
-                          {initial}
-                        </div>
+                        <CustomerDefaultAvatar
+                          gender={gender || null}
+                          className="h-full w-full"
+                        />
                       )}
                     </div>
                     <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading} className="absolute bottom-0 right-0 grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-[#c61d70] text-white shadow-lg transition-transform hover:scale-110 active:scale-95 disabled:opacity-50">
@@ -207,6 +213,20 @@ export default function OnboardingClient({
                 </div>
 
                 <div>
+                  <label className="block text-xs font-bold text-[#28242b] mb-2">جنسیت برای نمایش آواتار</label>
+                  <select
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value as 'female' | 'male' | '')}
+                    className="w-full rounded-xl border border-[#e9e5eb] bg-[#f8f7fa] px-4 py-3.5 text-sm text-[#28242b] outline-none transition-all focus:border-[#c61d70] focus:bg-white focus:ring-4 focus:ring-[#c61d70]/10"
+                  >
+                    <option value="">انتخاب نمی‌کنم؛ آواتار خنثی</option>
+                    <option value="female">زن</option>
+                    <option value="male">مرد</option>
+                  </select>
+                  <p className="mt-1.5 text-[10px] leading-5 text-[#918a95]">این انتخاب فقط برای نمایش آواتار پیش‌فرض حساب استفاده می‌شود.</p>
+                </div>
+
+                                <div>
                   <label className="block text-xs font-bold text-[#28242b] mb-2">ایمیل</label>
                   <div className="relative group">
                     <Mail className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#918a95] group-focus-within:text-[#c61d70] transition-colors" />
@@ -293,7 +313,7 @@ export default function OnboardingClient({
 
                 <div className="flex items-center gap-4 mb-8">
                   <div className="relative h-20 w-20 rounded-full bg-gradient-to-br from-[#c61d70] to-[#e84e9e] flex items-center justify-center text-white text-3xl font-black shadow-lg ring-4 ring-white/70 transition-all duration-300">
-                    {initial}
+                    {avatar ? <Image src={avatar} alt="" width={80} height={80} className="h-full w-full object-cover" unoptimized /> : <CustomerDefaultAvatar gender={gender || null} className="h-full w-full" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-lg font-black text-[#28242b] truncate">{name || 'نام شما'}</p>

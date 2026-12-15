@@ -4,16 +4,31 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { UserRound } from 'lucide-react';
+import CustomerDefaultAvatar from '@/components/account/CustomerDefaultAvatar';
+
+type CustomerGender = 'female' | 'male' | null;
+
+type HeaderCustomer = {
+  name: string;
+  avatar?: string | null;
+  gender?: CustomerGender;
+};
 
 export default function UserMenuButton() {
-  const [customer, setCustomer] = useState<{ name: string; avatar?: string | null } | null>(null);
+  const [customer, setCustomer] = useState<HeaderCustomer | null>(null);
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
     fetch('/api/account/me')
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (data?.success && data.customer) setCustomer(data.customer);
+        if (data?.success && data.customer) {
+          setCustomer({
+            name: data.customer.name,
+            avatar: data.customer.avatar ?? null,
+            gender: data.customer.gender ?? null,
+          });
+        }
       })
       .catch(() => {})
       .finally(() => setChecked(true));
@@ -25,7 +40,6 @@ export default function UserMenuButton() {
 
   if (customer) {
     const displayName = customer.name?.trim() || 'کاربر';
-    const initial = displayName.charAt(0);
 
     return (
       <Link
@@ -45,16 +59,22 @@ export default function UserMenuButton() {
             className="fbl-account-avatar-image"
           />
         ) : (
-          <span className="fbl-account-avatar-initial" aria-hidden="true">
-            {initial || <UserRound size={19} strokeWidth={1.8} />}
-          </span>
+          <CustomerDefaultAvatar
+            gender={customer.gender ?? null}
+            className="h-full w-full"
+          />
         )}
       </Link>
     );
   }
 
   return (
-    <Link href="/account" className="fl-icon-button" aria-label="حساب کاربری" title="حساب کاربری">
+    <Link
+      href="/account"
+      className="fl-icon-button"
+      aria-label="حساب کاربری"
+      title="حساب کاربری"
+    >
       <UserRound size={19} strokeWidth={1.8} />
     </Link>
   );

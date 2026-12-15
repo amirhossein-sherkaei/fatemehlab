@@ -16,6 +16,7 @@ export async function GET() {
       email: customers.email,
       phone: customers.phone,
       avatar: customers.avatar,
+      gender: customers.gender,
       createdAt: customers.createdAt,
       loyaltyPoints: customers.loyaltyPoints,
       tier: customers.tier,

@@ -9,6 +9,7 @@ import { z } from 'zod';
 const profileSchema = z.object({
   name: z.string().min(2, 'نام حداقل ۲ حرف باشد'),
   phone: z.string().optional().nullable(),
+  gender: z.enum(['female', 'male']).nullable().optional(),
   email: z.string().email('ایمیل معتبر نیست').optional(),
 });
 
@@ -25,6 +26,8 @@ export async function PUT(req: Request) {
     const validated = profileSchema.parse(body);
 
     const updateData: any = { name: validated.name, phone: validated.phone || null };
+    if (validated.gender !== undefined) updateData.gender = validated.gender;
+    if (validated.gender !== undefined) updateData.gender = validated.gender;
     let emailChanged = false;
     let nameChanged = validated.name !== current.name;
 

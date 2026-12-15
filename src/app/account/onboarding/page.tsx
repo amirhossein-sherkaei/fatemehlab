@@ -20,5 +20,5 @@ export default async function OnboardingPage() {
     redirect('/api/auth/force-logout');
   }
 
-  return <OnboardingClient customer={{ name: customer.name, phone: customer.phone }} />;
+  return <OnboardingClient customer={{ name: customer.name, phone: customer.phone, gender: customer.gender }} />;
 }
