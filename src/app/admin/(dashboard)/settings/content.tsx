@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { Save, Loader2, Store, ShieldCheck, CreditCard, Info, Sparkles, Trash2, Truck } from 'lucide-react';
+import { Save, Loader2, Store, ShieldCheck, CreditCard, Info, Sparkles, Trash2, Truck, PlugZap, CheckCircle2, XCircle } from 'lucide-react';
 import PersianDatePicker from '@/components/shared/PersianDatePicker';
 
 /** Accepts Persian/Arabic digits in text inputs and normalizes them for the API. */
@@ -33,6 +33,13 @@ export default function SettingsPage() {
   const [promoLink, setPromoLink] = useState('/products');
   const [promoExpiresAt, setPromoExpiresAt] = useState<Date | null>(null);
   const [promoActive, setPromoActive] = useState(true);
+  const [digipayTesting, setDigipayTesting] = useState(false);
+  const [digipayConnection, setDigipayConnection] = useState<{
+    status: 'idle' | 'success' | 'error';
+    message: string;
+    environment?: string;
+    tokenValidForSeconds?: number;
+  }>({ status: 'idle', message: '' });
 
   useEffect(() => {
     fetch('/api/admin/settings')
@@ -106,6 +113,41 @@ export default function SettingsPage() {
     }
   };
 
+  const handleDigipayConnectionTest = async () => {
+    if (digipayTesting) return;
+    setDigipayTesting(true);
+    setDigipayConnection({ status: 'idle', message: '' });
+    try {
+      const response = await fetch('/api/admin/digipay/connection-test', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success) {
+        const message = data?.message || 'اتصال به سرویس احراز هویت دیجی‌پی برقرار نشد.';
+        setDigipayConnection({ status: 'error', message });
+        toast.error(message);
+        return;
+      }
+
+      setDigipayConnection({
+        status: 'success',
+        message: data.message || 'احراز هویت دیجی‌پی موفق بود.',
+        environment: data.environment,
+        tokenValidForSeconds: Number(data.tokenValidForSeconds) || 0,
+      });
+      toast.success('اتصال احراز هویت دیجی‌پی موفق بود');
+    } catch {
+      const message = 'ارتباط با سرور فروشگاه برقرار نشد؛ وضعیت اتصال بررسی نشد.';
+      setDigipayConnection({ status: 'error', message });
+      toast.error(message);
+    } finally {
+      setDigipayTesting(false);
+    }
+  };
+
   if (loading) return <div className="p-12 text-center text-[#77717b] flex flex-col items-center"><Loader2 className="w-8 h-8 animate-spin text-[#c61d70] mb-4" /><span>در حال بارگذاری...</span></div>;
 
   return (
@@ -120,6 +162,50 @@ export default function SettingsPage() {
           ذخیره تغییرات
         </button>
       </div>
+
+      <section className="rounded-3xl border border-[#e9d8e2] bg-white p-5 shadow-sm md:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-sm font-black text-[#342633]">
+              <PlugZap size={18} className="text-[#c61d70]" />
+              اتصال به دیجی‌پی (UPG)
+            </h2>
+            <p className="mt-2 text-xs leading-6 text-[#806f7b]">
+              این مرحله فقط چهار مشخصه احراز هویت را با سرویس دیجی‌پی بررسی می‌کند؛ هیچ سفارش، تیکت یا پرداختی ساخته نمی‌شود.
+            </p>
+            <p className="mt-2 text-[10px] leading-5 text-[#918a95]">
+              چهار متغیر DIGIPAY_CLIENT_ID، DIGIPAY_CLIENT_SECRET، DIGIPAY_USERNAME و DIGIPAY_PASSWORD باید در Environment بخش Preview پروژه Vercel ثبت شده باشند. مقادیر محرمانه را در تنظیمات فروشگاه یا کد سایت وارد نکن.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDigipayConnectionTest}
+            disabled={digipayTesting}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#9f205a] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#7e1747] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {digipayTesting ? <Loader2 size={15} className="animate-spin" /> : <PlugZap size={15} />}
+            {digipayTesting ? 'در حال آزمایش اتصال...' : 'آزمایش اتصال دیجی‌پی'}
+          </button>
+        </div>
+
+        {digipayConnection.status === 'success' && (
+          <div role="status" className="mt-4 flex flex-col gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 sm:flex-row sm:items-center">
+            <CheckCircle2 size={18} className="shrink-0" />
+            <div className="min-w-0">
+              <p className="font-bold">{digipayConnection.message}</p>
+              <p className="mt-1 text-[10px]">
+                محیط: {digipayConnection.environment === 'uat' ? 'آزمایشی (UAT)' : 'عملیاتی'} · اعتبار تقریبی توکن: {Math.floor((digipayConnection.tokenValidForSeconds || 0) / 60)} دقیقه
+              </p>
+            </div>
+          </div>
+        )}
+        {digipayConnection.status === 'error' && (
+          <div role="alert" className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs leading-6 text-rose-800">
+            <XCircle size={18} className="mt-0.5 shrink-0" />
+            <span>{digipayConnection.message}</span>
+          </div>
+        )}
+      </section>
 
       <div className="grid gap-5 md:gap-6">
         {/* General Settings */}

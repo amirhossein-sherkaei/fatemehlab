@@ -8,6 +8,7 @@ import { formatToman } from '@/lib/currency';
 import { ArrowRight, User, Phone, MapPin, Package } from 'lucide-react';
 import Link from 'next/link';
 import StatusUpdater from './status-updater';
+import DigipayDeliveryAction from './digipay-delivery-action';
 import { Printer, History, CreditCard } from 'lucide-react';
 import OrderActivityTimeline from '@/components/order/OrderActivityTimeline';
 
@@ -26,9 +27,24 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     db.select().from(orderItems).where(eq(orderItems.orderId, id)),
     db.select({ id: orderEvents.id, eventType: orderEvents.eventType, summary: orderEvents.summary, fromStatus: orderEvents.fromStatus, toStatus: orderEvents.toStatus, createdAt: orderEvents.createdAt })
       .from(orderEvents).where(eq(orderEvents.orderId, id)).orderBy(desc(orderEvents.createdAt)).limit(60),
-    db.select({ id: paymentAttempts.id, attemptNumber: paymentAttempts.attemptNumber, amount: paymentAttempts.amount, status: paymentAttempts.status, provider: paymentAttempts.provider, refId: paymentAttempts.refId, gatewayCode: paymentAttempts.gatewayCode, requestedAt: paymentAttempts.requestedAt })
+    db.select({ id: paymentAttempts.id, attemptNumber: paymentAttempts.attemptNumber, amount: paymentAttempts.amount, status: paymentAttempts.status, provider: paymentAttempts.provider, refId: paymentAttempts.refId, gatewayCode: paymentAttempts.gatewayCode, gatewayMessage: paymentAttempts.gatewayMessage, requestedAt: paymentAttempts.requestedAt })
       .from(paymentAttempts).where(eq(paymentAttempts.orderId, id)).orderBy(desc(paymentAttempts.attemptNumber)).limit(10),
   ]);
+  const latestDigipayAttempt = attempts.find((attempt) => attempt.provider === 'digipay');
+  let digipayPurchaseType = 0;
+  let digipayDeliveryStatus: "not_sent" | "delivered" | "unknown" | "delivering" = "not_sent";
+  if (latestDigipayAttempt?.gatewayMessage) {
+    try {
+      const metadata = JSON.parse(latestDigipayAttempt.gatewayMessage) as Record<string, unknown>;
+      digipayPurchaseType = Number(metadata.purchaseType || 0);
+      if (metadata.deliveryStatus === "delivered" || metadata.deliveryStatus === "unknown" || metadata.deliveryStatus === "delivering") {
+        digipayDeliveryStatus = metadata.deliveryStatus;
+      }
+    } catch {}
+  }
+  const shouldShowDigipayDelivery = order.status === "delivered"
+    && latestDigipayAttempt?.status === "verified"
+    && (digipayPurchaseType === 5 || digipayPurchaseType === 13);
   const itemSubtotal = items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
   const totalDiscount = Math.max(0, Number(order.discountAmount) || 0);
   const pointsDiscount = Math.min(totalDiscount, Math.max(0, Number(order.usedPoints) || 0) * 10000);
@@ -113,12 +129,21 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                   const labels: Record<string, string> = { requesting: 'در حال ایجاد', unknown: 'نیازمند تطبیق', awaiting_customer: 'منتظر ورود مشتری به درگاه', in_bank: 'در حال انجام در بانک', verified: 'تأییدشده', failed: 'ناموفق', reversed: 'برگشت‌خورده', retired: 'غیرفعال‌شده در مهاجرت' };
                   return (
                     <div key={attempt.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-[#fbfafb] p-3 text-xs">
-                      <div><p className="font-bold text-foreground">تلاش {attempt.attemptNumber.toLocaleString('fa-IR')}</p><p className="mt-1 text-muted-foreground">{attempt.provider === 'zibal' ? 'زیبال' : 'درگاه قبلی'} · {labels[attempt.status] || 'نامشخص'} · {formatToman(attempt.amount)}</p></div>
+                      <div><p className="font-bold text-foreground">تلاش {attempt.attemptNumber.toLocaleString('fa-IR')}</p><p className="mt-1 text-muted-foreground">{attempt.provider === 'zibal' ? 'زیبال' : attempt.provider === 'digipay' ? 'دیجی‌پی' : 'درگاه قبلی'} · {labels[attempt.status] || 'نامشخص'} · {formatToman(attempt.amount)}</p></div>
                       <div className="text-left"><p className="font-mono text-muted-foreground" dir="ltr">{attempt.refId || (attempt.gatewayCode != null ? `Code ${attempt.gatewayCode}` : '—')}</p><p className="mt-1 text-[10px] text-muted-foreground">{new Date(attempt.requestedAt).toLocaleString('fa-IR')}</p></div>
                     </div>
                   );
                 })}
               </div>
+            </section>
+          )}
+          {shouldShowDigipayDelivery && (
+            <section className="rounded-2xl border border-border bg-white p-6 shadow-sm">
+              <DigipayDeliveryAction
+                orderId={order.id}
+                invoiceNumber={order.trackingCode}
+                initialStatus={digipayDeliveryStatus}
+              />
             </section>
           )}
           <section className="rounded-2xl border border-border bg-white p-6 shadow-sm">
