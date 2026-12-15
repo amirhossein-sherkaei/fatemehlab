@@ -34,6 +34,7 @@ type HomeProductShelfProps = {
   variant?: "new" | "featured" | "sale" | "bestseller";
   actionHref?: string;
   actionLabel?: string;
+  layout?: "rail" | "grid";
 };
 
 type RtlScrollType = "negative" | "reverse" | "default";
@@ -120,7 +121,9 @@ export default function HomeProductShelf({
   variant = "featured",
   actionHref = "/products",
   actionLabel = "مشاهده همه محصولات",
+  layout = "rail",
 }: HomeProductShelfProps) {
+  const isGrid = layout === "grid";
   const sectionRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const railId = useId();
@@ -377,7 +380,7 @@ export default function HomeProductShelf({
             <ArrowLeft size={15} aria-hidden="true" />
           </Link>
 
-          {metrics.canScroll && (
+          {!isGrid && metrics.canScroll && (
             <div className="fbl-luxe-shelf__controls" aria-label="کنترل نوار محصولات">
               <button
                 type="button"
@@ -409,7 +412,7 @@ export default function HomeProductShelf({
       <div className="fbl-luxe-shelf__rail-frame">
         <div
           id={railId}
-          className="fl-product-rail fbl-luxe-rail fbl-editorial-rail"
+          className={`fl-product-rail fbl-luxe-rail fbl-editorial-rail ${isGrid ? "fbl-home-product-grid" : ""}`}
           ref={railRef}
           dir="rtl"
           tabIndex={0}
@@ -422,7 +425,7 @@ export default function HomeProductShelf({
         </div>
       </div>
 
-      {metrics.canScroll && (
+      {!isGrid && metrics.canScroll && (
         <div className="fbl-luxe-shelf__progress-row">
           <span className="fbl-luxe-shelf__progress-caption">برای دیدن محصولات بیشتر، افقی حرکت کنید</span>
           <div className="fbl-luxe-shelf__progress-meta">

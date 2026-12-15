@@ -19,7 +19,6 @@ import Image from 'next/image';
 import styles from './home-page.module.css';
 import { ArrowLeft, ArrowUpLeft, BadgeCheck, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star, Headset, ShieldCheck } from 'lucide-react';
 import Header from '@/components/storefront/Header';
-import HomeBannerCarousel from '@/components/storefront/HomeBannerCarousel';
 import homeBanners from '@/data/home-banners.json';
 import Footer from '@/components/storefront/Footer';
 import RecentlyViewed from '@/components/storefront/RecentlyViewed';
@@ -151,6 +150,12 @@ export default async function Home() {
   const homepageBestSellerProducts = takeUniqueHomepageProducts(bestSellerProducts);
   const homepageNewProducts = takeUniqueHomepageProducts(newProducts);
   const homepageFeaturedProducts = takeUniqueHomepageProducts(featuredProducts);
+  const homepageShowcaseProducts = [
+    ...homepageBestSellerProducts,
+    ...homepageDiscountedProducts,
+    ...homepageNewProducts,
+    ...homepageFeaturedProducts,
+  ].slice(0, 4);
   const homepageCategoryImages = new Map<string, string>();
   for (const product of dbProducts) {
     if (!product.categoryId || typeof product.mainImage !== 'string' || homepageCategoryImages.has(product.categoryId)) continue;
@@ -166,9 +171,9 @@ export default async function Home() {
 <section className={styles.hero} aria-labelledby="fbl-home-hero-title">
           <div className={styles.heroMedia}>
             <picture>
-              <source media="(max-width: 680px)" srcSet="/images/homepage/home-hero-mobile.webp" />
+              <source media="(max-width: 680px)" srcSet="/images/homepage/home-hero-campaign.webp" />
               <Image
-                src="/images/homepage/home-hero-desktop.webp"
+                src="/images/homepage/home-hero-campaign.webp"
                 alt="چیدمان لوکس محصولات آرایشی و مراقبت پوست در فضایی صورتی و گل‌آرایی‌شده"
                 fill
                 priority
@@ -210,201 +215,150 @@ export default async function Home() {
         </section>
 
         <div className={styles.content}>
-          <section className={styles.trustStrip} aria-label="امکانات خرید از فاطمه بیوتی لند">
-            <div className={styles.trustItem}>
-              <span className={styles.trustIcon}><BadgeCheck size={20} aria-hidden="true" /></span>
-              <span className={styles.trustText}><strong>اطلاعات شفاف کالا</strong><small>مشخصات و تصاویر محصول</small></span>
-            </div>
-            <div className={styles.trustItem}>
-              <span className={styles.trustIcon}><ShieldCheck size={20} aria-hidden="true" /></span>
-              <span className={styles.trustText}><strong>پرداخت آنلاین</strong><small>از طریق درگاه پرداخت</small></span>
-            </div>
-            <div className={styles.trustItem}>
-              <span className={styles.trustIcon}><PackageCheck size={20} aria-hidden="true" /></span>
-              <span className={styles.trustText}><strong>رهگیری سفارش</strong><small>مشاهده وضعیت خرید</small></span>
-            </div>
-            <div className={styles.trustItem}>
-              <span className={styles.trustIcon}><Headset size={20} aria-hidden="true" /></span>
-              <span className={styles.trustText}><strong>پشتیبانی فروشگاه</strong><small>همراهی در مسیر خرید</small></span>
-            </div>
-          </section>
+                  {categoriesWithProducts.length > 0 && (
+                    <section className={styles.section} aria-labelledby="fbl-home-categories-title">
+                      <div className={styles.sectionHeader}>
+                        <div className={styles.sectionHeadingCopy}>
+                          <span className={styles.eyebrow}>SHOP BY CATEGORY</span>
+                          <h2 id="fbl-home-categories-title" className={styles.sectionTitle}>دنیای زیبایی، با سلیقهٔ تو</h2>
+                          <p className={styles.sectionDescription}>محصول موردنظرت را از میان دسته‌بندی‌های فروشگاه پیدا کن.</p>
+                        </div>
+                        <Link href="/products" className={styles.textLink}>
+                          همه دسته‌ها <ArrowUpLeft size={15} aria-hidden="true" />
+                        </Link>
+                      </div>
+                      <div className={styles.categoryGrid}>
+                        {categoriesWithProducts.map((category) => {
+                          const Icon = getCategoryIcon(category.slug);
+                          const categoryImage = homepageCategoryImages.get(category.id);
+                          return (
+                            <Link
+                              key={category.id}
+                              href={`/products?category=${encodeURIComponent(category.slug)}`}
+                              className={styles.categoryCard}
+                              aria-label={`مشاهده محصولات دسته ${category.name}`}
+                            >
+                              <span className={styles.categoryImage}>
+                                {categoryImage ? (
+                                  <SafeImage
+                                    src={categoryImage}
+                                    alt={`محصولات دسته ${category.name}`}
+                                    fill
+                                    sizes="(max-width: 680px) 25vw, 120px"
+                                  />
+                                ) : (
+                                  <span className={styles.categoryFallback}>
+                                    <Icon size={28} strokeWidth={1.5} aria-hidden="true" />
+                                  </span>
+                                )}
+                              </span>
+                              <span className={styles.categoryInfo}>
+                                <strong>{category.name}</strong>
+                                <small>{category.productCount.toLocaleString('fa-IR')} محصول</small>
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
 
-          {categoriesWithProducts.length > 0 && (
-            <section className={styles.section} aria-labelledby="fbl-home-categories-title">
-              <div className={styles.sectionHeader}>
-                <div className={styles.sectionHeadingCopy}>
-                  <span className={styles.eyebrow}>DISCOVER YOUR FAVORITES</span>
-                  <h2 id="fbl-home-categories-title" className={styles.sectionTitle}>دنیای زیبایی، با سلیقهٔ تو</h2>
-                  <p className={styles.sectionDescription}>از میان دسته‌بندی‌های فروشگاه، مسیر موردعلاقه‌ات را انتخاب کن.</p>
+                  {homeBannerSlides.length > 0 && (
+                    <section className={styles.campaignSection} aria-labelledby="fbl-home-campaign-title">
+                      <div className={styles.sectionHeader}>
+                        <div className={styles.sectionHeadingCopy}>
+                          <span className={styles.eyebrow}>THE BEAUTY EDIT</span>
+                          <h2 id="fbl-home-campaign-title" className={styles.sectionTitle}>انتخاب‌هایی برای حالِ خوب</h2>
+                          <p className={styles.sectionDescription}>کمپین‌ها و پیشنهادهای تازهٔ فاطمه بیوتی لند.</p>
+                        </div>
+                      </div>
+                      <div className={styles.promoGrid}>
+                        {homeBannerSlides.slice(0, 2).map((slide, index) => (
+                          <Link
+                            key={slide.id}
+                            href={slide.href || "/products"}
+                            className={styles.promoCard}
+                            aria-label={slide.alt || (index === 0 ? "مشاهده پیشنهادهای ویژه" : "مشاهده کمپین زیبایی")}
+                          >
+                            <SafeImage
+                              src={slide.image}
+                              alt={slide.alt || "پیشنهاد ویژه فاطمه بیوتی لند"}
+                              fill
+                              sizes="(max-width: 680px) 100vw, 50vw"
+                            />
+                            <span className={styles.promoAction}>
+                              {index === 0 ? "مشاهده پیشنهادها" : "کشف محصولات"}
+                              <ArrowLeft size={15} aria-hidden="true" />
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {homepageShowcaseProducts.length > 0 && (
+                    <section className={styles.shelfSection} aria-label="محصولات محبوب فاطمه بیوتی لند">
+                      <HomeProductShelf
+                        eyebrow="FATEMEH BEAUTY LAND / CURATED"
+                        title="محصولات محبوب"
+                        description="انتخاب‌هایی از محصولات پرفروش و پیشنهادهای ویژهٔ فروشگاه."
+                        products={homepageShowcaseProducts.map(toShelfProduct)}
+                        variant="featured"
+                        layout="grid"
+                        actionLabel="مشاهده همه محصولات"
+                        actionHref="/products"
+                      />
+                    </section>
+                  )}
+
+                  <section className={styles.trustStrip} aria-label="امکانات خرید از فاطمه بیوتی لند">
+                    <div className={styles.trustItem}>
+                      <span className={styles.trustIcon}><Headset size={21} aria-hidden="true" /></span>
+                      <span className={styles.trustText}><strong>پشتیبانی فروشگاه</strong><small>همراهی در مسیر خرید</small></span>
+                    </div>
+                    <div className={styles.trustItem}>
+                      <span className={styles.trustIcon}><ShieldCheck size={21} aria-hidden="true" /></span>
+                      <span className={styles.trustText}><strong>پرداخت آنلاین</strong><small>از طریق درگاه پرداخت</small></span>
+                    </div>
+                    <div className={styles.trustItem}>
+                      <span className={styles.trustIcon}><PackageCheck size={21} aria-hidden="true" /></span>
+                      <span className={styles.trustText}><strong>رهگیری سفارش</strong><small>مشاهده وضعیت خرید</small></span>
+                    </div>
+                    <div className={styles.trustItem}>
+                      <span className={styles.trustIcon}><BadgeCheck size={21} aria-hidden="true" /></span>
+                      <span className={styles.trustText}><strong>اطلاعات شفاف کالا</strong><small>مشخصات و تصاویر محصول</small></span>
+                    </div>
+                  </section>
+
+                  <section className={styles.faqSection} aria-labelledby="fbl-home-faq-title">
+                    <div className={styles.faqHeader}>
+                      <span className={styles.eyebrow}>HELP / FAQ</span>
+                      <h2 id="fbl-home-faq-title" className={styles.sectionTitle}>پاسخ چند سؤال کاربردی</h2>
+                      <p className={styles.sectionDescription} style={{ marginInline: 'auto' }}>پیش از انتخاب و ثبت سفارش، پاسخ نکته‌های مهم را ببین.</p>
+                    </div>
+                    <div className={styles.faqList}>
+                      <details className={styles.faqItem}>
+                        <summary>چطور از قیمت و موجودی محصول مطلع شوم؟</summary>
+                        <div className={styles.faqAnswer}>قیمت و وضعیت موجودی در صفحه اختصاصی محصول نمایش داده می‌شود. اگر قیمت محصول ثبت نشده باشد، امکان افزودن آن به سبد خرید فعال نخواهد بود.</div>
+                      </details>
+                      <details className={styles.faqItem}>
+                        <summary>چطور سفارش خود را ثبت کنم؟</summary>
+                        <div className={styles.faqAnswer}>محصول دارای قیمت و موجودی را انتخاب کنید، به سبد خرید اضافه کنید و مراحل تسویه‌حساب را تکمیل کنید.</div>
+                      </details>
+                      <details className={styles.faqItem}>
+                        <summary>چطور وضعیت سفارش را پیگیری کنم؟</summary>
+                        <div className={styles.faqAnswer}>پس از ثبت سفارش، از صفحه رهگیری سفارش و با اطلاعات درخواستی، وضعیت سفارش خود را بررسی کنید.</div>
+                      </details>
+                    </div>
+                    <div className={styles.faqMore}>
+                      <Link href="/faq" className={styles.textLink}>مشاهده راهنمای خرید <ArrowUpLeft size={15} aria-hidden="true" /></Link>
+                    </div>
+                  </section>
+
+                  <div className={styles.recentlyViewed}>
+                    <RecentlyViewed />
+                  </div>
                 </div>
-                <Link href="/products" className={styles.textLink}>
-                  همه دسته‌ها
-                  <ArrowUpLeft size={15} aria-hidden="true" />
-                </Link>
-              </div>
-              <div className={styles.categoryGrid}>
-                {categoriesWithProducts.map((category, index) => {
-                  const Icon = getCategoryIcon(category.slug);
-                  const categoryImage = homepageCategoryImages.get(category.id);
-                  return (
-                    <Link
-                      key={category.id}
-                      href={`/products?category=${encodeURIComponent(category.slug)}`}
-                      className={styles.categoryCard}
-                      aria-label={`مشاهده محصولات دسته ${category.name}`}
-                    >
-                      <span className={styles.categoryImage}>
-                        {categoryImage ? (
-                          <SafeImage
-                            src={categoryImage}
-                            alt={`نمونه‌ای از محصولات دسته ${category.name}`}
-                            fill
-                            sizes="(max-width: 680px) 30vw, (max-width: 1024px) 30vw, 190px"
-                          />
-                        ) : (
-                          <span className={styles.categoryFallback}><Icon size={26} strokeWidth={1.55} aria-hidden="true" /></span>
-                        )}
-                      </span>
-                      <span className={styles.categoryInfo}>
-                        <strong>{category.name}</strong>
-                        <small>{category.productCount.toLocaleString('fa-IR')} محصول</small>
-                      </span>
-                      <span className={styles.categoryArrow} aria-hidden="true"><ArrowLeft size={14} /></span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {homeBannerSlides.length > 0 && (
-            <section className={styles.campaignSection} aria-labelledby="fbl-home-campaign-title">
-              <div className={styles.sectionHeader}>
-                <div className={styles.sectionHeadingCopy}>
-                  <span className={styles.eyebrow}>THE LATEST EDIT</span>
-                  <h2 id="fbl-home-campaign-title" className={styles.sectionTitle}>پیشنهادهای ویژه فروشگاه</h2>
-                  <p className={styles.sectionDescription}>تازه‌ترین بنرها و پیشنهادهای ثبت‌شده در فروشگاه.</p>
-                </div>
-              </div>
-              <div className={styles.campaignFrame}>
-                <HomeBannerCarousel slides={homeBannerSlides} interval={homeBannerInterval} autoPlay={homeBannerAutoPlay} />
-              </div>
-            </section>
-          )}
-
-          {homepageDiscountedProducts.length > 0 && (
-            <section className={styles.shelfSection} aria-label="محصولات تخفیف‌دار">
-              <HomeProductShelf
-                eyebrow="SPECIAL OFFERS"
-                title="پیشنهادهای تخفیف‌دار"
-                description="محصولاتی که قیمت قبلی و قیمت فروش آن‌ها در فروشگاه ثبت شده است."
-                products={homepageDiscountedProducts.map(toShelfProduct)}
-                variant="sale"
-                actionLabel="مشاهده همه تخفیف‌ها"
-                actionHref="/products"
-              />
-            </section>
-          )}
-
-          {homepageBestSellerProducts.length > 0 && (
-            <section className={styles.shelfSection} aria-label="پرفروش‌های فروشگاه">
-              <HomeProductShelf
-                eyebrow="CUSTOMER FAVORITES"
-                title="محبوب‌های فروشگاه"
-                description="محصولاتی که در سفارش‌های پرداخت‌شده و در حال انجام بیشتر انتخاب شده‌اند."
-                products={homepageBestSellerProducts.map(toShelfProduct)}
-                variant="bestseller"
-                actionLabel="مشاهده همه محصولات"
-              />
-            </section>
-          )}
-
-          <section className={styles.editorial} aria-labelledby="fbl-home-editorial-title">
-            <div className={styles.editorialMedia}>
-              <Image
-                src="/images/homepage/home-editorial.webp"
-                alt="محصولات مراقبت پوست در کنار گل‌های صورتی و پارچه لطیف"
-                fill
-                sizes="(max-width: 680px) 100vw, 1320px"
-              />
-            </div>
-            <div className={styles.editorialOverlay} aria-hidden="true" />
-            <div className={styles.editorialContent}>
-              <span className={styles.eyebrow}>A MOMENT FOR YOURSELF</span>
-              <h2 id="fbl-home-editorial-title">مراقبت از خود، از همین‌جا آغاز می‌شود.</h2>
-              <p>برای انتخاب محصولات آرایشی و مراقبتی، وقت بگذار؛ جزئیات هر محصول را ببین و آنچه با نیازت هماهنگ است پیدا کن.</p>
-              <Link href="/products" className={styles.editorialAction}>
-                دیدن محصولات مراقبتی
-                <ArrowLeft size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </section>
-
-          {homepageNewProducts.length > 0 ? (
-            <section className={styles.shelfSection} aria-label="تازه‌رسیده‌های فروشگاه">
-              <HomeProductShelf
-                eyebrow="NEW ARRIVALS"
-                title="تازه‌رسیده‌ها"
-                description="جدیدترین محصولات منتشرشده در فاطمه بیوتی لند."
-                products={homepageNewProducts.map(toShelfProduct)}
-                variant="new"
-                actionLabel="مشاهده همه محصولات"
-              />
-            </section>
-          ) : (
-            <section className={styles.shelfSection}>
-              <div className="fl-empty-state">
-                <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-[#fff0f7] text-[#c61d70]">
-                  <PackageCheck size={22} />
-                </div>
-                <h2 className="text-sm font-bold text-[#28242b]">محصولی برای نمایش ثبت نشده است</h2>
-                <p className="mt-2 text-xs text-[#77717b]">پس از انتشار محصولات قیمت‌گذاری‌شده از پنل مدیریت، آن‌ها در این بخش نمایش داده می‌شوند.</p>
-              </div>
-            </section>
-          )}
-
-          {homepageFeaturedProducts.length > 0 && (
-            <section className={styles.shelfSection} aria-label="محصولات منتخب فروشگاه">
-              <HomeProductShelf
-                eyebrow="STORE EDIT"
-                title="انتخاب فاطمه بیوتی لند"
-                description="محصولاتی که در پنل مدیریت به‌عنوان پیشنهاد منتخب مشخص شده‌اند."
-                products={homepageFeaturedProducts.map(toShelfProduct)}
-                variant="featured"
-                actionLabel="مشاهده محصولات منتخب"
-              />
-            </section>
-          )}
-
-          <section className={styles.faqSection} aria-labelledby="fbl-home-faq-title">
-            <div className={styles.faqHeader}>
-              <span className={styles.eyebrow}>HELP / FAQ</span>
-              <h2 id="fbl-home-faq-title" className={styles.sectionTitle}>پاسخ چند سؤال کاربردی</h2>
-              <p className={styles.sectionDescription} style={{ marginInline: 'auto' }}>پیش از انتخاب و ثبت سفارش، پاسخ نکته‌های مهم را ببین.</p>
-            </div>
-            <div className={styles.faqList}>
-              <details className={styles.faqItem}>
-                <summary>چطور از قیمت و موجودی محصول مطلع شوم؟</summary>
-                <div className={styles.faqAnswer}>قیمت و وضعیت موجودی در صفحه اختصاصی محصول نمایش داده می‌شود. اگر قیمت محصول ثبت نشده باشد، امکان افزودن آن به سبد خرید فعال نخواهد بود.</div>
-              </details>
-              <details className={styles.faqItem}>
-                <summary>چطور سفارش خود را ثبت کنم؟</summary>
-                <div className={styles.faqAnswer}>محصول دارای قیمت و موجودی را انتخاب کنید، به سبد خرید اضافه کنید و مراحل تسویه‌حساب را تکمیل کنید.</div>
-              </details>
-              <details className={styles.faqItem}>
-                <summary>چطور وضعیت سفارش را پیگیری کنم؟</summary>
-                <div className={styles.faqAnswer}>پس از ثبت سفارش، از صفحه رهگیری سفارش و با اطلاعات درخواستی، وضعیت سفارش خود را بررسی کنید.</div>
-              </details>
-            </div>
-            <div className={styles.faqMore}>
-              <Link href="/faq" className={styles.textLink}>مشاهده راهنمای خرید <ArrowUpLeft size={15} aria-hidden="true" /></Link>
-            </div>
-          </section>
-
-          <div className={styles.recentlyViewed}>
-            <RecentlyViewed />
-          </div>
-        </div>
       </main>
       <Footer />
     </div>
