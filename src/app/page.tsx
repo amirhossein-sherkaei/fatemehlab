@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 import Link from 'next/link';
+import Image from 'next/image';
+import styles from './home-page.module.css';
 import { ArrowLeft, ArrowUpLeft, BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from 'lucide-react';
 import Header from '@/components/storefront/Header';
 import HomeBannerCarousel from '@/components/storefront/HomeBannerCarousel';
@@ -152,11 +154,11 @@ export default async function Home() {
   const homepageFeaturedProducts = takeUniqueHomepageProducts(featuredProducts);
 
   return (
-    <div className="min-h-screen flex flex-col relative">
+    <div className={`${styles.page} min-h-screen flex flex-col relative`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdHomeFaq) }} />
       <Header />
-      <main className="flex-1 relative z-10">
-        
+      <main className={`${styles.main} flex-1 relative z-10`}>
+
         {homeBannerSlides.length > 0 ? (
           <>
             <HomeBannerCarousel slides={homeBannerSlides} interval={homeBannerInterval} autoPlay={homeBannerAutoPlay} />
@@ -206,7 +208,41 @@ export default async function Home() {
         </section>
         )}
 
-        <section className="container-custom">
+                <section className={styles.referenceCategoryStrip} aria-label="دسته‌بندی سریع محصولات">
+          {[
+            { label: "همه محصولات", query: "", image: "/images/homepage/reference-category-all-categories.webp" },
+            { label: "ماسک و مراقبت", query: "ماسک", image: "/images/homepage/reference-category-mask-care.webp" },
+            { label: "آرایش صورت", query: "پنکیک", image: "/images/homepage/reference-category-makeup-palette.webp" },
+            { label: "مراقبت مو", query: "مو", image: "/images/homepage/reference-category-haircare.webp" },
+            { label: "مراقبت پوست", query: "پوست", image: "/images/homepage/reference-category-skincare.webp" },
+            { label: "آرایش و برس", query: "آرایش", image: "/images/homepage/reference-category-makeup-brushes.webp" },
+            { label: "عطر و ادکلن", query: "عطر", image: "/images/homepage/reference-category-fragrance.webp" },
+            { label: "پک‌های ویژه", query: "پک", image: "/images/homepage/reference-category-gift.webp" },
+          ].map((category) => (
+            <Link
+              key={category.label}
+              href={category.query ? `/products?q=${encodeURIComponent(category.query)}` : "/products"}
+              className={styles.referenceCategoryCard}
+              aria-label={`مشاهده محصولات: ${category.label}`}
+            >
+              <span className={styles.referenceCategoryIcon}>
+                <Image src={category.image} alt="" width={156} height={156} sizes="(max-width: 680px) 62px, 78px" />
+              </span>
+              <span className={styles.referenceCategoryTitle}>{category.label}</span>
+            </Link>
+          ))}
+        </section>
+        <section className={styles.campaignSection} aria-label="پیشنهادهای منتخب فروشگاه">
+          <div className={styles.promoGrid}>
+            <Link href={homeBannerSlides[0]?.href || "/products"} className={`${styles.promoCard} ${styles.promoCardPink}`} aria-label="مشاهده پیشنهادهای ویژه">
+              <span className={styles.srOnly}>مشاهده پیشنهادهای ویژه</span>
+            </Link>
+            <Link href={homeBannerSlides[1]?.href || "/products"} className={`${styles.promoCard} ${styles.promoCardNatural}`} aria-label="مشاهده محصولات مراقبت و زیبایی">
+              <span className={styles.srOnly}>مشاهده محصولات مراقبت و زیبایی</span>
+            </Link>
+          </div>
+        </section>
+<section className="container-custom">
           <div className="fl-feature-strip">
             <div className="fl-feature"><span className="fl-feature-icon"><BookOpenText size={16} /></span><span>اطلاعات ثبت‌شده محصول</span></div>
             <div className="fl-feature"><span className="fl-feature-icon"><Search size={16} /></span><span>بررسی و مقایسه آسان</span></div>
