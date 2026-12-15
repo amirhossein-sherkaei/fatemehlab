@@ -8,6 +8,7 @@ type Props = {
   compact?: boolean;
   className?: string;
   label?: string;
+  digipayEnabled?: boolean;
 };
 
 function validatePaymentDestination(rawUrl: string): URL {
@@ -51,6 +52,7 @@ export default function PaymentActionButton({
   compact = false,
   className = "",
   label = "ادامه پرداخت امن",
+  digipayEnabled = false,
 }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -131,6 +133,7 @@ export default function PaymentActionButton({
         </button>
         <button
           type="button"
+          hidden={!digipayEnabled}
           onClick={continueDigipayPayment}
           disabled={loading || digipayLoading}
           aria-busy={digipayLoading}

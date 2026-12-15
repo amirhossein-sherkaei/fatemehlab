@@ -6,6 +6,7 @@ import {
   deliverDigipayPurchase,
   DigipayError,
   getDigipayBaseUrl,
+  isDigipayPaymentsEnabled,
   testDigipayConnection,
   validateDigipayRedirectUrl,
   verifyDigipayPurchase,
@@ -17,6 +18,7 @@ const ENV_KEYS = [
   'DIGIPAY_USERNAME',
   'DIGIPAY_PASSWORD',
   'DIGIPAY_ENV',
+  'DIGIPAY_PAYMENTS_ENABLED',
   'DIGIPAY_SELLER_ID',
   'DIGIPAY_SUPPLIER_ID',
   'DIGIPAY_DEFAULT_BRAND_ID',
@@ -63,6 +65,14 @@ test('selects the UAT API by default and the live API only when explicitly confi
   withEnvironment({ DIGIPAY_ENV: 'production' }, () => {
     assert.throws(() => getDigipayBaseUrl(), DigipayError);
   });
+});
+
+test('keeps DigiPay customer checkout disabled unless explicitly enabled', () => {
+  withEnvironment({}, () => assert.equal(isDigipayPaymentsEnabled(), false));
+  withEnvironment({ DIGIPAY_PAYMENTS_ENABLED: 'false' }, () => assert.equal(isDigipayPaymentsEnabled(), false));
+  withEnvironment({ DIGIPAY_PAYMENTS_ENABLED: '1' }, () => assert.equal(isDigipayPaymentsEnabled(), false));
+  withEnvironment({ DIGIPAY_PAYMENTS_ENABLED: 'true' }, () => assert.equal(isDigipayPaymentsEnabled(), true));
+  withEnvironment({ DIGIPAY_PAYMENTS_ENABLED: 'TRUE' }, () => assert.equal(isDigipayPaymentsEnabled(), true));
 });
 
 test('maps actual catalog identifiers into the required UPG basket structure', () => {

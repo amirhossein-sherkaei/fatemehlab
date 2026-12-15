@@ -25,6 +25,7 @@ import {
   DigipayError,
   isDigipayBasketConfigured,
   isDigipayCredentialsConfigured,
+  isDigipayPaymentsEnabled,
   type DigipayBasketLineInput,
 } from "@/lib/digipay";
 
@@ -285,6 +286,14 @@ async function settleTicketFailure(
 export async function POST(req: Request) {
   const { valid } = validateOrigin(req);
   if (!valid) return rejectCsrf(req);
+
+  if (!isDigipayPaymentsEnabled()) {
+    return NextResponse.json({
+      success: false,
+      code: "DIGIPAY_PAYMENTS_DISABLED",
+      message: "پرداخت اعتباری دیجی‌پی در حال حاضر فعال نیست.",
+    }, { status: 503 });
+  }
 
   try {
     if (!isDigipayCredentialsConfigured()) {

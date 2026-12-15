@@ -174,7 +174,7 @@ export default function SettingsPage() {
               این مرحله فقط چهار مشخصه احراز هویت را با سرویس دیجی‌پی بررسی می‌کند؛ هیچ سفارش، تیکت یا پرداختی ساخته نمی‌شود.
             </p>
             <p className="mt-2 text-[10px] leading-5 text-[#918a95]">
-              چهار متغیر DIGIPAY_CLIENT_ID، DIGIPAY_CLIENT_SECRET، DIGIPAY_USERNAME و DIGIPAY_PASSWORD باید در Environment بخش Preview پروژه Vercel ثبت شده باشند. مقادیر محرمانه را در تنظیمات فروشگاه یا کد سایت وارد نکن.
+              چهار متغیر DIGIPAY_CLIENT_ID، DIGIPAY_CLIENT_SECRET، DIGIPAY_USERNAME و DIGIPAY_PASSWORD باید در Environment محیط مربوطه در Vercel ثبت شده باشند. مقادیر محرمانه را در تنظیمات فروشگاه یا کد سایت وارد نکن.
             </p>
           </div>
           <button

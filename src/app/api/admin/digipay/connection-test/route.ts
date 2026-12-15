@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         success: false,
         code: "DIGIPAY_CREDENTIALS_MISSING",
-        message: "چهار متغیر احراز هویت دیجی‌پی هنوز در Environment بخش Preview پروژه Vercel تنظیم نشده‌اند.",
+        message: "چهار متغیر احراز هویت دیجی‌پی هنوز در Environment محیط فعلی پروژه Vercel تنظیم نشده‌اند.",
       }, { status: 503 });
     }
 

@@ -7,6 +7,7 @@ import PaymentActionButton from "@/components/account/PaymentActionButton";
 import { db } from "@/lib/db";
 import { orders } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
+import { isDigipayPaymentsEnabled } from "@/lib/digipay";
 
 export const instant = false;
 
@@ -87,7 +88,11 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
 
           <div className="flex flex-col gap-3">
             {isPending && matchedOrder ? (
-              <PaymentActionButton orderId={matchedOrder.id} label="استعلام و ادامه پرداخت امن" />
+              <PaymentActionButton
+                orderId={matchedOrder.id}
+                label="استعلام و ادامه پرداخت امن"
+                digipayEnabled={isDigipayPaymentsEnabled()}
+              />
             ) : isConfirmed ? (
               <Link href="/track" className="btn-primary w-full justify-center">پیگیری سفارش <ArrowRight size={16} /></Link>
             ) : (

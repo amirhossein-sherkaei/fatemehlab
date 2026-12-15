@@ -107,6 +107,11 @@ export function getDigipayBaseUrl(): string {
     : "https://uat.mydigipay.info/digipay/api";
 }
 
+/** Customer checkout stays closed unless explicitly enabled per Vercel environment. */
+export function isDigipayPaymentsEnabled(): boolean {
+  return process.env.DIGIPAY_PAYMENTS_ENABLED?.trim().toLowerCase() === "true";
+}
+
 export function isDigipayCredentialsConfigured(): boolean {
   return Boolean(
     process.env.DIGIPAY_CLIENT_ID?.trim()
