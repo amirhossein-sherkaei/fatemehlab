@@ -22,6 +22,7 @@ const onboardingSchema = z.object({
     return /^0\d{10}$/.test(normalized);
   }, 'شماره تماس باید ۱۱ رقم و با ۰ شروع شود'),
   password: z.string().min(6, 'رمز عبور باید حداقل ۶ حرف باشد').max(128),
+  gender: z.enum(['female', 'male']).nullable().optional(),
 });
 
 export async function POST(req: Request) {
@@ -61,6 +62,7 @@ export async function POST(req: Request) {
         email: normalizedEmail,
         phone: normalizedPhone,
         passwordHash,
+        gender: validated.gender ?? null,
       }).where(eq(customers.id, current.id)).returning({ id: customers.id });
       return updated ? 'updated' : 'missing';
     });
