@@ -1,8 +1,9 @@
 import { Buffer } from "node:buffer";
+import { createHash } from "node:crypto";
 
 export type DigipayEnvironment = "uat" | "live";
 
-export type DigipayPurchaseType = 0 | 5 | 11 | 13 | 24;
+export type DigipayPurchaseType = 5 | 11 | 13 | 24;
 
 export type DigipayBasketLineInput = {
   productCode: string;
@@ -12,13 +13,19 @@ export type DigipayBasketLineInput = {
 };
 
 export type DigipayBasketItem = {
-  sellerId: string;
-  supplierId: string;
   productCode: string;
   brand: string;
-  productType: number;
+  productType: 1 | 2 | 3 | 4;
   count: number;
-  categoryId: string;
+};
+
+export type DigipayDeliveryProductInput = {
+  name: string | null;
+  quantity: number;
+  option1Name: string | null;
+  option1Value: string | null;
+  option2Name: string | null;
+  option2Value: string | null;
 };
 
 type DigipayApiResult = {
@@ -122,18 +129,27 @@ export function isDigipayCredentialsConfigured(): boolean {
 }
 
 export function isDigipayBasketConfigured(): boolean {
-  return Boolean(
-    process.env.DIGIPAY_SELLER_ID?.trim()
-    && process.env.DIGIPAY_SUPPLIER_ID?.trim()
-    && (
-      process.env.DIGIPAY_DEFAULT_BRAND_ID?.trim()
-      || process.env.DIGIPAY_BRAND_MAP_JSON?.trim()
-    )
-    && (
-      process.env.DIGIPAY_DEFAULT_CATEGORY_ID?.trim()
-      || process.env.DIGIPAY_CATEGORY_MAP_JSON?.trim()
-    ),
-  );
+  try {
+    // UPG documents `brand` as a string value (for example, "SampleBrand"),
+    // not as a mandatory numeric brand ID. Actual product brands are passed
+    // through from the catalog; optional maps only normalize merchant values.
+    const defaultProductType = Number(process.env.DIGIPAY_DEFAULT_PRODUCT_TYPE || "2");
+    if (!Number.isInteger(defaultProductType) || defaultProductType < 1 || defaultProductType > 4) {
+      return false;
+    }
+    const productTypeMap = parseMap(
+      process.env.DIGIPAY_PRODUCT_TYPE_MAP_JSON,
+      "DIGIPAY_PRODUCT_TYPE_MAP_JSON",
+    );
+    if (Object.values(productTypeMap).some((value) => {
+      const type = Number(value);
+      return !Number.isInteger(type) || type < 1 || type > 4;
+    })) return false;
+    parseMap(process.env.DIGIPAY_BRAND_MAP_JSON, "DIGIPAY_BRAND_MAP_JSON");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function parseMap(raw: string | undefined, variableName: string): Record<string, string> {
@@ -163,60 +179,122 @@ function parseMap(raw: string | undefined, variableName: string): Record<string,
 export function buildDigipayBasketItems(
   lines: DigipayBasketLineInput[],
 ): DigipayBasketItem[] {
-  const sellerId = requiredEnv("DIGIPAY_SELLER_ID");
-  const supplierId = requiredEnv("DIGIPAY_SUPPLIER_ID");
-  const brandMap = parseMap(process.env.DIGIPAY_BRAND_MAP_JSON, "DIGIPAY_BRAND_MAP_JSON");
-  const categoryMap = parseMap(process.env.DIGIPAY_CATEGORY_MAP_JSON, "DIGIPAY_CATEGORY_MAP_JSON");
-  const defaultBrand = process.env.DIGIPAY_DEFAULT_BRAND_ID?.trim() || "";
-  const defaultCategory = process.env.DIGIPAY_DEFAULT_CATEGORY_ID?.trim() || "";
-  const productType = Number(process.env.DIGIPAY_DEFAULT_PRODUCT_TYPE || "2");
+  if (!Array.isArray(lines) || lines.length === 0) {
+    throw new DigipayError("سبد خرید دیجی‌پی خالی است.", { code: "DIGIPAY_BASKET_EMPTY" });
+  }
 
-  if (!Number.isInteger(productType) || productType < 1 || productType > 4) {
+  const brandMap = parseMap(process.env.DIGIPAY_BRAND_MAP_JSON, "DIGIPAY_BRAND_MAP_JSON");
+  const productTypeMap = parseMap(
+    process.env.DIGIPAY_PRODUCT_TYPE_MAP_JSON,
+    "DIGIPAY_PRODUCT_TYPE_MAP_JSON",
+  );
+  const defaultBrand = process.env.DIGIPAY_DEFAULT_BRAND?.trim()
+    || process.env.DIGIPAY_DEFAULT_BRAND_ID?.trim()
+    || "";
+  const defaultProductType = Number(process.env.DIGIPAY_DEFAULT_PRODUCT_TYPE || "2");
+
+  if (!Number.isInteger(defaultProductType) || defaultProductType < 1 || defaultProductType > 4) {
     throw new DigipayError("DIGIPAY_DEFAULT_PRODUCT_TYPE باید یکی از اعداد 1 تا 4 باشد.", {
       code: "DIGIPAY_CONFIG_INVALID",
     });
   }
 
   return lines.map((line) => {
-    const brandKey = line.brandKey?.trim().toLocaleLowerCase("en-US") || "";
+    const productCode = line.productCode?.trim() || "";
+    const sourceBrand = line.brandKey?.trim() || "";
+    const brandKey = sourceBrand.toLocaleLowerCase("en-US");
     const categoryKey = line.categoryKey?.trim().toLocaleLowerCase("en-US") || "";
-    // Defaults are only valid for products without a catalog brand/category.
-    // A named local brand/category must map to its real DigiPay identifier.
-    const brand = brandKey ? brandMap[brandKey] : defaultBrand;
-    const categoryId = categoryKey ? categoryMap[categoryKey] : defaultCategory;
+    const brand = sourceBrand ? (brandMap[brandKey] || sourceBrand) : defaultBrand;
+    const productTypeValue = categoryKey ? productTypeMap[categoryKey] : undefined;
+    const productType = productTypeValue === undefined
+      ? defaultProductType
+      : Number(productTypeValue);
 
+    if (!productCode || productCode.length > 100) {
+      throw new DigipayError("کد/SKU یکی از کالاهای سبد خرید دیجی‌پی معتبر نیست.", {
+        code: "DIGIPAY_BASKET_PRODUCT_CODE_INVALID",
+      });
+    }
+    if (!Number.isSafeInteger(line.count) || line.count < 1) {
+      throw new DigipayError("تعداد یکی از کالاهای سبد خرید دیجی‌پی معتبر نیست.", {
+        code: "DIGIPAY_BASKET_COUNT_INVALID",
+      });
+    }
     if (!brand) {
       throw new DigipayError(
         brandKey
           ? "برای برند «" + line.brandKey + "» شناسه واقعی دیجی‌پی در نقشه برند ثبت نشده است."
-          : "شناسه پیش‌فرض برند دیجی‌پی برای محصول بدون برند تنظیم نشده است.",
-        { code: "DIGIPAY_BASKET_CONFIG_MISSING" },
+          : "شناسه پیش‌فرض برند دیجی‌پی برای کالای بدون برند تنظیم نشده است.",
+        { code: "DIGIPAY_BASKET_BRAND_MISSING" },
       );
     }
-    if (!categoryId) {
+    if (!Number.isInteger(productType) || productType < 1 || productType > 4) {
       throw new DigipayError(
         categoryKey
-          ? "برای دسته‌بندی «" + line.categoryKey + "» شناسه واقعی دیجی‌پی در نقشه دسته‌بندی ثبت نشده است."
-          : "شناسه پیش‌فرض دسته‌بندی دیجی‌پی برای محصول بدون دسته‌بندی تنظیم نشده است.",
-        { code: "DIGIPAY_BASKET_CONFIG_MISSING" },
+          ? "نوع کالای دسته‌بندی «" + line.categoryKey + "» در نقشه نوع کالا معتبر نیست."
+          : "نوع پیش‌فرض کالای دیجی‌پی معتبر نیست.",
+        { code: "DIGIPAY_BASKET_PRODUCT_TYPE_INVALID" },
       );
-    }
-    if (!line.productCode.trim() || !Number.isSafeInteger(line.count) || line.count < 1) {
-      throw new DigipayError("اطلاعات یکی از ردیف‌های سبد خرید برای دیجی‌پی معتبر نیست.", {
-        code: "DIGIPAY_BASKET_INVALID",
-      });
     }
 
     return {
-      sellerId,
-      supplierId,
-      productCode: line.productCode.trim().slice(0, 100),
+      productCode,
       brand,
-      productType,
+      productType: productType as 1 | 2 | 3 | 4,
       count: line.count,
-      categoryId,
     };
   });
+}
+
+/** UPG Delivery expects the customer-facing Persian product name and model,
+ * not internal database SKUs or quantity annotations. */
+export function buildDigipayDeliveryProducts(lines: DigipayDeliveryProductInput[]): string[] {
+  if (!Array.isArray(lines) || lines.length === 0) {
+    throw new DigipayError("فهرست کالاهای تحویلی دیجی‌پی خالی است.", {
+      code: "DIGIPAY_DELIVERY_PRODUCTS_MISSING",
+    });
+  }
+
+  return lines.map((line) => {
+    const name = line.name?.trim() || "";
+    if (!name || !Number.isSafeInteger(line.quantity) || line.quantity < 1) {
+      throw new DigipayError("نام یا تعداد یکی از کالاهای تحویلی معتبر نیست.", {
+        code: "DIGIPAY_DELIVERY_PRODUCT_INVALID",
+      });
+    }
+    const options = [
+      line.option1Value?.trim()
+        ? `${line.option1Name?.trim() || "مدل"}: ${line.option1Value.trim()}`
+        : "",
+      line.option2Value?.trim()
+        ? `${line.option2Name?.trim() || "مدل دوم"}: ${line.option2Value.trim()}`
+        : "",
+    ].filter(Boolean);
+    const model = options.length ? ` — ${options.join("، ")}` : "";
+    return `${name}${model}`.slice(0, 240);
+  });
+}
+
+/** UPG limits basketId to 30 characters. Hash the stable attempt UUID into a
+ * deterministic, collision-resistant identifier without exposing internal IDs. */
+export function buildDigipayBasketId(providerId: string): string {
+  const normalized = providerId.trim();
+  if (!normalized || normalized.length > 100) {
+    throw new DigipayError("شناسه سبد خرید دیجی‌پی معتبر نیست.", {
+      code: "DIGIPAY_BASKET_ID_INVALID",
+    });
+  }
+  return "fbl" + createHash("sha256").update(normalized, "utf8").digest("hex").slice(0, 27);
+}
+
+/** paymentGateway is a distinct UPG enum, not the callback purchase `type`. */
+export function expectedDigipayPaymentGateway(type: DigipayPurchaseType): number | undefined {
+  const expected: Partial<Record<DigipayPurchaseType, number>> = {
+    5: 4,  // Credit
+    11: 3, // Wallet
+    13: 10, // BNPL
+  };
+  return expected[type];
 }
 
 function getCredentials() {
@@ -390,6 +468,17 @@ export async function createDigipayTicket(input: {
       code: "DIGIPAY_AMOUNT_INVALID",
     });
   }
+  if (!input.providerId.trim() || input.providerId.length > 100) {
+    throw new DigipayError("شناسه پیگیری درخواست دیجی‌پی معتبر نیست.", {
+      code: "DIGIPAY_PROVIDER_ID_INVALID",
+    });
+  }
+  if (!Array.isArray(input.basketItems) || input.basketItems.length === 0) {
+    throw new DigipayError("اقلام سبد خرید دیجی‌پی کامل نیست.", {
+      code: "DIGIPAY_BASKET_EMPTY",
+    });
+  }
+
   const callback = new URL(input.callbackUrl);
   if (callback.protocol !== "https:" && process.env.NODE_ENV === "production") {
     throw new DigipayError("نشانی بازگشت دیجی‌پی باید HTTPS باشد.", { code: "DIGIPAY_CALLBACK_INVALID" });
@@ -408,7 +497,7 @@ export async function createDigipayTicket(input: {
       providerId: input.providerId,
       callbackUrl: callback.toString(),
       basketDetailsDto: {
-        basketId: input.providerId,
+        basketId: buildDigipayBasketId(input.providerId),
         items: input.basketItems,
       },
     },
@@ -474,13 +563,10 @@ export function validateDigipayRedirectUrl(raw: string): URL {
     });
   }
 
-  const allowedHosts = [
-    "mydigipay.com",
-    "mydigipay.info",
-  ];
-  const hostAllowed = allowedHosts.some((domain) =>
-    target.hostname === domain || target.hostname.endsWith("." + domain),
-  );
+  // Only DigiPay's documented customer web-pay hosts are accepted.
+  // Do not trust arbitrary subdomains under the provider's parent domains.
+  const allowedHosts = new Set(["www.mydigipay.com", "web.mydigipay.com", "uatweb.mydigipay.info"]);
+  const hostAllowed = allowedHosts.has(target.hostname.toLowerCase());
   if (
     target.protocol !== "https:"
     || !hostAllowed

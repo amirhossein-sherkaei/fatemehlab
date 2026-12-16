@@ -37,8 +37,15 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     try {
       const metadata = JSON.parse(latestDigipayAttempt.gatewayMessage) as Record<string, unknown>;
       digipayPurchaseType = Number(metadata.purchaseType || 0);
-      if (metadata.deliveryStatus === "delivered" || metadata.deliveryStatus === "unknown" || metadata.deliveryStatus === "delivering") {
+      if (metadata.deliveryStatus === "delivered" || metadata.deliveryStatus === "unknown") {
         digipayDeliveryStatus = metadata.deliveryStatus;
+      } else if (metadata.deliveryStatus === "delivering") {
+        const startedAt = typeof metadata.deliveryStartedAt === "string"
+          ? Date.parse(metadata.deliveryStartedAt)
+          : Number.NaN;
+        digipayDeliveryStatus = Number.isFinite(startedAt) && Date.now() - startedAt > 120_000
+          ? "unknown"
+          : "delivering";
       }
     } catch {}
   }

@@ -11,6 +11,7 @@ import {
 } from "@/lib/order-payment";
 import {
   DigipayError,
+  expectedDigipayPaymentGateway,
   verifyDigipayPurchase,
   type DigipayPurchaseType,
 } from "@/lib/digipay";
@@ -23,7 +24,7 @@ type CallbackValues = {
   type: DigipayPurchaseType;
 };
 
-const ALLOWED_TYPES = new Set<number>([0, 5, 11, 13, 24]);
+const ALLOWED_TYPES = new Set<number>([5, 11, 13, 24]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function baseUrl(): string {
@@ -150,7 +151,110 @@ async function markUnknown(input: {
   });
 }
 
+async function handleEmptyGetCallback(providerId: string, req: Request) {
+  if (!UUID_PATTERN.test(providerId)) return orderFailure("missing_params");
+
+  const ip = getClientIp(req);
+  const limit = await rateLimit(
+    "digipay-empty-callback:" + ip + ":" + providerId,
+    { failClosedOnStoreError: true },
+  );
+  if (limit.unavailable || !limit.success) return orderFailure("server_error");
+
+  const [lookup] = await db.select({ orderId: paymentAttempts.orderId })
+    .from(paymentAttempts).where(and(
+      eq(paymentAttempts.requestKey, providerId),
+      eq(paymentAttempts.provider, "digipay"),
+    )).limit(1);
+  if (!lookup?.orderId) return orderFailure("order_not_found");
+
+  const result = await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('fatemehlab:payment'), hashtext(${lookup.orderId}))`);
+    const [attempt] = await tx.select({
+      id: paymentAttempts.id,
+      orderId: paymentAttempts.orderId,
+      status: paymentAttempts.status,
+      authority: paymentAttempts.authority,
+      gatewayMessage: paymentAttempts.gatewayMessage,
+    }).from(paymentAttempts).where(and(
+      eq(paymentAttempts.requestKey, providerId),
+      eq(paymentAttempts.provider, "digipay"),
+      eq(paymentAttempts.orderId, lookup.orderId),
+    )).limit(1);
+
+    if (!attempt?.authority || !attempt.authority.startsWith("digipay:")) {
+      return { kind: "missing" as const };
+    }
+
+    const [order] = await tx.select({
+      id: orders.id,
+      status: orders.status,
+      trackingCode: orders.trackingCode,
+      paymentAuthority: orders.paymentAuthority,
+    }).from(orders).where(eq(orders.id, attempt.orderId)).limit(1);
+
+    if (!order) return { kind: "missing" as const };
+    if (isSettledOrderStatus(order.status) && order.paymentAuthority === attempt.authority) {
+      return { kind: "paid" as const, orderId: order.id, trackingCode: order.trackingCode };
+    }
+    if (order.status !== "pending" || order.paymentAuthority !== attempt.authority) {
+      return { kind: "conflict" as const, orderId: order.id };
+    }
+
+    // An empty GET is a cancellation/exit signal, not proof of failure or payment.
+    // Keep the order authority reserved and mark the attempt for reconciliation.
+    if (attempt.status !== "unknown") {
+      const previous = (() => {
+        try {
+          const parsed = JSON.parse(attempt.gatewayMessage || "{}");
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+            ? parsed as Record<string, unknown>
+            : {};
+        } catch {
+          return {};
+        }
+      })();
+      await tx.update(paymentAttempts).set({
+        status: "unknown",
+        gatewayMessage: JSON.stringify({
+          ...previous,
+          callbackOutcome: "EMPTY_GET",
+          callbackReceivedAt: new Date().toISOString(),
+          reconciliationRequired: true,
+        }),
+        lastCheckedAt: new Date(),
+        updatedAt: new Date(),
+      }).where(eq(paymentAttempts.id, attempt.id));
+      await appendOrderEvent(tx, {
+        orderId: order.id,
+        actorType: "gateway",
+        eventType: "payment.digipay_callback_empty",
+        summary: "بازگشت خالی از دیجی‌پی دریافت شد؛ وضعیت پرداخت برای تطبیق نگه داشته شد و سفارش آزاد نشد.",
+        metadata: { provider: "digipay", providerId },
+      });
+    }
+
+    return { kind: "pending" as const, orderId: order.id };
+  });
+
+  if (result.kind === "paid") return orderSuccess(result.orderId, result.trackingCode);
+  if (result.kind === "missing") return orderFailure("order_not_found");
+  if (result.kind === "conflict") return orderFailure("security_error", result.orderId);
+  return orderFailure("payment_processing", result.orderId);
+}
+
 async function handleCallback(req: Request) {
+  const requestUrl = new URL(req.url);
+  if (
+    req.method === "GET"
+    && requestUrl.searchParams.has("providerId")
+    && !requestUrl.searchParams.has("amount")
+    && !requestUrl.searchParams.has("type")
+    && !requestUrl.searchParams.has("trackingCode")
+  ) {
+    return handleEmptyGetCallback(requestUrl.searchParams.get("providerId") || "", req);
+  }
+
   let callback: CallbackValues | null;
   try {
     callback = await parseCallback(req);
@@ -257,13 +361,7 @@ async function handleCallback(req: Request) {
 
   const verifiedAmount = Number(verified.amount);
   const verifiedPaymentGateway = Number(verified.paymentGateway);
-  const expectedPaymentGateway: Partial<Record<DigipayPurchaseType, number>> = {
-    0: 0,
-    5: 4,
-    11: 3,
-    13: 4,
-  };
-  const expectedGateway = expectedPaymentGateway[callback.type];
+  const expectedGateway = expectedDigipayPaymentGateway(callback.type);
   const gatewayMatches = expectedGateway === undefined
     || verifiedPaymentGateway === expectedGateway;
   const verificationMatches =

@@ -5,6 +5,8 @@ import { rateLimit } from "@/lib/rate-limit";
 import {
   DigipayError,
   isDigipayCredentialsConfigured,
+  isDigipayBasketConfigured,
+  isDigipayPaymentsEnabled,
   testDigipayConnection,
 } from "@/lib/digipay";
 
@@ -41,14 +43,23 @@ export async function POST(req: Request) {
     }
 
     const connection = await testDigipayConnection();
+    const brandConfigurationPresent = isDigipayBasketConfigured();
+    const paymentsEnabled = isDigipayPaymentsEnabled();
+
+    const environmentMessage = connection.environment === "uat"
+      ? "ورود به محیط آزمایشی دیجی‌پی موفق بود."
+      : "ورود به محیط عملیاتی دیجی‌پی موفق بود.";
+    const readinessMessage = !brandConfigurationPresent
+      ? " نگاشت شناسه برندهای کاتالوگ UPG هنوز در تنظیمات Production ثبت نشده است؛ ساخت تیکت خرید تا تکمیل آن مسدود می‌ماند."
+      : " پیکربندی پایه شناسه برند موجود است؛ نگاشت هر کالای سفارش نیز هنگام ساخت سبد اعتبارسنجی می‌شود.";
 
     return NextResponse.json({
       success: true,
       environment: connection.environment,
       tokenValidForSeconds: connection.tokenValidForSeconds,
-      message: connection.environment === "uat"
-        ? "ورود به محیط آزمایشی دیجی‌پی موفق بود. هنوز هیچ تیکت یا پرداختی ساخته نشده است."
-        : "ورود به محیط عملیاتی دیجی‌پی موفق بود. این بررسی هیچ تیکت یا پرداختی ایجاد نکرد.",
+      brandConfigurationPresent,
+      paymentsEnabled,
+      message: environmentMessage + readinessMessage + " این آزمایش هیچ تیکت یا پرداختی ایجاد نکرد."
     });
   } catch (error) {
     const code = error instanceof DigipayError ? error.code : "DIGIPAY_CONNECTION_UNEXPECTED";

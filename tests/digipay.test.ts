@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildDigipayBasketItems,
+  buildDigipayBasketId,
+  buildDigipayDeliveryProducts,
+  expectedDigipayPaymentGateway,
   createDigipayTicket,
   deliverDigipayPurchase,
   DigipayError,
@@ -19,12 +22,10 @@ const ENV_KEYS = [
   'DIGIPAY_PASSWORD',
   'DIGIPAY_ENV',
   'DIGIPAY_PAYMENTS_ENABLED',
-  'DIGIPAY_SELLER_ID',
-  'DIGIPAY_SUPPLIER_ID',
   'DIGIPAY_DEFAULT_BRAND_ID',
+  'DIGIPAY_DEFAULT_BRAND',
   'DIGIPAY_BRAND_MAP_JSON',
-  'DIGIPAY_DEFAULT_CATEGORY_ID',
-  'DIGIPAY_CATEGORY_MAP_JSON',
+  'DIGIPAY_PRODUCT_TYPE_MAP_JSON',
   'DIGIPAY_DEFAULT_PRODUCT_TYPE',
 ] as const;
 
@@ -47,10 +48,7 @@ function withEnvironment(values: Record<string, string>, run: () => void): void 
 
 function configuredBasketEnvironment(): Record<string, string> {
   return {
-    DIGIPAY_SELLER_ID: 'seller-real-identifier',
-    DIGIPAY_SUPPLIER_ID: 'supplier-real-identifier',
-    DIGIPAY_BRAND_MAP_JSON: JSON.stringify({ 'fatemeh-brand': 'brand-778' }),
-    DIGIPAY_CATEGORY_MAP_JSON: JSON.stringify({ skincare: 'category-213' }),
+    DIGIPAY_PRODUCT_TYPE_MAP_JSON: JSON.stringify({ skincare: '2' }),
     DIGIPAY_DEFAULT_PRODUCT_TYPE: '2',
   };
 }
@@ -79,55 +77,81 @@ test('maps actual catalog identifiers into the required UPG basket structure', (
   withEnvironment(configuredBasketEnvironment(), () => {
     const basket = buildDigipayBasketItems([{
       productCode: 'FBL-SKU-001',
-      brandKey: 'Fatemeh-Brand',
+      brandKey: 'فاطمه بیوتی',
       categoryKey: 'SKINCARE',
       count: 2,
     }]);
 
     assert.deepEqual(basket, [{
-      sellerId: 'seller-real-identifier',
-      supplierId: 'supplier-real-identifier',
       productCode: 'FBL-SKU-001',
-      brand: 'brand-778',
+      brand: 'فاطمه بیوتی',
       productType: 2,
       count: 2,
-      categoryId: 'category-213',
     }]);
   });
 });
 
-test('fails closed when a product code or a real brand/category mapping is missing', () => {
+test('creates a deterministic UPG basket identifier within the 30-character limit', () => {
+  const first = buildDigipayBasketId('provider-order-001');
+  assert.equal(first, buildDigipayBasketId('provider-order-001'));
+  assert.equal(first.length, 30);
+  assert.match(first, /^fbl[a-f0-9]{27}$/);
+  assert.notEqual(first, buildDigipayBasketId('provider-order-002'));
+  assert.throws(() => buildDigipayBasketId(''), DigipayError);
+});
+
+test('builds the Delivery product list from Persian names and selected variant models', () => {
+  assert.deepEqual(buildDigipayDeliveryProducts([{
+    name: 'کرم آبرسان فاطمه بیوتی',
+    quantity: 2,
+    option1Name: 'حجم',
+    option1Value: '۵۰ میلی‌لیتر',
+    option2Name: null,
+    option2Value: null,
+  }]), ['کرم آبرسان فاطمه بیوتی — حجم: ۵۰ میلی‌لیتر']);
+
+  assert.throws(
+    () => buildDigipayDeliveryProducts([{ name: null, quantity: 1, option1Name: null, option1Value: null, option2Name: null, option2Value: null }]),
+    (error: unknown) => error instanceof DigipayError && error.code === 'DIGIPAY_DELIVERY_PRODUCT_INVALID',
+  );
+});
+
+test('maps callback purchase type to the separate UPG paymentGateway enum', () => {
+  assert.equal(expectedDigipayPaymentGateway(5), 4);
+  assert.equal(expectedDigipayPaymentGateway(11), 3);
+  assert.equal(expectedDigipayPaymentGateway(13), 10);
+  assert.equal(expectedDigipayPaymentGateway(24), undefined);
+});
+
+test('fails closed for missing basket data and preserves real product brand names', () => {
   withEnvironment(configuredBasketEnvironment(), () => {
     assert.throws(
       () => buildDigipayBasketItems([{
         productCode: '',
-        brandKey: 'Fatemeh-Brand',
+        brandKey: 'فاطمه بیوتی',
         categoryKey: 'SKINCARE',
         count: 1,
       }]),
-      (error: unknown) => error instanceof DigipayError && error.code === 'DIGIPAY_BASKET_INVALID',
+      (error: unknown) => error instanceof DigipayError && error.code === 'DIGIPAY_BASKET_PRODUCT_CODE_INVALID',
     );
 
     assert.throws(
       () => buildDigipayBasketItems([{
         productCode: 'FBL-SKU-002',
-        brandKey: 'unknown-brand',
+        brandKey: null,
         categoryKey: 'SKINCARE',
         count: 1,
       }]),
-      (error: unknown) => error instanceof DigipayError && error.code === 'DIGIPAY_BASKET_CONFIG_MISSING',
+      (error: unknown) => error instanceof DigipayError && error.code === 'DIGIPAY_BASKET_BRAND_MISSING',
     );
 
-    assert.throws(
-      () => buildDigipayBasketItems([{
-        productCode: 'FBL-SKU-003',
-        brandKey: 'unmapped-known-brand',
-        categoryKey: 'SKINCARE',
-        count: 1,
-      }]),
-      (error: unknown) => error instanceof DigipayError && error.code === 'DIGIPAY_BASKET_CONFIG_MISSING',
-      'a default brand must never silently replace a known but unmapped catalog brand',
-    );
+    const unmapped = buildDigipayBasketItems([{
+      productCode: 'FBL-SKU-003',
+      brandKey: 'Brand Without Override',
+      categoryKey: 'SKINCARE',
+      count: 1,
+    }]);
+    assert.equal(unmapped[0].brand, 'Brand Without Override');
   });
 });
 
@@ -139,6 +163,10 @@ test('allows only HTTPS DigiPay web-pay redirect URLs', () => {
   assert.equal(
     validateDigipayRedirectUrl('https://web.mydigipay.com/web-pay/tgs/ticket-456').toString(),
     'https://web.mydigipay.com/web-pay/tgs/ticket-456',
+  );
+  assert.equal(
+    validateDigipayRedirectUrl('https://www.mydigipay.com/web-pay/tgs/ticket-789').toString(),
+    'https://www.mydigipay.com/web-pay/tgs/ticket-789',
   );
 
   for (const unsafe of [
@@ -208,7 +236,8 @@ test('authenticates with Basic client credentials and submits ticket, verify and
       assert.equal(payload.amount, 12_500_000);
       assert.equal(payload.providerId, 'provider-order-001');
       assert.equal(payload.callbackUrl, 'https://preview.example/api/digipay/payment/callback');
-      assert.equal(payload.basketDetailsDto.basketId, 'provider-order-001');
+      assert.equal(payload.basketDetailsDto.basketId, buildDigipayBasketId('provider-order-001'));
+      assert.ok(payload.basketDetailsDto.basketId.length <= 30);
       assert.equal(payload.basketDetailsDto.items[0].productCode, 'FBL-SKU-001');
 
       return new Response(JSON.stringify({

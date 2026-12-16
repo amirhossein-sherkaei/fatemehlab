@@ -18,8 +18,13 @@ export default function DigipayDeliveryAction({
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  const submit = async () => {
-    if (loading || status === "delivered" || status === "unknown" || status === "delivering") return;
+  const submit = async (retryUnknown = false) => {
+    if (
+      loading
+      || status === "delivered"
+      || status === "delivering"
+      || (status === "unknown" && !retryUnknown)
+    ) return;
     setLoading(true);
     setMessage("");
     try {
@@ -27,7 +32,7 @@ export default function DigipayDeliveryAction({
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ invoiceNumber }),
+        body: JSON.stringify({ invoiceNumber, retryUnknown }),
         cache: "no-store",
       });
       const data = await response.json().catch(() => null);
@@ -53,10 +58,28 @@ export default function DigipayDeliveryAction({
     );
   }
 
-  if (status === "unknown" || status === "delivering") {
+  if (status === "delivering") {
     return (
       <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
-        نتیجه ثبت تحویل در دیجی‌پی قطعی نیست. برای جلوگیری از ارسال تکراری، دکمهٔ ثبت مجدد غیرفعال است؛ ابتدا با پشتیبانی دیجی‌پی تطبیق دهید.
+        درخواست ثبت تحویل در حال بررسی است. تا مشخص شدن نتیجه، درخواست هم‌زمان دیگری ارسال نکنید.
+      </div>
+    );
+  }
+
+  if (status === "unknown") {
+    return (
+      <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-900">
+        <p>نتیجه ارسال قبلی قطعی نیست. اطلاعات همان درخواست ذخیره شده است. طبق رفتار idempotent سرویس تحویل دیجی‌پی، ارسال مجدد با همان اطلاعات انجام می‌شود و نباید تحویل جدیدی ایجاد کند.</p>
+        <button
+          type="button"
+          onClick={() => submit(true)}
+          disabled={loading}
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2 font-bold text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? <Loader2 size={15} className="animate-spin" /> : <Truck size={15} />}
+          {loading ? "در حال تطبیق و ارسال مجدد..." : "تطبیق و ارسال مجدد امن"}
+        </button>
+        {message && <p role="status" className="text-[11px] leading-6 text-amber-900">{message}</p>}
       </div>
     );
   }
@@ -69,7 +92,7 @@ export default function DigipayDeliveryAction({
       </div>
       <button
         type="button"
-        onClick={submit}
+        onClick={() => submit(false)}
         disabled={loading}
         className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#9f205a] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#7e1747] disabled:cursor-not-allowed disabled:opacity-60"
       >

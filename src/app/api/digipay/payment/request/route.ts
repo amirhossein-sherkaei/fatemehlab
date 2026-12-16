@@ -364,7 +364,9 @@ export async function POST(req: Request) {
 
       const basketLines = await getBasketLines(reservation.orderId);
       const basketItems = buildDigipayBasketItems(basketLines);
-      const callbackUrl = new URL("/api/digipay/payment/callback", callbackBaseUrl()).toString();
+      const callback = new URL("/api/digipay/payment/callback", callbackBaseUrl());
+      callback.searchParams.set("providerId", reservation.providerId);
+      const callbackUrl = callback.toString();
 
       ticket = await createDigipayTicket({
         providerId: reservation.providerId,

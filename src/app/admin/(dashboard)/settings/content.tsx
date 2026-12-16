@@ -39,6 +39,8 @@ export default function SettingsPage() {
     message: string;
     environment?: string;
     tokenValidForSeconds?: number;
+    brandConfigurationPresent?: boolean;
+    paymentsEnabled?: boolean;
   }>({ status: 'idle', message: '' });
 
   useEffect(() => {
@@ -137,6 +139,8 @@ export default function SettingsPage() {
         message: data.message || 'احراز هویت دیجی‌پی موفق بود.',
         environment: data.environment,
         tokenValidForSeconds: Number(data.tokenValidForSeconds) || 0,
+        brandConfigurationPresent: data.brandConfigurationPresent === true,
+        paymentsEnabled: data.paymentsEnabled === true,
       });
       toast.success('اتصال احراز هویت دیجی‌پی موفق بود');
     } catch {
@@ -196,6 +200,14 @@ export default function SettingsPage() {
               <p className="mt-1 text-[10px]">
                 محیط: {digipayConnection.environment === 'uat' ? 'آزمایشی (UAT)' : 'عملیاتی'} · اعتبار تقریبی توکن: {Math.floor((digipayConnection.tokenValidForSeconds || 0) / 60)} دقیقه
               </p>
+              <div className="mt-2 flex flex-wrap gap-2 text-[10px] font-bold">
+                <span className={`rounded-full px-2 py-1 ${digipayConnection.brandConfigurationPresent ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                  {digipayConnection.brandConfigurationPresent ? 'پیکربندی پایه برند موجود است' : 'نگاشت برند UPG تکمیل نشده'}
+                </span>
+                <span className={`rounded-full px-2 py-1 ${digipayConnection.paymentsEnabled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                  {digipayConnection.paymentsEnabled ? 'پرداخت فروشگاهی فعال' : 'پرداخت فروشگاهی خاموش'}
+                </span>
+              </div>
             </div>
           </div>
         )}
