@@ -4,8 +4,6 @@ import {
   isDigipayPaymentsEnabled,
 } from "@/lib/digipay";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
 export async function GET() {
   const available = isDigipayPaymentsEnabled() && isDigipayCredentialsConfigured();
