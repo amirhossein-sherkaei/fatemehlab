@@ -3,6 +3,7 @@ import { and, eq, gt, gte, ilike, inArray, lte, or, SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { categories, products } from '@/db/schema';
 import { getProductSortOrder, PRODUCT_PAGE_SIZE, productCatalogSelection } from '@/lib/product-catalog';
+import { getHomepageCollection } from '@/lib/homepage-collections';
 
 export async function GET(req: Request) {
   try {
@@ -20,6 +21,9 @@ export async function GET(req: Request) {
     const maxPrice = maxPriceRaw !== null && Number.isFinite(Number(maxPriceRaw)) ? Math.max(0, Math.floor(Number(maxPriceRaw))) : null;
     const inStock = searchParams.get('inStock') === 'true';
     const sort = searchParams.get('sort') || 'newest';
+    const collectionKey = searchParams.get('collection') || '';
+    const offers = searchParams.get('offers') === '1';
+    const featured = searchParams.get('featured') === '1';
 
     const conditions: SQL[] = [eq(products.status, 'published')];
     if (q) {
@@ -28,6 +32,19 @@ export async function GET(req: Request) {
         ilike(products.description, `%${q}%`),
         ilike(products.brand, `%${q}%`),
       )!);
+    }
+    if (collectionKey) {
+      const selectedCollection = getHomepageCollection(collectionKey);
+      if (!selectedCollection) {
+        return NextResponse.json({ success: true, products: [], hasMore: false, page });
+      }
+      conditions.push(inArray(products.slug, [...selectedCollection.slugs]), gt(products.price, 0));
+    }
+    if (offers) {
+      conditions.push(gt(products.price, 0), gt(products.compareAtPrice, products.price), gte(products.stock, 1));
+    }
+    if (featured) {
+      conditions.push(eq(products.isFeatured, true), gt(products.price, 0));
     }
     if (categorySlug) {
       const [selectedCategory] = await db.select({ id: categories.id }).from(categories)

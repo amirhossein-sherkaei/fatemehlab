@@ -355,6 +355,167 @@
 .page :global(.fbl-signature-footer-v3__assurance) { border-color: rgba(231,195,211,.16); background: rgba(255,255,255,.025); }
 .page :global(.fbl-signature-footer-v3__bottom) { color: #bba8b2; }
 
+
+/* FBL HOMEPAGE ATELIER V1.2 — real-product collections and custom editorial art. */
+.signatureHero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  width: min(1460px, calc(100% - 48px));
+  min-height: clamp(330px, 34vw, 480px);
+  margin: clamp(12px, 1.6vw, 22px) auto 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.92);
+  border-radius: clamp(20px, 2.4vw, 32px);
+  color: #fff8fb;
+  background-color: #4a2638;
+  background-image:
+    linear-gradient(270deg, rgba(47,20,35,.90) 0%, rgba(65,30,47,.76) 34%, rgba(68,31,49,.12) 69%, rgba(68,31,49,0) 100%),
+    url('/images/homepage/fbl-homepage-signature.webp');
+  background-position: center center;
+  background-size: cover;
+  box-shadow: 0 22px 54px rgba(77,31,52,.17), 0 3px 9px rgba(77,31,52,.07);
+}
+.signatureHero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at 92% 8%, rgba(228,151,183,.22), transparent 33%);
+}
+.signatureHeroContent {
+  width: min(52%, 625px);
+  margin-inline-end: auto;
+  padding: clamp(25px, 4vw, 58px);
+  text-align: right;
+}
+.signatureEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #f5c5d9;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.signatureEyebrow i { width: 23px; height: 2px; border-radius: 9px; background: #e7a9c5; }
+.signatureHeroContent h1 {
+  margin: 15px 0 9px;
+  color: #fff8fb;
+  font-size: clamp(28px, 3.4vw, 48px);
+  font-weight: 950;
+  line-height: 1.55;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.signatureHeroContent p {
+  max-width: 510px;
+  margin: 0;
+  color: rgba(255,245,249,.88);
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 550;
+  line-height: 2.15;
+}
+.signatureActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 23px; }
+.signaturePrimary, .signatureSecondary {
+  display: inline-flex;
+  min-height: 45px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 19px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.signaturePrimary {
+  border: 1px solid rgba(255,255,255,.8);
+  color: #4d1f39;
+  background: linear-gradient(135deg,#fff1f6,#eeb5ce);
+  box-shadow: 0 8px 23px rgba(18,9,15,.20), inset 0 1px 0 #fff;
+}
+.signatureSecondary { border: 1px solid rgba(255,239,247,.40); color: #fff8fb; background: rgba(255,255,255,.10); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.signaturePrimary:hover, .signatureSecondary:hover { transform: translateY(-2px); }
+.signaturePrimary:hover { box-shadow: 0 12px 26px rgba(18,9,15,.26); }
+.signatureSecondary:hover { background: rgba(255,255,255,.18); }
+.signatureMeta { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 21px; color: rgba(255,240,247,.83); font-size: 10px; font-weight: 750; }
+.signatureMeta span { display: inline-flex; align-items: center; gap: 7px; }
+.signatureMeta svg { color: #f4bdd4; }
+.signatureStamp {
+  position: absolute;
+  left: 22px;
+  right: auto;
+  bottom: 20px;
+  display: flex;
+  min-width: 82px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 11px 9px;
+  border: 1px solid rgba(255,255,255,.40);
+  border-radius: 18px;
+  color: rgba(255,248,251,.92);
+  background: rgba(58,26,43,.35);
+  box-shadow: 0 8px 24px rgba(27,11,20,.14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+.signatureStamp svg { color: #f1bad0; margin-bottom: 4px; }
+.signatureStamp b { color: #f4c6d9; font-size: 9px; }
+
+.collectionSection, .adminCampaign { width: min(1370px, calc(100% - 48px)); margin: clamp(27px, 3.4vw, 44px) auto 0; }
+.sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+.sectionHeading h2 { margin: 4px 0 0; color: #35212d; font-size: clamp(20px, 2.15vw, 28px); font-weight: 950; line-height: 1.55; }
+.sectionHeading p { margin: 4px 0 0; color: #897481; font-size: 11px; line-height: 1.9; }
+.sectionEyebrow { color: #aa5a7b; font-size: 9px; font-weight: 950; letter-spacing: .16em; }
+.sectionAll { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid rgba(190,117,151,.3); border-radius: 999px; color: #9c2458; background: rgba(255,255,255,.86); font-size: 10px; font-weight: 900; text-decoration: none; transition: background .2s ease, transform .2s ease; }
+.sectionAll:hover { transform: translateY(-2px); background: #fff; }
+.collectionGrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 13px; }
+.collectionCard {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 186px;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid rgba(225,193,208,.78);
+  border-radius: 21px;
+  color: #382631;
+  background: linear-gradient(140deg,#fff 0%,#fff5f9 52%,#f4e3eb 100%);
+  box-shadow: 0 9px 27px rgba(106,45,73,.065), inset 0 1px 0 #fff;
+  text-decoration: none;
+  transition: transform .23s ease, box-shadow .23s ease, border-color .23s ease;
+}
+.collectionCard:hover { transform: translateY(-4px); border-color: #d49ab5; box-shadow: 0 17px 33px rgba(106,45,73,.12); }
+.collectionCopy { position: relative; z-index: 2; display: flex; width: 64%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 16px 15px 15px 3px; }
+.collectionIndex { color: #ad6d88; font-size: 8px; font-weight: 950; letter-spacing: .12em; }
+.collectionIcon { display: grid; width: 35px; height: 35px; place-items: center; margin: 2px 0; border: 1px solid rgba(191,105,144,.25); border-radius: 12px; color: #a92c66; background: rgba(255,255,255,.79); box-shadow: 0 4px 12px rgba(124,48,81,.06); }
+.collectionCopy strong { color: #3d2833; font-size: 14px; font-weight: 950; line-height: 1.6; }
+.collectionCopy small { min-height: 35px; color: #806b77; font-size: 9px; font-weight: 600; line-height: 1.9; }
+.collectionCount { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: #a32760; font-size: 9px; font-weight: 900; }
+.collectionVisual { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; display: block; width: 43%; overflow: hidden; background: radial-gradient(circle at 45% 45%,#fff 0%,#f6e5ec 75%); }
+.collectionVisual::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg,rgba(255,248,251,0) 46%,rgba(255,247,250,.72) 100%); pointer-events: none; }
+.collectionVisual img { object-fit: contain; object-position: center; padding: 8px; transition: transform .35s ease; }
+.collectionCard:hover .collectionVisual img { transform: scale(1.055) rotate(-1deg); }
+.trustGrid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; margin: 23px auto 0; }
+.trustLink { display: grid; grid-template-columns: 39px minmax(0,1fr); grid-template-rows: auto auto; align-items: center; column-gap: 10px; padding: 12px 13px; border: 1px solid rgba(225,193,208,.62); border-radius: 16px; color: #45313c; background: rgba(255,255,255,.78); box-shadow: 0 6px 19px rgba(106,45,73,.04); text-decoration: none; transition: transform .2s ease, border-color .2s ease; }
+.trustLink:hover { transform: translateY(-2px); border-color: #d6a2b9; }
+.trustLink > span { display: grid; width: 37px; height: 37px; grid-row: span 2; place-items: center; border: 1px solid #f0d7e3; border-radius: 13px; color: #ae326c; background: #fff3f8; }
+.trustLink b { align-self: end; color: #4a3440; font-size: 10px; font-weight: 900; }
+.trustLink small { align-self: start; color: #967f8b; font-size: 8px; line-height: 1.6; }
+.adminCampaign { margin-top: clamp(28px,3.8vw,48px); }
+.adminCampaign :global(.fbl-home-banner-v24) { width: 100%; margin: 0; padding: 0; }
+.adminCampaign :global(.fbl-home-banner-v24__stage) { height: clamp(160px, 19vw, 252px) !important; min-height: 0 !important; max-height: 252px; border-radius: 20px; }
+.adminCampaign :global(.fbl-home-banner-v24__controlbar) { right: 12px; bottom: 10px; left: 12px; }
+.adminCampaign :global(.fbl-home-banner-v24__image) { object-position: center 48%; }
+
 @media (max-width: 1024px) {
   .referenceCategoryStrip, .campaignSection { width: calc(100% - 34px); }
   .main :global(.fbl-home-banner-v24__stage) { height: clamp(280px, 44vw, 420px) !important; }
@@ -409,6 +570,72 @@
   .promoCard { aspect-ratio: 1.38 / 1; }
   .main :global(.fbl-home-banner-v24__title) { font-size: 16px; }
   .main :global(.fbl-luxe-shelf .fl-section-title) { font-size: 16px; }
+}
+
+@media (max-width: 1024px) {
+  .collectionSection, .adminCampaign { width: calc(100% - 34px); }
+  .collectionGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .collectionCard { min-height: 168px; }
+  .trustGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .signatureHero {
+    display: block;
+    width: calc(100% - 20px);
+    min-height: 0;
+    margin-top: 10px;
+    padding: 21px 17px 205px;
+    border-radius: 19px;
+    background-color: #48263a;
+    background-image:
+      linear-gradient(180deg,rgba(50,22,39,.93) 0%,rgba(50,22,39,.82) 48%,rgba(50,22,39,.12) 100%),
+      url('/images/homepage/fbl-homepage-signature-mobile.webp');
+    background-position: center, center bottom;
+    background-size: cover, 100% auto;
+    background-repeat: no-repeat;
+  }
+  .signatureHeroContent { width: 100%; padding: 0; }
+  .signatureEyebrow { font-size: 8px; gap: 7px; }
+  .signatureHeroContent h1 { margin: 9px 0 6px; font-size: clamp(23px,6.6vw,29px); line-height: 1.55; }
+  .signatureHeroContent p { max-width: 100%; font-size: 10px; line-height: 1.9; }
+  .signatureActions { gap: 7px; margin-top: 13px; }
+  .signaturePrimary, .signatureSecondary { min-height: 38px; padding-inline: 12px; font-size: 9px; }
+  .signatureMeta { gap: 9px; margin-top: 12px; font-size: 8px; }
+  .signatureStamp { left: 9px; right: auto; bottom: 9px; min-width: 58px; gap: 1px; padding: 6px; border-radius: 11px; font-size: 6px; }
+  .signatureStamp svg { width: 14px; height: 14px; margin-bottom: 1px; }
+  .signatureStamp b { font-size: 7px; }
+  .collectionSection, .adminCampaign { width: calc(100% - 20px); margin-top: 23px; }
+  .sectionHeading { align-items: flex-end; gap: 8px; margin-bottom: 11px; }
+  .sectionHeading h2 { font-size: 18px; }
+  .sectionHeading p { max-width: 245px; font-size: 9px; }
+  .sectionEyebrow { font-size: 8px; }
+  .sectionAll { padding: 7px 9px; gap: 4px; font-size: 8px; }
+  .collectionGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .collectionCard { min-height: 150px; border-radius: 15px; }
+  .collectionCopy { width: 72%; gap: 3px; padding: 10px 9px 9px 0; }
+  .collectionIndex { font-size: 6.5px; }
+  .collectionIcon { width: 29px; height: 29px; margin: 2px 0; border-radius: 10px; }
+  .collectionIcon svg { width: 16px; height: 16px; }
+  .collectionCopy strong { font-size: 11px; }
+  .collectionCopy small { min-height: 29px; font-size: 7.5px; line-height: 1.7; }
+  .collectionCount { margin-top: 2px; font-size: 7.5px; }
+  .collectionVisual { width: 43%; }
+  .collectionVisual img { padding: 3px; }
+  .trustGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 14px 10px 0; }
+  .trustLink { grid-template-columns: 31px minmax(0,1fr); column-gap: 7px; padding: 9px 8px; border-radius: 12px; }
+  .trustLink > span { width: 30px; height: 30px; border-radius: 10px; }
+  .trustLink > span svg { width: 15px; height: 15px; }
+  .trustLink b { font-size: 8.5px; }
+  .trustLink small { font-size: 7px; }
+  .adminCampaign :global(.fbl-home-banner-v24__stage) { height: 145px !important; border-radius: 14px; }
+  .adminCampaign :global(.fbl-home-banner-v24__controlbar) { right: 7px; bottom: 7px; left: 7px; min-height: 27px; }
+}
+@media (max-width: 380px) {
+  .signatureHero { padding-inline: 13px; padding-top: 17px; padding-bottom: 185px; }
+  .signatureHeroContent h1 { font-size: 21px; }
+  .collectionCard { min-height: 142px; }
+  .collectionCopy strong { font-size: 10px; }
+  .sectionHeading p { max-width: 195px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

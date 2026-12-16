@@ -10,6 +10,7 @@ import Footer from '@/components/storefront/Footer';
 import AdvancedFilters from '@/components/storefront/AdvancedFilters';
 import LoadMoreProducts from '@/components/storefront/LoadMoreProducts';
 import { ArrowLeft, ArrowUpLeft, CheckCircle2, Search, SlidersHorizontal } from 'lucide-react';
+import { HOMEPAGE_COLLECTIONS, getHomepageCollection } from '@/lib/homepage-collections';
 
 export const metadata: Metadata = {
   title: 'محصولات آرایشی و بهداشتی',
@@ -28,6 +29,9 @@ type ProductSearchParams = {
   maxPrice?: string;
   inStock?: string;
   sort?: string;
+  collection?: string;
+  offers?: string;
+  featured?: string;
 };
 
 export default async function ProductsPage({
@@ -45,6 +49,9 @@ export default async function ProductsPage({
     maxPrice,
     inStock,
     sort = 'newest',
+    collection = '',
+    offers = '',
+    featured = '',
   } = params;
 
   const searchTerm = q.trim().slice(0, 120);
@@ -57,14 +64,21 @@ export default async function ProductsPage({
       .groupBy(products.skinType).orderBy(asc(products.skinType)),
     db.select({ maxPrice: max(products.price) }).from(products)
       .where(and(eq(products.status, 'published'), gt(products.price, 0))),
-    db.select().from(categories).orderBy(asc(categories.name)),
+    db.select({ id: categories.id, name: categories.name, slug: categories.slug })
+      .from(categories)
+      .innerJoin(products, eq(categories.id, products.categoryId))
+      .where(and(eq(products.status, 'published'), gt(products.price, 0)))
+      .groupBy(categories.id, categories.name, categories.slug)
+      .orderBy(asc(categories.name)),
   ]);
 
   const uniqueBrands = brandRows.map((row) => row.brand).filter((value): value is string => Boolean(value?.trim()));
   const uniqueSkinTypes = skinTypeRows.map((row) => row.skinType).filter((value): value is string => Boolean(value?.trim()));
   const highestPrice = Math.max(Number(priceRows[0]?.maxPrice ?? 0), 5_000_000);
   const selectedCategory = categoryRows.find((item) => item.slug === category);
+  const selectedCollection = collection ? getHomepageCollection(collection) : undefined;
   const invalidCategory = Boolean(category && !selectedCategory);
+  const invalidCollection = Boolean(collection && !selectedCollection);
 
   const conditions: SQL[] = [eq(products.status, 'published')];
   if (searchTerm) {
@@ -75,6 +89,13 @@ export default async function ProductsPage({
     )!);
   }
   if (selectedCategory) conditions.push(eq(products.categoryId, selectedCategory.id));
+  if (selectedCollection) conditions.push(inArray(products.slug, [...selectedCollection.slugs]), gt(products.price, 0));
+  if (offers === '1') {
+    conditions.push(gt(products.price, 0), gt(products.compareAtPrice, products.price), gte(products.stock, 1));
+  }
+  if (featured === '1') {
+    conditions.push(eq(products.isFeatured, true), gt(products.price, 0));
+  }
 
   const brandList = brands.split(',').map((value) => value.trim()).filter(Boolean);
   if (brandList.length > 0) conditions.push(inArray(products.brand, brandList));
@@ -92,7 +113,7 @@ export default async function ProductsPage({
 
   let dbProducts: any[] = [];
   let totalResults = 0;
-  if (!invalidCategory) {
+  if (!invalidCategory && !invalidCollection) {
     const [countRows, productRows] = await Promise.all([
       db.select({ total: count() }).from(products).where(and(...conditions)),
       db.select(productCatalogSelection).from(products).where(and(...conditions))
@@ -185,6 +206,9 @@ export default async function ProductsPage({
               <input id="fbl-product-search" type="search" name="q" defaultValue={searchTerm}
                 placeholder="نام محصول یا برند..." autoComplete="off" />
               {category && <input type="hidden" name="category" value={category} />}
+              {collection && <input type="hidden" name="collection" value={collection} />}
+              {offers && <input type="hidden" name="offers" value={offers} />}
+              {featured && <input type="hidden" name="featured" value={featured} />}
               {brands && <input type="hidden" name="brands" value={brands} />}
               {skinTypes && <input type="hidden" name="skinTypes" value={skinTypes} />}
               {minPrice && <input type="hidden" name="minPrice" value={minPrice} />}
@@ -201,6 +225,16 @@ export default async function ProductsPage({
             <div><span className="fbl-catalog-discovery-points__icon"><CheckCircle2 size={16} aria-hidden="true" /></span><span><strong>انتخاب آگاهانه</strong><small>بررسی موجودی و جزئیات</small></span></div>
           </div>
 
+          <nav className="container-custom mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-[#ead4df] bg-white/80 p-3 shadow-[0_6px_20px_rgba(106,45,73,.04)]" aria-label="مجموعه‌های واقعی فروشگاه">
+            <span className="ml-1 text-[10px] font-black text-[#815b6d]">مجموعه‌های فروشگاه</span>
+            <Link href="/products" className={`rounded-full border px-3 py-2 text-[10px] font-extrabold transition-colors ${!collection ? 'border-[#a92c66] bg-[#a92c66] text-white' : 'border-[#ecd8e2] bg-[#fff8fb] text-[#775565] hover:border-[#c77c9e]'}`}>همه</Link>
+            {HOMEPAGE_COLLECTIONS.map((item) => (
+              <Link key={item.key} href={`/products?collection=${item.key}`} className={`rounded-full border px-3 py-2 text-[10px] font-extrabold transition-colors ${collection === item.key ? 'border-[#a92c66] bg-[#a92c66] text-white' : 'border-[#ecd8e2] bg-[#fff8fb] text-[#775565] hover:border-[#c77c9e]'}`}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
           {categoryRows.length > 0 && (
             <nav className="fbl-catalog-category-rail fbl-catalog-category-rail--v261" aria-label="دسته‌بندی سریع محصولات">
               <span className="fbl-catalog-category-rail__label">دسته‌بندی‌ها</span>
@@ -216,8 +250,8 @@ export default async function ProductsPage({
           <div className="fbl-catalog-results-heading fbl-catalog-results-heading--v27" aria-live="polite">
             <div>
               <span className="fbl-catalog-overline">THE BEAUTY EDIT</span>
-              <h2>{selectedCategory?.name || (searchTerm ? `نتایج جست‌وجوی «${searchTerm}»` : 'همهٔ محصولات')}</h2>
-              <p>محصولات را مقایسه کن و جزئیات هر انتخاب را پیش از خرید ببین.</p>
+              <h2>{selectedCategory?.name || selectedCollection?.label || (offers === '1' ? 'پیشنهادهای تخفیف‌دار' : featured === '1' ? 'محصولات منتخب فروشگاه' : searchTerm ? `نتایج جست‌وجوی «${searchTerm}»` : 'همهٔ محصولات')}</h2>
+              <p>{selectedCollection?.description || (offers === '1' ? 'محصولات دارای قیمت قبلی و قیمت فروش ثبت‌شده و موجودی قابل سفارش.' : featured === '1' ? 'محصولاتی که در پنل مدیریت به‌عنوان منتخب مشخص شده‌اند.' : 'محصولات را مقایسه کن و جزئیات هر انتخاب را پیش از خرید ببین.')}</p>
             </div>
             <div className="fbl-catalog-results-heading__count">
               <strong>{totalResults.toLocaleString('fa-IR')}</strong>

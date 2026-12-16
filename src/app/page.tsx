@@ -15,9 +15,8 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 import Link from 'next/link';
-import Image from 'next/image';
 import styles from './home-page.module.css';
-import { ArrowLeft, ArrowUpLeft, BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft, BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Wind, Leaf, type LucideIcon } from 'lucide-react';
 import Header from '@/components/storefront/Header';
 import HomeBannerCarousel from '@/components/storefront/HomeBannerCarousel';
 import homeBanners from '@/data/home-banners.json';
@@ -26,22 +25,12 @@ import RecentlyViewed from '@/components/storefront/RecentlyViewed';
 import HomeProductShelf from '@/components/storefront/HomeProductShelf';
 import SafeImage from '@/components/product/SafeImage';
 import { getCachedPublishedProducts } from '@/lib/products';
-import { formatToman } from '@/lib/currency';
 import { getPublicProductDescription, getPublicProductImage } from '@/lib/product-content';
 import { db } from '@/lib/db';
-import { categories, siteSettings, orderItems, orders } from '@/db/schema';
+import { siteSettings, orderItems, orders } from '@/db/schema';
 import { desc, eq, inArray, sql } from 'drizzle-orm';
+import { HOMEPAGE_COLLECTIONS } from '@/lib/homepage-collections';
 export const instant = false;
-
-const getCategoryIcon = (slug: string) => {
-  const s = slug.toLowerCase();
-  if (s.includes('skin') || s.includes('care') || s.includes('پوست')) return Droplets;
-  if (s.includes('makeup') || s.includes('آرایش')) return Sparkles;
-  if (s.includes('hair') || s.includes('مو')) return Wind;
-  if (s.includes('perfume') || s.includes('عطر')) return Flame;
-  if (s.includes('body') || s.includes('بدن')) return Heart;
-  return Star;
-};
 
 const jsonLdHomeFaq = {
   "@context": "https://schema.org",
@@ -71,17 +60,18 @@ export default async function Home() {
     })
     .slice(0, 8);
 
-  const dbCategories = await db.select().from(categories).orderBy(desc(categories.createdAt)).limit(24);
-  const categoryCounts = new Map<string, number>();
-  for (const product of dbProducts) {
-    if (product.categoryId) {
-      categoryCounts.set(product.categoryId, (categoryCounts.get(product.categoryId) ?? 0) + 1);
-    }
-  }
-  const categoriesWithProducts = dbCategories
-    .map((category) => ({ ...category, productCount: categoryCounts.get(category.id) ?? 0 }))
-    .filter((category) => category.productCount > 0)
-    .slice(0, 6);
+  // Collections are derived from real published products, not categoryId. Existing rows currently
+  // have null categoryId, so this creates useful, truthful navigation without touching the database.
+  const homepageCollections = HOMEPAGE_COLLECTIONS.map((collection) => {
+    const collectionProducts = dbProducts.filter((product) =>
+      product.price > 0 && collection.slugs.some((slug) => slug === product.slug)
+    );
+    const representative = collectionProducts.find((product) => product.stock > 0 && product.mainImage)
+      ?? collectionProducts.find((product) => product.mainImage)
+      ?? collectionProducts[0];
+    return { ...collection, products: collectionProducts, representative };
+  }).filter((collection) => collection.products.length > 0 && Boolean(collection.representative));
+  const visibleProductCount = dbProducts.filter((product) => product.price > 0).length;
 
   // رتبه‌بندی پرفروش‌ها فقط بر اساس سفارش‌هایی که پرداختشان تأیید شده است.
   let bestSellerRows: Array<{ productId: string; totalSold: number }> = [];
@@ -93,7 +83,7 @@ export default async function Home() {
       })
       .from(orderItems)
       .innerJoin(orders, eq(orderItems.orderId, orders.id))
-      .where(inArray(orders.status, ['paid', 'processing', 'shipped', 'delivered']))
+      .where(inArray(orders.status, ['paid', 'processing', 'delivered']))
       .groupBy(orderItems.productId)
       .orderBy(desc(sql`sum(${orderItems.quantity})`))
       .limit(12);
@@ -131,11 +121,20 @@ export default async function Home() {
   type ManagedBanner = { id: string; image: string; mobileImage?: string; alt: string; href?: string; active?: boolean; order?: number; objectPosition?: string };
   type ManagedBannerConfig = { slides?: ManagedBanner[]; autoPlay?: boolean; intervalMs?: number };
   const managedBannerConfig = homeBannerSetting?.value as ManagedBannerConfig | null | undefined;
-  const homeBannerSlides: ManagedBanner[] = Array.isArray(managedBannerConfig?.slides)
+  const bannerCollectionTargets = HOMEPAGE_COLLECTIONS.map((collection) => `/products?collection=${collection.key}`);
+  const rawHomeBannerSlides: ManagedBanner[] = Array.isArray(managedBannerConfig?.slides)
     ? managedBannerConfig.slides
         .filter((slide) => slide && slide.active !== false && typeof slide.image === 'string' && typeof slide.id === 'string')
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     : (homeBanners as ManagedBanner[]);
+  const homeBannerSlides: ManagedBanner[] = rawHomeBannerSlides.map((slide, index) => {
+    const configuredHref = typeof slide.href === 'string' ? slide.href.trim() : '';
+    const hasSpecificDestination = configuredHref !== '' && configuredHref !== '/products' && configuredHref !== '/products/';
+    return {
+      ...slide,
+      href: hasSpecificDestination ? configuredHref : bannerCollectionTargets[index % bannerCollectionTargets.length],
+    };
+  });
   const homeBannerInterval = typeof managedBannerConfig?.intervalMs === 'number' ? managedBannerConfig.intervalMs : 5600;
   const homeBannerAutoPlay = managedBannerConfig?.autoPlay !== false;
   // هر محصول فقط در یک ویترین صفحه اصلی نمایش داده شود.
@@ -159,126 +158,59 @@ export default async function Home() {
       <Header />
       <main className={`${styles.main} flex-1 relative z-10`}>
 
-        {homeBannerSlides.length > 0 ? (
-          <>
-            <HomeBannerCarousel slides={homeBannerSlides} interval={homeBannerInterval} autoPlay={homeBannerAutoPlay} />
-            <section className="fbl-home-banner-v24__intro container-custom px-4" aria-labelledby="fbl-home-banner-v24-title">
-              <div className="fbl-home-banner-v24__intro-inner">
-                <div className="fbl-home-banner-v24__intro-heading">
-                  <span className="fbl-home-banner-v24__eyebrow"><i aria-hidden="true" /> فاطمه بیوتی لند | زیبایی و مراقبت</span>
-                  <h1 id="fbl-home-banner-v24-title" className="fbl-home-banner-v24__title">
-                    فروشگاه آنلاین محصولات آرایشی و بهداشتی
-                  </h1>
-                </div>
-                <p className="fbl-home-banner-v24__description">
-                  در فاطمه بیوتی لند می‌توانید محصولات آرایشی و مراقبت پوست و مو را بررسی کنید و با مشاهده مشخصات و قیمت، انتخاب آگاهانه‌تری داشته باشید.
-                </p>
-              </div>
-            </section>
-          </>
-      ) : (
-<section className="fl-home-hero">
-          <div className="container-custom fl-hero-grid">
-            <div className="fl-hero-copy-wrap">
-              <span className="fl-eyebrow"><span className="fl-eyebrow-dot" />FATEMEH BEAUTY LAND / BEAUTY & CARE</span>
-              <h1 className="fl-hero-title">زیبایی، با <span>انتخابی آگاهانه.</span></h1>
-              <p className="fl-hero-copy">محصولات آرایشی و مراقبتی را با آرامش بررسی کنید؛ مشخصات، تصاویر، قیمت و وضعیت موجودی هر محصول در صفحه اختصاصی آن قرار می‌گیرد.</p>
-              <div className="fl-hero-actions">
-                <Link href="/products" className="btn-primary">مشاهده محصولات <ArrowLeft size={16} /></Link>
-                <Link href="/about" className="btn-secondary">آشنایی با ما</Link>
-              </div>
-              <div className="fl-hero-meta">
-                <span><BadgeCheck size={14} /> مشخصات محصول</span>
-                <span><Search size={14} /> جست‌وجوی آسان</span>
-                <span><PackageCheck size={14} /> رهگیری سفارش</span>
-              </div>
+        <section className={styles.signatureHero} aria-labelledby="fbl-signature-title">
+          <div className={styles.signatureHeroContent}>
+            <span className={styles.signatureEyebrow}><i aria-hidden="true" /> FATEMEH BEAUTY LAND / BEAUTY & CARE</span>
+            <h1 id="fbl-signature-title">زیبایی، در انتخاب آگاهانه معنا پیدا می‌کند.</h1>
+            <p>از مراقبت مو و پوست تا آرایش صورت؛ محصولات منتشرشده را همراه با تصویر، مشخصات، قیمت و موجودی بررسی کنید.</p>
+            <div className={styles.signatureActions}>
+              <Link href="/products" className={styles.signaturePrimary}>مشاهده همه محصولات <ArrowLeft size={17} aria-hidden="true" /></Link>
+              <Link href="/faq" className={styles.signatureSecondary}>راهنمای خرید <ArrowUpLeft size={16} aria-hidden="true" /></Link>
             </div>
-            <div className="fl-hero-art" aria-label="هویت بصری">
-              <div className="fl-hero-art-top"><span>FATEMEH BEAUTY LAND</span><span>BEAUTY · CARE</span></div>
-              <div className="fl-orbit" aria-hidden="true" />
-              <div className="fl-hero-art-mark">
-                <SafeImage src="/logo.png" alt="لوگوی فاطمه بیوتی لند" width={174} height={174} priority />
-              </div>
-              <div className="fl-hero-art-caption">
-                <div><strong>فاطمه بیوتی لند</strong><br /><span>زیبایی در جزئیات انتخاب</span></div>
-                <Sparkles size={19} color="#c61d70" strokeWidth={1.5} />
-              </div>
+            <div className={styles.signatureMeta}>
+              <span><PackageCheck size={15} aria-hidden="true" /> {visibleProductCount.toLocaleString('fa-IR')} محصول منتشرشده</span>
+              <span><BadgeCheck size={15} aria-hidden="true" /> مشخصات و قیمت ثبت‌شده</span>
             </div>
           </div>
-        </section>
-        )}
-
-                <section className={styles.referenceCategoryStrip} aria-label="دسته‌بندی سریع محصولات">
-          {[
-            { label: "همه محصولات", query: "", image: "/images/homepage/reference-category-all-categories.webp" },
-            { label: "ماسک و مراقبت", query: "ماسک", image: "/images/homepage/reference-category-mask-care.webp" },
-            { label: "آرایش صورت", query: "پنکیک", image: "/images/homepage/reference-category-makeup-palette.webp" },
-            { label: "مراقبت مو", query: "مو", image: "/images/homepage/reference-category-haircare.webp" },
-            { label: "مراقبت پوست", query: "پوست", image: "/images/homepage/reference-category-skincare.webp" },
-            { label: "آرایش و برس", query: "آرایش", image: "/images/homepage/reference-category-makeup-brushes.webp" },
-            { label: "عطر و ادکلن", query: "عطر", image: "/images/homepage/reference-category-fragrance.webp" },
-            { label: "پک‌های ویژه", query: "پک", image: "/images/homepage/reference-category-gift.webp" },
-          ].map((category) => (
-            <Link
-              key={category.label}
-              href={category.query ? `/products?q=${encodeURIComponent(category.query)}` : "/products"}
-              className={styles.referenceCategoryCard}
-              aria-label={`مشاهده محصولات: ${category.label}`}
-            >
-              <span className={styles.referenceCategoryIcon}>
-                <Image src={category.image} alt="" width={156} height={156} sizes="(max-width: 680px) 62px, 78px" />
-              </span>
-              <span className={styles.referenceCategoryTitle}>{category.label}</span>
-            </Link>
-          ))}
-        </section>
-        <section className={styles.campaignSection} aria-label="پیشنهادهای منتخب فروشگاه">
-          <div className={styles.promoGrid}>
-            <Link href={homeBannerSlides[0]?.href || "/products"} className={`${styles.promoCard} ${styles.promoCardPink}`} aria-label="مشاهده پیشنهادهای ویژه">
-              <span className={styles.srOnly}>مشاهده پیشنهادهای ویژه</span>
-            </Link>
-            <Link href={homeBannerSlides[1]?.href || "/products"} className={`${styles.promoCard} ${styles.promoCardNatural}`} aria-label="مشاهده محصولات مراقبت و زیبایی">
-              <span className={styles.srOnly}>مشاهده محصولات مراقبت و زیبایی</span>
-            </Link>
-          </div>
-        </section>
-<section className="container-custom">
-          <div className="fl-feature-strip">
-            <div className="fl-feature"><span className="fl-feature-icon"><BookOpenText size={16} /></span><span>اطلاعات ثبت‌شده محصول</span></div>
-            <div className="fl-feature"><span className="fl-feature-icon"><Search size={16} /></span><span>بررسی و مقایسه آسان</span></div>
-            <div className="fl-feature"><span className="fl-feature-icon"><PackageCheck size={16} /></span><span>دسترسی به رهگیری سفارش</span></div>
-          </div>
+          <div className={styles.signatureStamp} aria-hidden="true"><Sparkles size={19} /><span>CARE</span><b>BEAUTY</b><span>YOU</span></div>
         </section>
 
-        {categoriesWithProducts.length > 0 && (
-          <section className="container-custom fl-section fl-home-categories" aria-labelledby="home-categories-title">
-            <div className="fl-section-head">
+        {homepageCollections.length > 0 && (
+          <section className={styles.collectionSection} aria-labelledby="fbl-collection-title">
+            <div className={styles.sectionHeading}>
               <div>
-                <span className="fl-section-kicker">SHOP BY CATEGORY</span>
-                <h2 className="fl-section-title" id="home-categories-title">از کجا شروع کنیم؟</h2>
-                <p className="fl-section-note">دسته‌بندی موردنظرتان را انتخاب کنید و محصولات مرتبط را ببینید.</p>
+                <span className={styles.sectionEyebrow}>SHOP BY ROUTINE</span>
+                <h2 id="fbl-collection-title">از کدام بخش شروع کنیم؟</h2>
+                <p>هر مجموعه فقط محصولاتی را نشان می‌دهد که همین حالا در فروشگاه منتشر شده‌اند.</p>
               </div>
-              <Link href="/products" className="fl-text-link">
-                همه دسته‌ها
-                <ArrowUpLeft size={15} aria-hidden="true" />
-              </Link>
+              <Link href="/products" className={styles.sectionAll}>همه محصولات <ArrowLeft size={15} aria-hidden="true" /></Link>
             </div>
-
-            <div className="fl-home-category-grid">
-              {categoriesWithProducts.map((category, index) => {
-                const Icon = getCategoryIcon(category.slug);
+            <div className={styles.collectionGrid}>
+              {homepageCollections.map((collection, index) => {
+                const Icon: LucideIcon = collection.icon === 'hair'
+                  ? Wind
+                  : collection.icon === 'skin'
+                    ? Droplets
+                    : collection.icon === 'cleansing'
+                      ? Leaf
+                      : Sparkles;
+                const representative = collection.representative!;
                 return (
-                  <Link
-                    key={category.id}
-                    href={`/products?category=${encodeURIComponent(category.slug)}`}
-                    className="fl-home-category-card"
-                  >
-                    <span className="fl-home-category-index">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="fl-home-category-icon"><Icon size={23} strokeWidth={1.65} /></span>
-                    <span className="fl-home-category-title">{category.name}</span>
-                    <span className="fl-home-category-bottom">
-                      <span>{category.productCount.toLocaleString('fa-IR')} محصول</span>
-                      <ArrowLeft size={14} aria-hidden="true" />
+                  <Link key={collection.key} href={`/products?collection=${collection.key}`} className={styles.collectionCard}>
+                    <div className={styles.collectionCopy}>
+                      <span className={styles.collectionIndex}>{String(index + 1).padStart(2, '0')} / {collection.eyebrow}</span>
+                      <span className={styles.collectionIcon}><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
+                      <strong>{collection.label}</strong>
+                      <small>{collection.description}</small>
+                      <span className={styles.collectionCount}>{collection.products.length.toLocaleString('fa-IR')} محصول <ArrowLeft size={13} aria-hidden="true" /></span>
+                    </div>
+                    <span className={styles.collectionVisual}>
+                      <SafeImage
+                        src={getPublicProductImage(representative.mainImage)}
+                        alt={representative.name}
+                        fill
+                        sizes="(max-width: 680px) 42vw, 22vw"
+                      />
                     </span>
                   </Link>
                 );
@@ -286,6 +218,29 @@ export default async function Home() {
             </div>
           </section>
         )}
+
+        <section className="container-custom">
+          <div className={styles.trustGrid} aria-label="راهنمای خدمات فروشگاه">
+            <Link href="/faq" className={styles.trustLink}><span><BookOpenText size={18} /></span><b>راهنمای خرید</b><small>پاسخ پرسش‌های شما</small></Link>
+            <Link href="/policies/shipping" className={styles.trustLink}><span><PackageCheck size={18} /></span><b>روش‌های ارسال</b><small>اطلاعات ارسال سفارش</small></Link>
+            <Link href="/policies/returns" className={styles.trustLink}><span><BadgeCheck size={18} /></span><b>شرایط مرجوعی</b><small>قوانین بازگشت کالا</small></Link>
+            <Link href="/track" className={styles.trustLink}><span><Search size={18} /></span><b>پیگیری سفارش</b><small>وضعیت سفارش ثبت‌شده</small></Link>
+          </div>
+        </section>
+
+        {homeBannerSlides.length > 0 && (
+          <section className={styles.adminCampaign} aria-labelledby="fbl-admin-campaign-title">
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.sectionEyebrow}>FROM THE STORE</span>
+                <h2 id="fbl-admin-campaign-title">پیشنهادهای فروشگاه</h2>
+                <p>بنرهای فعال مدیریت فروشگاه؛ مقصد اختصاصی یا مجموعه مرتبط هر پیشنهاد را باز می‌کنند.</p>
+              </div>
+            </div>
+            <HomeBannerCarousel slides={homeBannerSlides} interval={homeBannerInterval} autoPlay={homeBannerAutoPlay} />
+          </section>
+        )}
+
 
         {homepageDiscountedProducts.length > 0 && (
           <HomeProductShelf
@@ -295,7 +250,7 @@ export default async function Home() {
             products={homepageDiscountedProducts.map(toShelfProduct)}
             variant="sale"
             actionLabel="مشاهده همه تخفیف‌ها"
-            actionHref="/products"
+            actionHref="/products?offers=1"
           />
         )}
 
@@ -303,10 +258,11 @@ export default async function Home() {
           <HomeProductShelf
             eyebrow="CUSTOMER FAVORITES"
             title="پرفروش‌های فروشگاه"
-            description="مرتب‌شده بر اساس تعداد اقلام ثبت‌شده در سفارش‌های پرداخت‌شده و در حال انجام."
+            description="مرتب‌شده بر اساس تعداد اقلام سفارش‌های با پرداخت تأییدشده در فروشگاه."
             products={homepageBestSellerProducts.map(toShelfProduct)}
             variant="bestseller"
-            actionLabel="مشاهده همه محصولات"
+            actionLabel="مشاهده پرفروش‌ها"
+            actionHref="/products?sort=bestselling"
           />
         )}
 
@@ -317,7 +273,8 @@ export default async function Home() {
             description="جدیدترین محصولات منتشرشده در فاطمه بیوتی لند."
             products={homepageNewProducts.map(toShelfProduct)}
             variant="new"
-            actionLabel="مشاهده همه محصولات"
+            actionLabel="مشاهده تازه‌رسیده‌ها"
+            actionHref="/products?sort=newest"
           />
         ) : (
           <section className="container-custom fl-section">
@@ -339,6 +296,7 @@ export default async function Home() {
             products={homepageFeaturedProducts.map(toShelfProduct)}
             variant="featured"
             actionLabel="مشاهده محصولات منتخب"
+            actionHref="/products?featured=1"
           />
         )}
         <section className="container-custom pb-10">
@@ -348,7 +306,7 @@ export default async function Home() {
               <span className="fl-section-kicker">A BETTER WAY TO CHOOSE</span>
               <h2>قبل از انتخاب، جزئیات را ببینید.</h2>
               <p>نام محصول، توضیحات ثبت‌شده، تصاویر، مشخصات و وضعیت موجودی را در یک صفحه بررسی کنید. فاطمه بیوتی لند تلاش می‌کند مسیر آشنایی با محصول و ثبت سفارش را روشن و قابل فهم نگه دارد.</p>
-              <Link href="/products" className="btn-primary mt-5 w-fit">بررسی محصولات <ArrowLeft size={15} /></Link>
+              <Link href="/faq" className="btn-primary mt-5 w-fit">راهنمای انتخاب و خرید <ArrowLeft size={15} /></Link>
             </div>
           </div>
         </section>
