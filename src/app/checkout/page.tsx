@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
-import { ShieldCheck, MapPin, User, Phone, Loader2, ArrowRight, Home, Check, Plus, TicketPercent, X, AlertCircle } from 'lucide-react';
+import { ShieldCheck, MapPin, User, Phone, Loader2, ArrowRight, Home, Check, Plus, TicketPercent, X, AlertCircle, CreditCard } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -48,6 +48,8 @@ export default function CheckoutPage() {
   const [couponError, setCouponError] = useState('');
   const [loyaltyPoints, setLoyaltyPoints] = useState(0);
   const [usePoints, setUsePoints] = useState(false);
+  const [paymentProvider, setPaymentProvider] = useState<'zibal' | 'digipay'>('zibal');
+  const [digipayAvailability, setDigipayAvailability] = useState<'loading' | 'available' | 'unavailable'>('loading');
   const [pointsToUse, setPointsToUse] = useState(0);
   const [feeSettings, setFeeSettings] = useState(DEFAULT_CHECKOUT_FEE_SETTINGS);
   const [feeSettingsStatus, setFeeSettingsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -68,6 +70,41 @@ export default function CheckoutPage() {
     couponDiscountAmount + effectivePointsDiscount,
     feeSettings,
   );
+
+  useEffect(() => {
+    let active = true;
+
+    fetch('/api/digipay/payment/availability', {
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('DIGIPAY_AVAILABILITY_UNAVAILABLE');
+
+        const data = await response.json();
+
+        return data?.success === true && data?.available === true;
+      })
+      .then((available) => {
+        if (!active) return;
+
+        setDigipayAvailability(available ? 'available' : 'unavailable');
+
+        if (!available) setPaymentProvider('zibal');
+      })
+      .catch(() => {
+        if (!active) return;
+
+        setDigipayAvailability('unavailable');
+        setPaymentProvider('zibal');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setIsMounted(true);
@@ -242,7 +279,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
     setLoading(true);
     setIsSubmitting(true);
-    const toastId = toast.loading('در حال ثبت سفارش و اتصال به درگاه...');
+    const toastId = toast.loading(paymentProvider === 'digipay' ? 'در حال ثبت سفارش و اتصال به دیجی‌پی...' : 'در حال ثبت سفارش و اتصال به درگاه بانکی...');
     let createdOrderId: string | null = null;
     const idempotencyStorageKey = 'fatemehlab:checkout-order-attempt';
     let idempotencyKey = '';
@@ -301,7 +338,10 @@ const handleSubmit = async (e: React.FormEvent) => {
         return;
       }
 
-      const payRes = await fetch('/api/payment/request', {
+      const paymentRequestPath = paymentProvider === 'digipay'
+        ? '/api/digipay/payment/request'
+        : '/api/payment/request';
+      const payRes = await fetch(paymentRequestPath, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         credentials: 'same-origin',
@@ -316,9 +356,21 @@ const handleSubmit = async (e: React.FormEvent) => {
         throw new Error('نشانی امن درگاه معتبر نیست. سفارش شما ثبت شده و از بخش سفارش‌های حساب کاربری قابل ادامه است.');
       }
       const paymentDestination = new URL(payData.redirectUrl, window.location.origin);
-      const isTrustedGateway = paymentDestination.protocol === 'https:' && paymentDestination.origin === 'https://gateway.zibal.ir' && /^\/start\/\d{1,16}$/.test(paymentDestination.pathname) && !paymentDestination.username && !paymentDestination.password;
+      const isTrustedZibal = paymentProvider === 'zibal'
+        && paymentDestination.protocol === 'https:'
+        && paymentDestination.origin === 'https://gateway.zibal.ir'
+        && /^\/start\/\d{1,16}$/.test(paymentDestination.pathname)
+        && !paymentDestination.username
+        && !paymentDestination.password;
+      const allowedDigipayHosts = new Set(['www.mydigipay.com', 'web.mydigipay.com', 'uatweb.mydigipay.info']);
+      const isTrustedDigipay = paymentProvider === 'digipay'
+        && paymentDestination.protocol === 'https:'
+        && allowedDigipayHosts.has(paymentDestination.hostname.toLowerCase())
+        && paymentDestination.pathname.startsWith('/web-pay/')
+        && !paymentDestination.username
+        && !paymentDestination.password;
       const isOwnSuccessPage = paymentDestination.origin === window.location.origin && paymentDestination.pathname === '/order/success';
-      if (!isTrustedGateway && !isOwnSuccessPage) {
+      if (!isTrustedZibal && !isTrustedDigipay && !isOwnSuccessPage) {
         throw new Error('نشانی مقصد پرداخت معتبر نیست. سفارش شما در حساب کاربری باقی مانده است.');
       }
       toast.success('در حال انتقال به مقصد امن پرداخت...', { id: toastId });
@@ -471,6 +523,66 @@ const handleSubmit = async (e: React.FormEvent) => {
           <div className="lg:col-span-2">
             <div className="bg-white rounded-3xl border border-[#e9e5eb] p-5 md:p-6 sticky top-24">
               <h3 className="text-lg font-black text-[#28242b] mb-4 pb-4 border-b border-[#e9e5eb]">خلاصه سفارش</h3>
+
+              <fieldset className="mb-5 space-y-3" aria-labelledby="checkout-payment-method-title">
+                <legend id="checkout-payment-method-title" className="mb-2 text-sm font-black text-[#342633]">روش پرداخت</legend>
+
+                <label className={"flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 transition-colors " + (paymentProvider === 'zibal' ? 'border-[#bd2b70] bg-[#fff7fb]' : 'border-[#eee5ec] bg-white hover:border-[#e3bfd1]')}>
+                  <input
+                    type="radio"
+                    name="paymentProvider"
+                    value="zibal"
+                    checked={paymentProvider === 'zibal'}
+                    onChange={() => setPaymentProvider('zibal')}
+                    className="mt-1 h-4 w-4 accent-[#b52c70]"
+                  />
+
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f7edf2] text-[#9b315f]">
+                    <CreditCard size={18} />
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-black text-[#342633]">پرداخت آنلاین بانکی</span>
+                    <span className="mt-1 block text-[10px] leading-5 text-[#8c7a86]">پرداخت با کارت بانکی از طریق درگاه امن زیبال</span>
+                  </span>
+
+                  {paymentProvider === 'zibal' && <Check size={17} className="mt-1 shrink-0 text-[#b52c70]" />}
+                </label>
+
+                {digipayAvailability === 'available' && (
+                  <label className={"flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 transition-colors " + (paymentProvider === 'digipay' ? 'border-[#bd2b70] bg-[#fff7fb]' : 'border-[#eee5ec] bg-white hover:border-[#e3bfd1]')}>
+                    <input
+                      type="radio"
+                      name="paymentProvider"
+                      value="digipay"
+                      checked={paymentProvider === 'digipay'}
+                      onChange={() => setPaymentProvider('digipay')}
+                      className="mt-1 h-4 w-4 accent-[#b52c70]"
+                    />
+
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f0ebff] text-[#6441a5]">
+                      <CreditCard size={18} />
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2 text-xs font-black text-[#342633]">
+                        پرداخت اعتباری با دیجی‌پی
+                        <span className="rounded-full bg-[#f0ebff] px-2 py-0.5 text-[9px] font-bold text-[#6441a5]">اعتباری</span>
+                      </span>
+
+                      <span className="mt-1 block text-[10px] leading-5 text-[#8c7a86]">
+                        ادامه فرایند در دیجی‌پی؛ امکان استفاده از اعتبار به وضعیت و شرایط حساب شما بستگی دارد.
+                      </span>
+                    </span>
+
+                    {paymentProvider === 'digipay' && <Check size={17} className="mt-1 shrink-0 text-[#b52c70]" />}
+                  </label>
+                )}
+
+                {digipayAvailability === 'loading' && (
+                  <p className="text-[10px] text-[#9b8a96]" role="status">در حال بررسی روش‌های پرداخت اعتباری…</p>
+                )}
+              </fieldset>
 
               <div className="space-y-3 mb-6 max-h-[300px] overflow-y-auto pr-1">
                 {items.map((item) => (
