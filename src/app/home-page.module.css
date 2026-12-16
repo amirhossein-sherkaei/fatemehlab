@@ -640,3 +640,728 @@
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* =========================================================
+   FBL MOBILE FINISH — v1.3.1
+   Scoped to the homepage and phones only. Desktop is untouched.
+   ========================================================= */
+
+@media (max-width: 680px) {
+  .page {
+    width: 100%;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .main {
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(ellipse at 8% 8%, rgba(245, 204, 222, .22), transparent 34%),
+      linear-gradient(180deg, #fff8fb 0%, #fff8fa 46%, #fff 100%);
+  }
+
+  /* Compact, balanced sticky header with generous touch targets */
+  .page :global(.fbl-store-header) {
+    border-bottom-color: rgba(221, 186, 203, .58) !important;
+    background: rgba(255, 251, 253, .96) !important;
+    box-shadow: 0 5px 20px rgba(106, 44, 71, .065);
+  }
+
+  .page :global(.fbl-store-header-inner) {
+    display: flex;
+    width: calc(100% - 22px);
+    min-height: 64px;
+    gap: 7px;
+  }
+
+  .page :global(.fbl-store-brand) {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .page :global(.fbl-brand-link) {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .page :global(.fbl-store-brand-mark) {
+    width: 35px !important;
+    height: 35px !important;
+    flex: 0 0 35px;
+  }
+
+  .page :global(.fbl-store-brand-copy) {
+    min-width: 0;
+  }
+
+  .page :global(.fbl-store-brand-copy > span:first-child) {
+    overflow: hidden;
+    max-width: 145px;
+    font-size: 11px !important;
+    text-overflow: ellipsis;
+  }
+
+  .page :global(.fbl-header-controls) {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .page :global(.fbl-header-action-island) {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .page :global(.fl-search-trigger),
+  .page :global(.fbl-cart-action),
+  .page :global(.fbl-menu-trigger),
+  .page :global(.fbl-mobile-header-wishlist) {
+    display: grid;
+    width: 39px;
+    min-width: 39px;
+    height: 39px;
+    place-items: center;
+    border-radius: 12px !important;
+    touch-action: manipulation;
+  }
+
+  .page :global(.fl-search-trigger) {
+    border: 1px solid rgba(192, 123, 154, .22) !important;
+    background: #fff !important;
+  }
+
+  .page :global(.fbl-cart-action) {
+    border: 1px solid rgba(192, 123, 154, .19) !important;
+    background: linear-gradient(145deg, #fff, #fff5f9) !important;
+  }
+
+  .page :global(.fbl-menu-trigger) {
+    border: 1px solid rgba(192, 123, 154, .22);
+    background: #fff;
+  }
+
+  /* Signature hero: readable message first, art remains visible below */
+  .signatureHero {
+    display: block;
+    width: calc(100% - 22px);
+    min-height: 0;
+    margin: 11px auto 0;
+    padding: 21px 17px clamp(188px, 51vw, 218px);
+    border: 1px solid rgba(235, 207, 220, .36);
+    border-radius: 23px;
+    background-color: #48263a;
+    background-image:
+      linear-gradient(180deg, rgba(48, 21, 37, .95) 0%, rgba(48, 21, 37, .82) 43%, rgba(48, 21, 37, .08) 100%),
+      url('/images/homepage/fbl-homepage-signature-mobile.webp');
+    background-position: center, center bottom;
+    background-size: cover, 100% auto;
+    background-repeat: no-repeat;
+    box-shadow: 0 13px 34px rgba(76, 35, 57, .15), inset 0 1px 0 rgba(255,255,255,.15);
+  }
+
+  .signatureHeroContent {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .signatureEyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 8px;
+    letter-spacing: .14em;
+  }
+
+  .signatureHeroContent h1 {
+    max-width: 18ch;
+    margin: 9px 0 7px;
+    font-size: clamp(23px, 6.4vw, 28px);
+    line-height: 1.52;
+    text-wrap: pretty;
+  }
+
+  .signatureHeroContent p {
+    max-width: 34ch;
+    margin-top: 6px;
+    font-size: 10.5px;
+    line-height: 1.9;
+  }
+
+  .signatureActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .signaturePrimary,
+  .signatureSecondary {
+    min-height: 42px;
+    padding: 0 14px;
+    border-radius: 13px;
+    font-size: 9.5px;
+    touch-action: manipulation;
+  }
+
+  .signaturePrimary {
+    flex: 1 1 154px;
+    justify-content: center;
+  }
+
+  .signatureSecondary {
+    flex: 0 1 auto;
+  }
+
+  .signatureMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px 12px;
+    margin-top: 13px;
+    font-size: 8px;
+    line-height: 1.7;
+  }
+
+  .signatureStamp {
+    left: 10px;
+    right: auto;
+    bottom: 10px;
+    min-width: 68px;
+    padding: 8px 7px;
+    border-radius: 13px;
+    font-size: 6.5px;
+  }
+
+  .signatureStamp svg {
+    width: 15px;
+    height: 15px;
+    margin-bottom: 2px;
+  }
+
+  /* Collection cards: breathing room, clear copy and balanced product imagery */
+  .collectionSection,
+  .adminCampaign {
+    width: calc(100% - 22px);
+    margin-top: 25px;
+  }
+
+  .sectionHeading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 5px 9px;
+    margin-bottom: 12px;
+  }
+
+  .sectionHeading h2 {
+    margin-top: 4px;
+    font-size: 19px;
+    line-height: 1.55;
+  }
+
+  .sectionHeading p {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin-top: 1px;
+    font-size: 9.5px;
+    line-height: 1.85;
+  }
+
+  .sectionEyebrow {
+    font-size: 8px;
+    letter-spacing: .13em;
+  }
+
+  .sectionAll {
+    min-height: 36px;
+    align-self: center;
+    gap: 5px;
+    padding: 7px 10px;
+    font-size: 8.5px;
+    white-space: nowrap;
+  }
+
+  .collectionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .collectionCard {
+    min-height: 158px;
+    border-radius: 17px;
+    box-shadow: 0 7px 19px rgba(106, 45, 73, .055), inset 0 1px 0 #fff;
+  }
+
+  .collectionCopy {
+    width: 69%;
+    gap: 4px;
+    padding: 11px 8px 10px 0;
+  }
+
+  .collectionIndex {
+    font-size: 7px;
+    letter-spacing: .08em;
+  }
+
+  .collectionIcon {
+    width: 30px;
+    height: 30px;
+    margin: 1px 0;
+    border-radius: 10px;
+  }
+
+  .collectionIcon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .collectionCopy strong {
+    font-size: 11.5px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .collectionCopy small {
+    display: -webkit-box;
+    min-height: 2.9em;
+    overflow: hidden;
+    font-size: 8px;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .collectionCount {
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 8px;
+  }
+
+  .collectionVisual {
+    width: 41%;
+    background: radial-gradient(circle at 43% 46%, #fff 0%, #f7e8ef 78%);
+  }
+
+  .collectionVisual::after {
+    background: linear-gradient(90deg, rgba(255,248,251,0) 38%, rgba(255,247,250,.80) 100%);
+  }
+
+  .collectionVisual img {
+    padding: 5px;
+  }
+
+  /* Trust links remain compact, legible and easy to tap */
+  .trustGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 15px auto 0;
+  }
+
+  .trustLink {
+    min-height: 67px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 9px;
+    border-radius: 13px;
+  }
+
+  .trustLink > span {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+  }
+
+  .trustLink > span svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .trustLink b {
+    font-size: 9px;
+    line-height: 1.55;
+  }
+
+  .trustLink small {
+    font-size: 7.5px;
+    line-height: 1.6;
+  }
+
+  /* Admin-managed campaign banners preserve their 16:9 artwork on phones */
+  .adminCampaign :global(.fbl-home-banner-v24) {
+    padding: 0;
+  }
+
+  .adminCampaign :global(.fbl-home-banner-v24__stage) {
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 218px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  .adminCampaign :global(.fbl-home-banner-v24__picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .adminCampaign :global(.fbl-home-banner-v24__image) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 50%;
+  }
+
+  .adminCampaign :global(.fbl-home-banner-v24__controlbar) {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    min-height: 30px;
+  }
+
+  /* Product shelves: one confident card, a glimpse of the next, native swipe */
+  .main :global(.fbl-luxe-shelf) {
+    width: calc(100% - 22px);
+    margin-top: 26px;
+    padding-block: 18px !important;
+  }
+
+  .main :global(.fbl-luxe-shelf__head) {
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 12px !important;
+    padding-bottom: 11px;
+  }
+
+  .main :global(.fbl-luxe-shelf__eyebrow) {
+    gap: 6px;
+    font-size: 8px !important;
+    letter-spacing: .09em;
+  }
+
+  .main :global(.fbl-luxe-shelf .fl-section-title) {
+    margin-top: 3px !important;
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+  }
+
+  .main :global(.fbl-luxe-shelf .fl-section-note) {
+    max-width: 225px;
+    margin-top: 3px !important;
+    font-size: 9px !important;
+    line-height: 1.75 !important;
+  }
+
+  .main :global(.fbl-luxe-shelf__tools) {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px !important;
+  }
+
+  .main :global(.fbl-luxe-shelf__all) {
+    min-height: 34px;
+    padding: 7px 10px;
+    font-size: 8.5px !important;
+    white-space: nowrap;
+  }
+
+  .main :global(.fbl-luxe-shelf__arrows) {
+    display: flex !important;
+    gap: 5px;
+  }
+
+  .main :global(.fbl-luxe-shelf__arrows button) {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+
+  .main :global(.fbl-luxe-rail) {
+    gap: 10px !important;
+    padding: 4px 1px 13px !important;
+    scroll-padding-inline: 8px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .main :global(.fbl-luxe-rail::-webkit-scrollbar) {
+    display: none;
+  }
+
+  .main :global(.fbl-editorial-product-card) {
+    flex-basis: min(78vw, 286px) !important;
+    border-radius: 18px !important;
+    scroll-snap-align: start;
+  }
+
+  .main :global(.fbl-editorial-product-card .fbl-luxe-product-card__media) {
+    aspect-ratio: 1 / 1 !important;
+  }
+
+  .main :global(.fbl-editorial-product-card .fl-shelf-info) {
+    padding: 12px 13px 13px !important;
+  }
+
+  .main :global(.fbl-editorial-product-card .fbl-luxe-product-card__name) {
+    min-height: 40px !important;
+    font-size: 12px !important;
+    line-height: 1.65 !important;
+  }
+
+  .main :global(.fbl-editorial-product-card .fbl-luxe-product-card__description) {
+    min-height: 29px !important;
+    font-size: 8.5px !important;
+    line-height: 1.7 !important;
+  }
+
+  .main :global(.fbl-editorial-product-card .fbl-luxe-product-card__cta) {
+    min-height: 42px !important;
+    border-radius: 12px !important;
+    font-size: 9.5px !important;
+  }
+
+  /* Editorial, FAQ and footer receive the same mobile rhythm */
+  .main :global(.fl-editorial-panel) {
+    overflow: hidden;
+    border-radius: 18px;
+  }
+
+  .main :global(.fl-editorial-visual) {
+    min-height: 116px;
+  }
+
+  .main :global(.fl-editorial-copy) {
+    padding: 17px 15px 19px;
+  }
+
+  .main :global(.fl-editorial-copy h2) {
+    font-size: 19px;
+    line-height: 1.6;
+  }
+
+  .main :global(.fl-editorial-copy p) {
+    font-size: 10px;
+    line-height: 1.9;
+  }
+
+  .main :global(.fl-faq-list) {
+    gap: 8px;
+  }
+
+  .main :global(.fl-faq-item) {
+    border-radius: 14px;
+  }
+
+  .main :global(.fl-faq-item summary) {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 12px 14px;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .main :global(.fl-faq-answer) {
+    padding: 0 14px 13px;
+    font-size: 9px;
+    line-height: 1.9;
+  }
+
+  .page :global(.fbl-atelier-benefits) {
+    width: calc(100% - 22px);
+    margin: 22px auto 0;
+    border-radius: 17px;
+  }
+
+  .page :global(.fbl-signature-footer-v3) {
+    margin-top: 22px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .page :global(.fbl-signature-footer-v3__inner) {
+    width: calc(100% - 26px);
+    padding-top: 22px;
+    padding-bottom: max(23px, env(safe-area-inset-bottom));
+  }
+
+  .page :global(.fbl-signature-footer-v3__contact-band) {
+    gap: 12px;
+  }
+
+  /* Consistent interaction feedback without hover jumps on touch screens */
+  .page a,
+  .page button {
+    touch-action: manipulation;
+  }
+
+  .page :global(a:focus-visible),
+  .page :global(button:focus-visible) {
+    outline: 3px solid rgba(181, 30, 97, .35);
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 390px) {
+  .signatureHero {
+    padding-inline: 15px;
+    padding-top: 18px;
+    padding-bottom: 194px;
+    background-position: center, 53% bottom;
+  }
+
+  .signatureHeroContent h1 {
+    font-size: 22px;
+  }
+
+  .collectionCard {
+    min-height: 151px;
+  }
+
+  .collectionCopy {
+    width: 71%;
+    padding-right: 7px;
+  }
+
+  .collectionVisual {
+    width: 39%;
+  }
+
+  .sectionHeading h2 {
+    font-size: 18px;
+  }
+
+  .main :global(.fbl-luxe-shelf__head) {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 360px) {
+  .page :global(.fbl-store-header-inner) {
+    width: calc(100% - 16px);
+    min-height: 60px;
+    gap: 5px;
+  }
+
+  .page :global(.fbl-store-brand-mark) {
+    width: 32px !important;
+    height: 32px !important;
+    flex-basis: 32px;
+  }
+
+  .page :global(.fbl-store-brand-copy > span:first-child) {
+    max-width: 112px;
+    font-size: 10px !important;
+  }
+
+  .page :global(.fl-search-trigger),
+  .page :global(.fbl-cart-action),
+  .page :global(.fbl-menu-trigger),
+  .page :global(.fbl-mobile-header-wishlist) {
+    width: 35px;
+    min-width: 35px;
+    height: 35px;
+    border-radius: 10px !important;
+  }
+
+  .signatureHero {
+    width: calc(100% - 18px);
+    padding: 16px 13px 184px;
+    border-radius: 19px;
+  }
+
+  .signatureHeroContent h1 {
+    font-size: 20px;
+    line-height: 1.58;
+  }
+
+  .signatureHeroContent p {
+    font-size: 9.5px;
+  }
+
+  .signaturePrimary,
+  .signatureSecondary {
+    min-height: 39px;
+    padding-inline: 10px;
+    font-size: 8.5px;
+  }
+
+  .collectionSection,
+  .adminCampaign,
+  .main :global(.fbl-luxe-shelf) {
+    width: calc(100% - 18px);
+  }
+
+  .collectionGrid {
+    gap: 7px;
+  }
+
+  .collectionCard {
+    min-height: 144px;
+    border-radius: 14px;
+  }
+
+  .collectionCopy {
+    width: 73%;
+    gap: 3px;
+    padding-right: 5px;
+  }
+
+  .collectionCopy strong {
+    font-size: 10px;
+  }
+
+  .collectionCopy small {
+    font-size: 7.5px;
+  }
+
+  .collectionVisual {
+    width: 38%;
+  }
+
+  .trustGrid {
+    gap: 6px;
+  }
+
+  .trustLink {
+    grid-template-columns: 28px minmax(0, 1fr);
+    min-height: 63px;
+    gap: 6px;
+    padding: 7px;
+  }
+
+  .trustLink > span {
+    width: 28px;
+    height: 28px;
+  }
+
+  .adminCampaign :global(.fbl-home-banner-v24__stage) {
+    border-radius: 13px;
+  }
+
+  .main :global(.fbl-editorial-product-card) {
+    flex-basis: 82vw !important;
+  }
+
+  .main :global(.fl-faq-item summary) {
+    font-size: 9px;
+  }
+}
+
+@media (hover: none) and (max-width: 680px) {
+  .collectionCard:hover,
+  .main :global(.fbl-editorial-product-card:hover) {
+    transform: none;
+  }
+
+  .collectionCard:hover .collectionVisual img,
+  .main :global(.fbl-editorial-product-card:hover .fbl-luxe-product-card__media img) {
+    transform: none;
+  }
+}
