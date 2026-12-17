@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" fill="none">
+  <defs>
+    <linearGradient id="pom" x1="520" y1="175" x2="760" y2="450" gradientUnits="userSpaceOnUse"><stop stop-color="#F27680"/><stop offset=".48" stop-color="#D63B59"/><stop offset="1" stop-color="#8F1D3D"/></linearGradient>
+    <linearGradient id="water" x1="410" y1="430" x2="730" y2="615" gradientUnits="userSpaceOnUse"><stop stop-color="#FF9A8D"/><stop offset=".56" stop-color="#EF566A"/><stop offset="1" stop-color="#C52E50"/></linearGradient>
+    <linearGradient id="rind" x1="390" y1="550" x2="735" y2="670" gradientUnits="userSpaceOnUse"><stop stop-color="#B7CC92"/><stop offset=".5" stop-color="#527D55"/><stop offset="1" stop-color="#244F42"/></linearGradient>
+    <linearGradient id="page" x1="120" y1="425" x2="475" y2="645" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF8E6"/><stop offset="1" stop-color="#E7D7B5"/></linearGradient>
+    <linearGradient id="wax" x1="150" y1="180" x2="235" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1CF"/><stop offset="1" stop-color="#D9C79F"/></linearGradient>
+    <radialGradient id="flame" cx="0" cy="0" r="1" gradientTransform="matrix(0 75 -39 0 198 139)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF5B8"/><stop offset=".45" stop-color="#FFB85E"/><stop offset="1" stop-color="#ED6A4D" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="0" y="0" width="900" height="700" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="17"/></filter>
+    <filter id="glow" x="70" y="45" width="265" height="280" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <ellipse cx="468" cy="615" rx="360" ry="49" fill="#061E19" opacity=".26" filter="url(#shadow)"/>
+  <circle cx="664" cy="245" r="180" fill="#D3AD67" opacity=".09"/>
+  <circle cx="664" cy="245" r="151" stroke="#E4C47F" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 14"/>
+  <!-- candle and warm flame -->
+  <ellipse cx="194" cy="168" rx="72" ry="93" fill="#F7B75D" opacity=".23" filter="url(#glow)"/>
+  <path d="M193 65C151 121 171 149 194 171C218 147 232 111 193 65Z" fill="url(#flame)"/>
+  <path d="M193 93C173 127 184 143 194 154C206 138 208 119 193 93Z" fill="#FFF2B6"/>
+  <path d="M189 157C188 172 198 175 197 187" stroke="#5A3929" stroke-width="7" stroke-linecap="round"/>
+  <path d="M149 205C149 191 160 183 194 183C228 183 239 191 239 205V414C239 434 222 446 194 446C166 446 149 434 149 414V205Z" fill="url(#wax)" stroke="#F9E8C3" stroke-width="3"/>
+  <ellipse cx="194" cy="205" rx="45" ry="15" fill="#FFF6DB"/>
+  <path d="M174 227C172 275 178 329 171 389" stroke="#FFFDF1" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>
+  <path d="M131 445C143 429 164 424 194 424C224 424 245 429 257 445L245 464H143L131 445Z" fill="#D3B36F"/>
+  <path d="M142 463H246L269 484H119L142 463Z" fill="#7E6C45"/>
+  <!-- open Hafez book -->
+  <path d="M102 456C173 432 248 447 306 490L310 639C244 594 173 583 102 615V456Z" fill="url(#page)" stroke="#C6A86D" stroke-width="5"/>
+  <path d="M306 490C367 448 438 432 508 456V615C438 583 371 595 310 639L306 490Z" fill="url(#page)" stroke="#C6A86D" stroke-width="5"/>
+  <path d="M306 491V639" stroke="#A48753" stroke-width="5"/>
+  <path d="M127 481C183 466 236 480 280 506M127 503C184 488 235 500 280 526M127 526C183 511 235 524 280 548M127 549C182 536 231 546 280 569" stroke="#9B7950" stroke-opacity=".52" stroke-width="4" stroke-linecap="round"/>
+  <path d="M335 507C381 480 430 468 482 481M335 530C384 503 430 491 482 504M335 552C384 527 430 515 482 527M335 574C382 550 430 538 482 551" stroke="#9B7950" stroke-opacity=".52" stroke-width="4" stroke-linecap="round"/>
+  <path d="M170 601C209 593 252 607 281 623M365 624C401 606 444 594 480 601" stroke="#C5A365" stroke-width="3" stroke-linecap="round"/>
+  <path d="M220 472L232 459L245 473L232 486L220 472Z" fill="#B52D4E"/>
+  <path d="M270 467C292 454 319 454 342 467M279 476C299 468 317 468 335 476" stroke="#9B7950" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <!-- pomegranate with crown -->
+  <path d="M641 160C618 120 628 96 650 104L670 127L678 89C701 94 704 117 692 140C728 126 753 138 738 160L719 176" fill="#76945B" stroke="#C4D5A1" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M610 169C644 145 697 145 733 169C776 198 784 258 763 317C746 365 704 407 663 409C617 411 575 372 559 319C540 256 559 197 610 169Z" fill="url(#pom)" stroke="#F39A88" stroke-width="5"/>
+  <path d="M583 220C600 187 617 179 638 172" stroke="#FFB5A0" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+  <g fill="#FFD18A" stroke="#8C2340" stroke-width="3">
+    <path d="M620 235C627 221 645 222 649 239C652 255 634 265 624 252C619 247 618 241 620 235Z"/>
+    <path d="M672 211C682 201 698 208 698 224C698 241 679 247 671 234C667 227 667 218 672 211Z"/>
+    <path d="M710 265C720 252 739 260 735 277C732 293 712 297 706 283C703 277 705 270 710 265Z"/>
+    <path d="M599 290C610 278 628 284 627 301C626 317 607 322 598 308C593 302 594 295 599 290Z"/>
+    <path d="M652 294C662 281 681 289 678 307C675 324 657 330 648 315C643 308 646 299 652 294Z"/>
+    <path d="M691 337C702 324 719 334 715 350C711 366 693 368 686 355C682 349 685 342 691 337Z"/>
+    <path d="M639 355C650 344 666 352 663 368C660 383 644 387 636 375C632 369 634 360 639 355Z"/>
+  </g>
+  <path d="M753 185C768 220 767 253 752 279" stroke="#FFB7A0" stroke-width="8" stroke-linecap="round" opacity=".48"/>
+  <!-- watermelon wedge -->
+  <path d="M411 510C480 426 627 406 762 456C791 467 814 493 815 519C817 551 789 583 755 600C629 664 483 639 411 510Z" fill="url(#rind)" stroke="#C1D5A0" stroke-width="5"/>
+  <path d="M430 505C500 437 632 422 752 464C781 474 798 492 799 516C799 538 776 559 748 574C633 633 501 610 430 505Z" fill="url(#water)" stroke="#F8B0A0" stroke-width="5"/>
+  <path d="M455 507C530 455 644 450 750 484" stroke="#FFE2B8" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>
+  <g fill="#3C2630">
+    <path d="M507 505C497 490 500 478 510 474C522 484 521 495 507 505Z"/>
+    <path d="M559 478C548 464 553 451 564 450C575 461 573 471 559 478Z"/>
+    <path d="M616 479C607 463 614 452 625 455C634 467 629 475 616 479Z"/>
+    <path d="M670 496C661 482 668 469 679 473C689 485 683 494 670 496Z"/>
+    <path d="M716 526C704 512 710 501 722 503C733 515 728 524 716 526Z"/>
+    <path d="M608 542C598 527 604 515 616 518C626 530 620 539 608 542Z"/>
+    <path d="M670 562C660 548 667 538 678 540C688 552 682 560 670 562Z"/>
+  </g>
+  <!-- tiny bowl of ajil -->
+  <ellipse cx="425" cy="658" rx="90" ry="18" fill="#0E2924" opacity=".24"/>
+  <path d="M351 605C361 655 389 680 426 680C463 680 491 655 501 605H351Z" fill="#D6C18F" stroke="#F2E0B9" stroke-width="4"/>
+  <ellipse cx="426" cy="605" rx="75" ry="21" fill="#9D7A4A" stroke="#E7D3A5" stroke-width="5"/>
+  <g>
+    <circle cx="383" cy="597" r="12" fill="#C88A53"/><circle cx="407" cy="591" r="13" fill="#D2A86C"/><circle cx="433" cy="599" r="12" fill="#8F9A5E"/><circle cx="458" cy="593" r="13" fill="#B77A45"/><circle cx="476" cy="606" r="10" fill="#D8B675"/>
+    <path d="M390 584L395 568L407 574L407 590Z" fill="#F2D9A5"/><path d="M441 582L452 570L461 580L456 592Z" fill="#E6C28A"/>
+  </g>
+  <!-- floating stars, pips and little festive glints -->
+  <g fill="#E6C77F">
+    <path d="M357 131L365 153L388 161L365 169L357 192L349 169L326 161L349 153L357 131Z"/>
+    <path d="M820 294L826 310L843 316L826 322L820 339L814 322L797 316L814 310L820 294Z"/>
+    <path d="M532 117L537 131L551 136L537 141L532 155L527 141L513 136L527 131L532 117Z"/>
+    <circle cx="781" cy="129" r="5"/><circle cx="530" cy="356" r="4"/><circle cx="302" cy="352" r="5"/><circle cx="847" cy="419" r="4"/>
+  </g>
+  <g stroke="#E6C77F" stroke-width="3" stroke-linecap="round" opacity=".75">
+    <path d="M820 82V106M808 94H832"/><path d="M90 321V341M80 331H100"/><path d="M495 260V280M485 270H505"/>
+  </g>
+</svg>
