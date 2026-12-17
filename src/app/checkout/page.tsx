@@ -412,6 +412,18 @@ const handleSubmit = async (e: React.FormEvent) => {
   return (
     <div className="fbl-checkout min-h-screen bg-[#fafafc] flex flex-col">
       <CheckoutBrand />
+      <div className="fbl-checkout-digipay-notice container-custom" role="note" aria-label="اطلاع‌رسانی پرداخت اعتباری دیجی‌پی">
+        <span className="fbl-checkout-digipay-notice__mark">
+          <Image src="/images/partners/digipay-mark.svg" alt="نشان دیجی‌پی" width={43} height={43} sizes="43px" />
+        </span>
+        <span className="fbl-checkout-digipay-notice__copy">
+          <strong>امکان پرداخت اعتباری با دیجی‌پی</strong>
+          <small>وضعیت دسترسی برای این سفارش در بخش انتخاب روش پرداخت مشخص می‌شود.</small>
+        </span>
+        <Link href="#checkout-payment-method-title" className="fbl-checkout-digipay-notice__action">
+          مشاهده روش پرداخت <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
       <main className="fbl-checkout__main flex-1 container-custom py-6 md:py-10 pb-32 md:pb-10">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
@@ -440,6 +452,53 @@ const handleSubmit = async (e: React.FormEvent) => {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-10">
           <div className="lg:col-span-3">
+            <section className="fbl-checkout-payment" aria-labelledby="checkout-payment-method-title">
+              <div className="fbl-checkout-payment__heading">
+                <span className="fbl-checkout-payment__eyebrow">PAYMENT METHOD</span>
+                <div>
+                  <h2 id="checkout-payment-method-title">روش پرداخت را انتخاب کنید</h2>
+                  <p>روش پرداخت را انتخاب کنید؛ مبلغ نهایی سفارش پیش از انتقال به درگاه نمایش داده می‌شود.</p>
+                </div>
+                <span className="fbl-checkout-payment__secure"><ShieldCheck size={15} aria-hidden="true" /> پرداخت امن</span>
+              </div>
+
+              <fieldset className="fbl-checkout-payment__options" aria-describedby="checkout-payment-help">
+                <legend className="sr-only">انتخاب درگاه پرداخت</legend>
+
+                <label className={`fbl-checkout-payment__option ${paymentProvider === 'zibal' ? 'is-selected' : ''}`}>
+                  <input
+                    form="checkout-form"
+                    type="radio"
+                    name="paymentProvider"
+                    value="zibal"
+                    checked={paymentProvider === 'zibal'}
+                    onChange={() => setPaymentProvider('zibal')}
+                  />
+                  <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--zibal">
+                    <CreditCard size={22} aria-hidden="true" />
+                  </span>
+                  <span className="fbl-checkout-payment__option-copy">
+                    <span className="fbl-checkout-payment__option-title">پرداخت آنلاین بانکی <small>زیبال</small></span>
+                    <span className="fbl-checkout-payment__option-description">پرداخت یک‌مرحله‌ای با کارت بانکی عضو شبکه شتاب.</span>
+                    <span className="fbl-checkout-payment__option-meta">انتقال به درگاه بانکی زیبال</span>
+                  </span>
+                  <span className="fbl-checkout-payment__selected" aria-hidden="true"><Check size={15} /></span>
+                </label>
+
+                <DigipayCreditBanner
+                  selected={paymentProvider === 'digipay'}
+                  availability={digipayAvailability}
+                  onSelect={() => {
+                    if (digipayAvailability === 'available') setPaymentProvider('digipay');
+                  }}
+                />
+              </fieldset>
+
+              <p id="checkout-payment-help" className="fbl-checkout-payment__footnote">
+                با فشردن دکمهٔ ادامه، سفارش ثبت می‌شود و سپس به درگاه انتخابی منتقل خواهید شد. اطلاعات کارت بانکی یا اعتبار در محیط همان ارائه‌دهنده وارد می‌شود.
+              </p>
+            </section>
+
             <form id="checkout-form" onSubmit={handleSubmit} className="bg-white rounded-3xl border border-[#e9e5eb] p-5 md:p-8 space-y-6">
 
               {/* انتخاب آدرس ذخیره‌شده */}
@@ -524,52 +583,6 @@ const handleSubmit = async (e: React.FormEvent) => {
               </div>
             </form>
 
-            <section className="fbl-checkout-payment" aria-labelledby="checkout-payment-method-title">
-              <div className="fbl-checkout-payment__heading">
-                <span className="fbl-checkout-payment__eyebrow">PAYMENT METHOD</span>
-                <div>
-                  <h2 id="checkout-payment-method-title">روش پرداخت را انتخاب کنید</h2>
-                  <p>روش پرداخت را انتخاب کنید؛ مبلغ نهایی سفارش پیش از انتقال به درگاه نمایش داده می‌شود.</p>
-                </div>
-                <span className="fbl-checkout-payment__secure"><ShieldCheck size={15} aria-hidden="true" /> پرداخت امن</span>
-              </div>
-
-              <fieldset className="fbl-checkout-payment__options" aria-describedby="checkout-payment-help">
-                <legend className="sr-only">انتخاب درگاه پرداخت</legend>
-
-                <label className={`fbl-checkout-payment__option ${paymentProvider === 'zibal' ? 'is-selected' : ''}`}>
-                  <input
-                    form="checkout-form"
-                    type="radio"
-                    name="paymentProvider"
-                    value="zibal"
-                    checked={paymentProvider === 'zibal'}
-                    onChange={() => setPaymentProvider('zibal')}
-                  />
-                  <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--zibal">
-                    <CreditCard size={22} aria-hidden="true" />
-                  </span>
-                  <span className="fbl-checkout-payment__option-copy">
-                    <span className="fbl-checkout-payment__option-title">پرداخت آنلاین بانکی <small>زیبال</small></span>
-                    <span className="fbl-checkout-payment__option-description">پرداخت یک‌مرحله‌ای با کارت بانکی عضو شبکه شتاب.</span>
-                    <span className="fbl-checkout-payment__option-meta">انتقال به درگاه بانکی زیبال</span>
-                  </span>
-                  <span className="fbl-checkout-payment__selected" aria-hidden="true"><Check size={15} /></span>
-                </label>
-
-                <DigipayCreditBanner
-                  selected={paymentProvider === 'digipay'}
-                  availability={digipayAvailability}
-                  onSelect={() => {
-                    if (digipayAvailability === 'available') setPaymentProvider('digipay');
-                  }}
-                />
-              </fieldset>
-
-              <p id="checkout-payment-help" className="fbl-checkout-payment__footnote">
-                با فشردن دکمهٔ ادامه، سفارش ثبت می‌شود و سپس به درگاه انتخابی منتقل خواهید شد. اطلاعات کارت بانکی یا اعتبار در محیط همان ارائه‌دهنده وارد می‌شود.
-              </p>
-            </section>
           </div>
 
           {/* خلاصه سفارش */}

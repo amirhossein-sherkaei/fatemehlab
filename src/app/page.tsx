@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowLeft, ArrowUpLeft, BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from 'lucide-react';
 import Header from '@/components/storefront/Header';
 import HomeBannerCarousel from '@/components/storefront/HomeBannerCarousel';
@@ -152,11 +153,11 @@ export default async function Home() {
   const homepageFeaturedProducts = takeUniqueHomepageProducts(featuredProducts);
 
   return (
-    <div className="min-h-screen flex flex-col relative">
+    <div className="fbl-home-premium min-h-screen flex flex-col relative">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdHomeFaq) }} />
       <Header />
       <main className="flex-1 relative z-10">
-        
+
         {homeBannerSlides.length > 0 ? (
           <>
             <HomeBannerCarousel slides={homeBannerSlides} interval={homeBannerInterval} autoPlay={homeBannerAutoPlay} />
@@ -206,6 +207,29 @@ export default async function Home() {
         </section>
         )}
 
+        <section className="container-custom fbl-home-digipay-wrap" aria-labelledby="fbl-home-digipay-title">
+          <div className="fbl-home-digipay">
+            <span className="fbl-home-digipay__mark">
+              <Image
+                src="/images/partners/digipay-mark.svg"
+                alt="نشان دیجی‌پی"
+                width={62}
+                height={62}
+                sizes="62px"
+              />
+            </span>
+            <span className="fbl-home-digipay__copy">
+              <span className="fbl-home-digipay__kicker">BUY NOW · PAY LATER</span>
+              <strong id="fbl-home-digipay-title">امکان پرداخت اعتباری با دیجی‌پی</strong>
+              <small>برای سفارش‌های واجد شرایط، امکان انتخاب دیجی‌پی در مرحلهٔ تسویه‌حساب بررسی می‌شود؛ ارائهٔ اعتبار به فعال‌بودن خدمت و تأیید دیجی‌پی بستگی دارد.</small>
+            </span>
+            <Link href="/products" className="fbl-home-digipay__action">
+              مشاهده محصولات <ArrowLeft size={16} aria-hidden="true" />
+            </Link>
+            <span className="fbl-home-digipay__ornament" aria-hidden="true" />
+          </div>
+        </section>
+
         <section className="container-custom">
           <div className="fl-feature-strip">
             <div className="fl-feature"><span className="fl-feature-icon"><BookOpenText size={16} /></span><span>اطلاعات ثبت‌شده محصول</span></div>
@@ -250,6 +274,18 @@ export default async function Home() {
             </div>
           </section>
         )}
+
+        <section className="container-custom pb-10">
+          <div className="fl-editorial-panel bg-white/60 backdrop-blur-md">
+            <div className="fl-editorial-visual" aria-hidden="true" />
+            <div className="fl-editorial-copy">
+              <span className="fl-section-kicker">A BETTER WAY TO CHOOSE</span>
+              <h2>قبل از انتخاب، جزئیات را ببینید.</h2>
+              <p>نام محصول، توضیحات ثبت‌شده، تصاویر، مشخصات و وضعیت موجودی را در یک صفحه بررسی کنید. فاطمه بیوتی لند تلاش می‌کند مسیر آشنایی با محصول و ثبت سفارش را روشن و قابل فهم نگه دارد.</p>
+              <Link href="/products" className="btn-primary mt-5 w-fit">بررسی محصولات <ArrowLeft size={15} /></Link>
+            </div>
+          </div>
+        </section>
 
         {homepageDiscountedProducts.length > 0 && (
           <HomeProductShelf
@@ -305,18 +341,6 @@ export default async function Home() {
             actionLabel="مشاهده محصولات منتخب"
           />
         )}
-        <section className="container-custom pb-10">
-          <div className="fl-editorial-panel bg-white/60 backdrop-blur-md">
-            <div className="fl-editorial-visual" aria-hidden="true" />
-            <div className="fl-editorial-copy">
-              <span className="fl-section-kicker">A BETTER WAY TO CHOOSE</span>
-              <h2>قبل از انتخاب، جزئیات را ببینید.</h2>
-              <p>نام محصول، توضیحات ثبت‌شده، تصاویر، مشخصات و وضعیت موجودی را در یک صفحه بررسی کنید. فاطمه بیوتی لند تلاش می‌کند مسیر آشنایی با محصول و ثبت سفارش را روشن و قابل فهم نگه دارد.</p>
-              <Link href="/products" className="btn-primary mt-5 w-fit">بررسی محصولات <ArrowLeft size={15} /></Link>
-            </div>
-          </div>
-        </section>
-
         <section className="container-custom fl-section pt-8">
           <div className="max-w-3xl mx-auto">
             <div className="mb-5 text-center">
