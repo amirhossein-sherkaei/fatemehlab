@@ -557,16 +557,13 @@ const handleSubmit = async (e: React.FormEvent) => {
                   <span className="fbl-checkout-payment__selected" aria-hidden="true"><Check size={15} /></span>
                 </label>
 
-                {digipayAvailability === 'available' && (
-                  <DigipayCreditBanner
-                    selected={paymentProvider === 'digipay'}
-                    onSelect={() => setPaymentProvider('digipay')}
-                  />
-                )}
-
-                {digipayAvailability === 'loading' && (
-                  <p className="fbl-checkout-payment__loading" role="status"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> در حال بررسی درگاه پرداخت اعتباری…</p>
-                )}
+                <DigipayCreditBanner
+                  selected={paymentProvider === 'digipay'}
+                  availability={digipayAvailability}
+                  onSelect={() => {
+                    if (digipayAvailability === 'available') setPaymentProvider('digipay');
+                  }}
+                />
               </fieldset>
 
               <p id="checkout-payment-help" className="fbl-checkout-payment__footnote">

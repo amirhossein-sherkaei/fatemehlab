@@ -428,3 +428,570 @@ body:has(.fbl-home-banner-v24) .fbl-luxe-product-card__cta {
 }
 
 /* END FBL UX REFINEMENT V2 */
+
+
+/* =============================================================
+   FBL UX REFINEMENT V3.2
+   Editorial homepage finish + visible DigiPay checkout state
+   ============================================================= */
+
+/* ---------------- Homepage: polished editorial hierarchy ---------------- */
+body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__stage {
+  border-color: rgba(231, 211, 222, .92);
+  border-radius: 30px;
+  box-shadow: 0 24px 60px rgba(68, 43, 60, .105), 0 3px 10px rgba(68, 43, 60, .035);
+}
+
+body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__controlbar {
+  width: min(430px, calc(100% - 54px));
+  min-height: 56px;
+  border-color: rgba(227, 207, 219, .95);
+  background: rgba(255, 254, 253, .98);
+  box-shadow: 0 13px 32px rgba(62, 40, 56, .12), inset 0 1px rgba(255,255,255,.98);
+}
+
+body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__intro {
+  padding-top: 32px;
+  padding-bottom: 17px;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__intro-inner {
+  grid-template-columns: minmax(0, 1.04fr) minmax(240px, .76fr);
+  gap: clamp(22px, 3.5vw, 52px);
+  padding: clamp(26px, 3.3vw, 39px);
+  border-radius: 28px;
+  border-color: #ead9e2;
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(223, 185, 203, .24), transparent 43%),
+    radial-gradient(ellipse at 100% 0%, rgba(244, 229, 218, .38), transparent 34%),
+    linear-gradient(118deg, #fffefd 0%, #fff9fb 62%, #faf0f4 100%);
+  box-shadow: 0 15px 38px rgba(62, 40, 56, .055), inset 0 1px rgba(255,255,255,.98);
+}
+
+body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__eyebrow {
+  min-height: 29px;
+  padding: 5px 12px;
+  border-color: #ead4df;
+  background: rgba(255, 250, 252, .95);
+  color: #90516f;
+  font-size: 9px;
+  letter-spacing: .01em;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__title {
+  max-width: 690px;
+  margin-top: 13px;
+  color: #30242e;
+  font-size: clamp(25px, 2.55vw, 36px);
+  font-weight: 950;
+  line-height: 1.72;
+  letter-spacing: -.045em;
+  text-wrap: pretty;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__description {
+  max-width: 560px;
+  margin-top: 11px;
+  color: #756772;
+  font-size: 12px;
+  line-height: 2.25;
+}
+
+/* Keep the three trust cues as a concise horizontal strip. */
+body:has(.fbl-home-banner-v24) .fl-feature-strip {
+  gap: 13px;
+  margin-top: 19px;
+  margin-bottom: 13px;
+}
+
+body:has(.fbl-home-banner-v24) .fl-feature {
+  min-height: 82px;
+  gap: 13px;
+  padding: 15px 18px;
+  border-color: #ebdfe5;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #fffefd, #fff8fb);
+  box-shadow: 0 8px 23px rgba(62, 40, 56, .04), inset 0 1px rgba(255,255,255,.98);
+  color: #5f4e5a !important;
+  font-size: 11px !important;
+  font-weight: 800;
+}
+
+body:has(.fbl-home-banner-v24) .fl-feature-icon {
+  width: 42px !important;
+  height: 42px !important;
+  flex-basis: 42px;
+  border-radius: 14px !important;
+  border-color: #ecd5e0 !important;
+  background: linear-gradient(145deg, #fff, #f8eaf1) !important;
+  color: #9e3f6d !important;
+}
+
+/* Category cards: more depth, larger product cut-outs, stronger hierarchy. */
+body:has(.fbl-home-banner-v24) .fl-home-categories {
+  padding-top: 41px !important;
+  padding-bottom: 36px !important;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-categories .fl-section-head {
+  margin-bottom: 23px;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-categories .fl-section-title {
+  color: #30242e;
+  font-size: clamp(24px, 2.3vw, 32px);
+  letter-spacing: -.04em;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-grid {
+  gap: 16px !important;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-card {
+  min-height: 190px !important;
+  padding: 19px 21px !important;
+  padding-inline-end: 43% !important;
+  border-radius: 25px !important;
+  border-color: #e9d8e1 !important;
+  background:
+    radial-gradient(ellipse at 100% 48%, rgba(231, 203, 216, .30), transparent 56%),
+    linear-gradient(140deg, #fffefd 0%, #fff8fb 59%, #f8edf2 100%) !important;
+  box-shadow: 0 11px 30px rgba(62, 40, 56, .05), inset 0 1px rgba(255,255,255,.98) !important;
+  transition: transform .26s cubic-bezier(.2,.7,.2,1), box-shadow .26s ease, border-color .26s ease;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-card::before {
+  left: -24px;
+  bottom: -76px;
+  width: 185px;
+  height: 185px;
+  border-color: rgba(161, 81, 119, .13);
+  box-shadow: 0 0 0 16px rgba(255,255,255,.28), 0 0 0 37px rgba(255,255,255,.18);
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-card:hover {
+  transform: translateY(-5px);
+  border-color: #d7b6c8 !important;
+  box-shadow: 0 19px 40px rgba(72, 43, 63, .105) !important;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-icon {
+  inset-inline-end: 0 !important;
+  width: 48% !important;
+  height: 94% !important;
+  opacity: .98;
+  filter: drop-shadow(0 13px 13px rgba(91, 57, 78, .12));
+  transform: translateY(-50%) scale(1.035);
+  transition: transform .3s ease, filter .3s ease;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-card:hover .fl-home-category-icon {
+  transform: translateY(-50%) scale(1.09);
+  filter: drop-shadow(0 16px 16px rgba(91, 57, 78, .16));
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-title {
+  max-width: 100%;
+  color: #332631;
+  font-size: 14px !important;
+  line-height: 1.85;
+  font-weight: 950;
+}
+
+body:has(.fbl-home-banner-v24) .fl-home-category-bottom {
+  color: #8a7180;
+  font-size: 10px;
+}
+
+/* Product discovery: cleaner rails and more deliberate card finish. */
+body:has(.fbl-home-banner-v24) .fbl-luxe-shelf {
+  margin-block: 31px !important;
+  padding: clamp(24px, 3vw, 38px) !important;
+  border-radius: 31px;
+  border-color: #e9dce3;
+  box-shadow: 0 15px 40px rgba(62, 40, 56, .055), inset 0 1px rgba(255,255,255,.98);
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-shelf__head {
+  margin-bottom: 22px !important;
+  padding-bottom: 19px;
+  border-bottom-color: #ebdfe5;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-shelf .fl-section-title {
+  font-size: clamp(24px, 2.25vw, 31px) !important;
+  letter-spacing: -.04em;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-shelf .fl-section-note {
+  font-size: 11px !important;
+  color: #796d77 !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-rail {
+  gap: 17px;
+  padding: 8px 3px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: #d6b7c7 transparent;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card {
+  flex-basis: clamp(260px, 23vw, 306px) !important;
+  border-radius: 25px !important;
+  border-color: #e9dfe5 !important;
+  box-shadow: 0 10px 29px rgba(57, 38, 51, .06) !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 19px 39px rgba(57, 38, 51, .105) !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card__media {
+  background:
+    radial-gradient(circle at 50% 44%, #fff 0%, rgba(255,255,255,.25) 55%, transparent 78%),
+    linear-gradient(145deg, #fcf6f8, #f3e9ee 62%, #fcf9fa) !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card__media img {
+  padding: 17px !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card .fl-shelf-info {
+  padding: 16px 17px 17px !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card__name {
+  font-size: 13.5px !important;
+  line-height: 1.9 !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card__description {
+  font-size: 10.5px !important;
+}
+
+body:has(.fbl-home-banner-v24) .fbl-luxe-product-card__cta {
+  min-height: 46px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 16px rgba(139, 65, 99, .08);
+}
+
+/* New warm editorial image: real visual texture instead of abstract placeholder. */
+body:has(.fbl-home-banner-v24) .fl-editorial-panel {
+  margin-block: 30px 39px;
+  padding: clamp(20px, 2.8vw, 34px);
+  border-radius: 31px;
+  border-color: #ead8e1;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(225, 189, 205, .23), transparent 38%),
+    linear-gradient(125deg, #fffefd 0%, #fff8fa 58%, #f7e9ef 100%);
+  box-shadow: 0 17px 43px rgba(62, 40, 56, .065);
+}
+
+body:has(.fbl-home-banner-v24) .fl-editorial-visual {
+  min-height: 355px;
+  border: 1px solid rgba(231, 209, 220, .75);
+  border-radius: 24px;
+  background-color: #f5e4e0;
+  background-image:
+    linear-gradient(145deg, rgba(255,255,255,.02), rgba(98,52,69,.045)),
+    url("/images/homepage/atelier-still-life.webp");
+  background-position: center, center 48%;
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+  box-shadow: 0 15px 36px rgba(72, 43, 63, .12);
+}
+
+body:has(.fbl-home-banner-v24) .fl-editorial-copy h2 {
+  margin-top: 14px;
+  font-size: clamp(23px, 2.4vw, 33px);
+  line-height: 1.85;
+  letter-spacing: -.04em;
+}
+
+body:has(.fbl-home-banner-v24) .fl-editorial-copy p {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 2.35;
+  color: #746773;
+}
+
+/* Calm, consistent finish for service promises and FAQ. */
+body:has(.fbl-home-banner-v24) .fbl-atelier-benefits {
+  margin-top: 40px;
+  border-block-color: #eadde4;
+  background: linear-gradient(110deg, #fffefd, #fbf5f7 58%, #fffaf7);
+}
+
+body:has(.fbl-home-banner-v24) .fl-faq-item {
+  border-color: #e9dce3;
+  background: rgba(255,254,253,.94);
+  box-shadow: 0 7px 20px rgba(62,40,56,.04);
+}
+
+/* ---------------- Checkout: payment choice first and unmistakable ---------------- */
+.fbl-checkout .lg\:col-span-3 {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fbl-checkout .lg\:col-span-3 > .fbl-checkout-payment {
+  order: -1;
+  margin-top: 0;
+  padding: clamp(19px, 2.6vw, 28px);
+  border: 1.5px solid #e2d3de;
+  border-radius: 27px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(224,205,236,.22), transparent 38%),
+    linear-gradient(135deg, #fffefd, #fff9fc 64%, #f7f6ff);
+  box-shadow: 0 17px 39px rgba(67,43,62,.075), inset 0 1px rgba(255,255,255,.98);
+}
+
+.fbl-checkout-payment__heading {
+  margin-bottom: 19px;
+}
+
+.fbl-checkout-payment__heading h2 {
+  font-size: clamp(19px, 2vw, 23px);
+  letter-spacing: -.03em;
+}
+
+.fbl-checkout-payment__heading p {
+  font-size: 11px;
+  line-height: 2;
+}
+
+.fbl-checkout-payment__options {
+  gap: 12px;
+}
+
+/* Put DigiPay first in the choice list without preselecting it. */
+.fbl-checkout-payment__options > .fbl-digipay-credit-banner {
+  order: -1;
+}
+
+.fbl-checkout-payment__option {
+  min-height: 96px;
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.fbl-checkout-payment__option-title {
+  font-size: 13px;
+}
+
+.fbl-checkout-payment__option-description {
+  font-size: 10.5px;
+}
+
+.fbl-digipay-credit-banner {
+  grid-template-columns: 22px 58px minmax(0,1fr) auto;
+  min-height: 132px;
+  gap: 14px;
+  padding: 18px;
+  border: 1.7px solid #cbd9fb;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(95,135,246,.14), transparent 42%),
+    linear-gradient(115deg, #f4f7ff 0%, #fff 57%, #f6f8ff 100%);
+  box-shadow: 0 10px 26px rgba(37,77,156,.065);
+}
+
+.fbl-digipay-credit-banner:hover:not(.is-disabled) {
+  border-color: #8aa9f4;
+  box-shadow: 0 15px 34px rgba(35,78,164,.12);
+}
+
+.fbl-digipay-credit-banner.is-selected {
+  border-color: #275de1;
+  box-shadow: 0 0 0 3px rgba(45,101,231,.11), 0 14px 32px rgba(35,78,164,.11);
+}
+
+.fbl-digipay-credit-banner.is-disabled {
+  cursor: default;
+  border-color: #d9dfe9;
+  background: linear-gradient(115deg, #f6f7fa, #fff 58%, #f6f7fb);
+  box-shadow: none;
+}
+
+.fbl-digipay-credit-banner.is-disabled:hover { transform: none; border-color: #d9dfe9; box-shadow: none; }
+.fbl-digipay-credit-banner.is-disabled .fbl-digipay-credit-banner__mark { filter: grayscale(.35); opacity: .86; }
+.fbl-digipay-credit-banner.is-disabled .fbl-digipay-credit-banner__selection { color: #8791a1; border-color: #d9dfe8; background: #f4f6f9; }
+.fbl-digipay-credit-banner__mark { width: 58px; height: 58px; flex-basis: 58px; border-radius: 17px; background: rgba(255,255,255,.78); border: 1px solid rgba(190,207,246,.55); box-shadow: 0 7px 18px rgba(31,68,146,.06); }
+.fbl-digipay-credit-banner__mark img { width: 52px; height: 52px; }
+.fbl-digipay-credit-banner__title-row strong { font-size: 15px; }
+.fbl-digipay-credit-banner__description { font-size: 10px; line-height: 2.05; }
+.fbl-digipay-credit-banner__meta { font-size: 9px; line-height: 1.8; }
+.fbl-digipay-credit-banner__selection { min-width: 122px; min-height: 42px; font-size: 10px; }
+.fbl-digipay-credit-banner__status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid #dce2eb; border-radius: 999px; background: #f6f7fa; color: #788394; font-size: 9px; font-weight: 850; }
+.fbl-digipay-credit-banner__eyebrow--available .fbl-digipay-credit-banner__status { border-color: #d4e1ff; background: #fff; color: #4566a8; }
+.fbl-digipay-credit-banner__eyebrow--loading .fbl-digipay-credit-banner__status { border-color: #dce5fb; background: #fff; color: #5974ab; }
+.fbl-digipay-credit-banner__eyebrow--unavailable .fbl-digipay-credit-banner__status { border-color: #e0e3e9; background: #f4f5f8; color: #788394; }
+
+/* ---------------- Footer: a real DigiPay brand feature, not fine print ---------------- */
+.fbl-signature-footer-v3__digipay-footer-option {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  min-height: 112px;
+  align-items: center;
+  gap: 15px;
+  margin-top: 10px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border: 1px solid rgba(151,181,255,.65);
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(255,255,255,.78), transparent 40%),
+    linear-gradient(112deg, #eef3ff 0%, #dce7ff 57%, #cbdcff 100%);
+  box-shadow: 0 13px 31px rgba(20,67,172,.18), inset 0 1px rgba(255,255,255,.92);
+  color: #183d91;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.fbl-signature-footer-v3__digipay-footer-option:hover {
+  transform: translateY(-2px);
+  border-color: #8baaf1;
+  box-shadow: 0 18px 36px rgba(20,67,172,.24), inset 0 1px rgba(255,255,255,.96);
+}
+
+.fbl-signature-footer-v3__digipay-footer-option > img {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 17px;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 6px 18px rgba(22,64,150,.10);
+  object-fit: contain;
+}
+
+.fbl-signature-footer-v3__digipay-footer-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fbl-signature-footer-v3__digipay-footer-kicker {
+  color: #4f6fb4;
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: .16em;
+  direction: ltr;
+}
+
+.fbl-signature-footer-v3__digipay-footer-option strong {
+  color: #15377f;
+  font-size: 13px;
+  font-weight: 950;
+  line-height: 1.8;
+}
+
+.fbl-signature-footer-v3__digipay-footer-option small {
+  color: #435b88;
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+.fbl-signature-footer-v3__digipay-footer-cta {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid rgba(31,75,177,.22);
+  border-radius: 11px;
+  background: #1f55c8;
+  color: white;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.fbl-signature-footer-v3__assurance-copy { align-items: flex-start; }
+.fbl-signature-footer-v3__assurance-copy > span:last-child { flex: 1; }
+
+@media (max-width: 767px) {
+  body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__stage { border-radius: 22px; }
+  body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__controlbar { width: calc(100% - 34px); min-height: 51px; }
+  body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__intro { padding-top: 22px; padding-bottom: 10px; }
+  body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__intro-inner { gap: 9px; padding: 19px 17px; border-radius: 21px; }
+  body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__title { font-size: clamp(21px, 5.9vw, 27px); line-height: 1.82; }
+  body:has(.fbl-home-banner-v24) .fbl-home-banner-v24__description { font-size: 10px; line-height: 2.1; }
+  body:has(.fbl-home-banner-v24) .fl-feature-strip { gap: 7px; margin-block: 12px 6px; }
+  body:has(.fbl-home-banner-v24) .fl-feature { min-height: 88px; gap: 7px; padding: 10px 6px; border-radius: 15px; font-size: 8.5px !important; }
+  body:has(.fbl-home-banner-v24) .fl-feature-icon { width: 34px !important; height: 34px !important; flex-basis: 34px; border-radius: 11px !important; }
+  body:has(.fbl-home-banner-v24) .fl-home-categories { padding-top: 27px !important; padding-bottom: 23px !important; }
+  body:has(.fbl-home-banner-v24) .fl-home-categories .fl-section-head { margin-bottom: 15px; }
+  body:has(.fbl-home-banner-v24) .fl-home-categories .fl-section-title { font-size: 21px; }
+  body:has(.fbl-home-banner-v24) .fl-home-category-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px !important; }
+  body:has(.fbl-home-banner-v24) .fl-home-category-card { min-height: 157px !important; padding: 13px 12px !important; padding-inline-end: 39% !important; border-radius: 18px !important; }
+  body:has(.fbl-home-banner-v24) .fl-home-category-icon { width: 51% !important; height: 88% !important; inset-inline-end: -2% !important; }
+  body:has(.fbl-home-banner-v24) .fl-home-category-title { font-size: 11px !important; line-height: 1.8; }
+  body:has(.fbl-home-banner-v24) .fl-home-category-bottom { font-size: 8px; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-shelf { width: calc(100% - 18px); margin-block: 19px !important; padding: 19px 13px 15px !important; border-radius: 23px; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-shelf__head { gap: 8px; margin-bottom: 14px !important; padding-bottom: 13px; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-shelf .fl-section-title { font-size: 21px !important; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-shelf .fl-section-note { font-size: 9.5px !important; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-rail { gap: 11px; padding-bottom: 17px; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-product-card { flex-basis: min(82vw, 310px) !important; border-radius: 20px !important; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-product-card .fl-shelf-info { padding: 13px 14px 15px !important; }
+  body:has(.fbl-home-banner-v24) .fbl-luxe-product-card__name { font-size: 12px !important; }
+  body:has(.fbl-home-banner-v24) .fl-editorial-panel { width: calc(100% - 22px); gap: 15px; margin-block: 20px 26px; padding: 13px; border-radius: 23px; }
+  body:has(.fbl-home-banner-v24) .fl-editorial-visual { min-height: 230px; border-radius: 17px; background-position: center, center 48%; }
+  body:has(.fbl-home-banner-v24) .fl-editorial-copy h2 { font-size: 20px; line-height: 1.85; }
+  body:has(.fbl-home-banner-v24) .fl-editorial-copy p { font-size: 10px; line-height: 2.15; }
+
+  .fbl-checkout .lg\:col-span-3 { gap: 13px; }
+  .fbl-checkout .lg\:col-span-3 > .fbl-checkout-payment { padding: 17px 13px; border-radius: 22px; }
+  .fbl-checkout-payment__heading { gap: 8px 10px; margin-bottom: 14px; }
+  .fbl-checkout-payment__heading h2 { font-size: 18px; }
+  .fbl-checkout-payment__heading p { font-size: 9px; }
+  .fbl-checkout-payment__options { gap: 9px; }
+  .fbl-digipay-credit-banner { grid-template-columns: 19px 46px minmax(0,1fr); min-height: 0; gap: 9px; padding: 13px 10px; border-radius: 18px; }
+  .fbl-digipay-credit-banner__mark { width: 46px; height: 46px; flex-basis: 46px; border-radius: 13px; }
+  .fbl-digipay-credit-banner__mark img { width: 43px; height: 43px; }
+  .fbl-digipay-credit-banner__title-row strong { font-size: 12px; }
+  .fbl-digipay-credit-banner__description { font-size: 9px; line-height: 1.9; }
+  .fbl-digipay-credit-banner__meta { font-size: 8px; }
+  .fbl-digipay-credit-banner__selection { grid-column: 2 / -1; justify-self: stretch; min-height: 38px; margin-top: 2px; font-size: 9px; }
+  .fbl-checkout-payment__option { grid-template-columns: 19px 42px minmax(0,1fr) 24px; min-height: 82px; gap: 8px; padding: 11px 9px; border-radius: 17px; }
+  .fbl-checkout-payment__option-title { font-size: 11px; }
+  .fbl-checkout-payment__option-description { font-size: 9px; }
+  .fbl-signature-footer-v3__digipay-footer-option { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 10px; min-height: 0; padding: 13px; border-radius: 16px; }
+  .fbl-signature-footer-v3__digipay-footer-option > img { width: 48px; height: 48px; }
+  .fbl-signature-footer-v3__digipay-footer-option strong { font-size: 11px; }
+  .fbl-signature-footer-v3__digipay-footer-option small { font-size: 9px; line-height: 1.85; }
+  .fbl-signature-footer-v3__digipay-footer-cta { grid-column: 2; justify-self: start; min-height: 35px; }
+}
+
+@media (max-width: 380px) {
+  body:has(.fbl-home-banner-v24) .fl-home-category-card { min-height: 146px !important; padding-inline-end: 37% !important; }
+  body:has(.fbl-home-banner-v24) .fl-home-category-title { font-size: 10px !important; }
+  .fbl-digipay-credit-banner { grid-template-columns: 17px 40px minmax(0,1fr); gap: 7px; padding-inline: 8px; }
+  .fbl-digipay-credit-banner__mark { width: 40px; height: 40px; flex-basis: 40px; }
+  .fbl-digipay-credit-banner__mark img { width: 38px; height: 38px; }
+  .fbl-digipay-credit-banner__title-row strong { font-size: 10.5px; }
+  .fbl-digipay-credit-banner__description { font-size: 8.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.fbl-home-banner-v24) *,
+  .fbl-checkout *,
+  .fbl-signature-footer-v3__digipay-footer-option * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* END FBL UX REFINEMENT V3.2 */

@@ -160,13 +160,19 @@ export default function Footer() {
               <span className="fbl-signature-footer-v3__assurance-details">
                 <strong>پرداخت امن، با انتخاب شما</strong>
                 <small><CreditCard size={13} aria-hidden="true" /> پرداخت بانکی از مسیر امن زیبال انجام می‌شود.</small>
-                <span className="fbl-signature-footer-v3__digipay-footer-option">
-                  <Image src="/images/partners/digipay-mark.svg" alt="نشان دیجی‌پی" width={42} height={42} sizes="42px" />
-                  <span>
+                <Link
+                  href="/products"
+                  className="fbl-signature-footer-v3__digipay-footer-option"
+                  aria-label="آشنایی با امکان پرداخت اعتباری دیجی‌پی و مشاهده محصولات"
+                >
+                  <Image src="/images/partners/digipay-mark.svg" alt="نشان دیجی‌پی" width={54} height={54} sizes="54px" />
+                  <span className="fbl-signature-footer-v3__digipay-footer-copy">
+                    <span className="fbl-signature-footer-v3__digipay-footer-kicker">BUY NOW · PAY LATER</span>
                     <strong>امکان پرداخت اعتباری با دیجی‌پی</strong>
-                    <small>در صورت فعال‌بودن برای سفارش شما، این روش در تسویه‌حساب نمایش داده می‌شود؛ استفاده از اعتبار تابع شرایط و تأیید دیجی‌پی است.</small>
+                    <small>روش پرداخت اعتباری را در مرحلهٔ تسویه‌حساب بررسی و انتخاب کنید؛ فعال‌بودن آن به شرایط سفارش و تأیید دیجی‌پی بستگی دارد.</small>
                   </span>
-                </span>
+                  <span className="fbl-signature-footer-v3__digipay-footer-cta">مشاهده محصولات <ArrowUpLeft size={15} aria-hidden="true" /></span>
+                </Link>
               </span>
             </div>
             <div className="fbl-signature-footer-v3__certificate">
