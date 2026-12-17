@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, MapPin, Edit, Trash2, Star, Loader2, X } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2, X } from 'lucide-react';
+import { MapPin, Star } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import AddressForm from './address-form';

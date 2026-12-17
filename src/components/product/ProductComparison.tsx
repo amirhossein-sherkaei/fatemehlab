@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, GitCompareArrows, Package, Plus, Scale, X } from 'lucide-react';
+import { Check, ChevronDown, Plus, X } from 'lucide-react';
+import { GitCompareArrows, Package, Scale } from '@/components/icons/StoreIconArt';
 
 type CompareSpecification = {
   key: string;

@@ -4,7 +4,8 @@ import { articles } from '@/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpLeft, BookOpen, Clock, Sparkles, Filter } from 'lucide-react';
+import { ArrowUpLeft } from 'lucide-react';
+import { BookOpen, Clock, Sparkles, Filter } from '@/components/icons/StoreIconArt';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 

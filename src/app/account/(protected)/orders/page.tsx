@@ -5,7 +5,8 @@ import { eq, desc } from 'drizzle-orm';
 import { getCurrentCustomer } from '@/lib/customer-auth';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Package, ArrowLeft, Clock, CheckCircle2, Truck, XCircle, CreditCard } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { Package, Clock, CheckCircle2, Truck, XCircle, CreditCard } from '@/components/icons/StoreIconArt';
 import PaymentActionButton from '@/components/account/PaymentActionButton';
 import { formatToman } from '@/lib/currency';
 

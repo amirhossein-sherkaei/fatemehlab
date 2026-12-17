@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, Loader2, ShieldCheck, WalletCards } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { CreditCard, ShieldCheck, WalletCards } from '@/components/icons/StoreIconArt';
 
 type Props = {
   orderId: string;

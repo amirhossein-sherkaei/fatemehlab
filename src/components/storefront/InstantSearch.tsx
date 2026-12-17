@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Clock3, Loader2, Search, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Loader2, X } from 'lucide-react';
+import { Clock3, Search, Sparkles } from '@/components/icons/StoreIconArt';
 import { formatToman } from '@/lib/currency';
 
 type SearchProduct = {

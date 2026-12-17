@@ -3,21 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { and, eq, ne, inArray, sql, desc } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
-import {
-  ChevronLeft,
-  ShieldCheck,
-  Sparkles,
-  Droplets,
-  Package,
-  CheckCircle2,
-  Truck,
-  RotateCcw,
-  ArrowUpLeft,
-  Leaf,
-  Maximize2,
-  BadgeCheck,
-  Star,
-} from 'lucide-react';
+import { ChevronLeft, RotateCcw, ArrowUpLeft, Maximize2 } from 'lucide-react';
+import { ShieldCheck, Sparkles, Droplets, Package, CheckCircle2, Truck, Leaf, BadgeCheck, Star } from '@/components/icons/StoreIconArt';
 import { db } from '@/lib/db';
 import { products, productVariants, orderItems, orders, reviews } from '@/db/schema';
 import { formatToman } from '@/lib/currency';

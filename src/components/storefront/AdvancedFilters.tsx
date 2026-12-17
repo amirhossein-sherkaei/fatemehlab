@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import {
-  Check, ChevronDown, Filter, RotateCcw, SlidersHorizontal, X,
-} from 'lucide-react';
+import { Check, ChevronDown, RotateCcw, X } from 'lucide-react';
+import { Filter, SlidersHorizontal } from '@/components/icons/StoreIconArt';
 
 type FilterData = {
   categories: { id: string; name: string; slug: string }[];

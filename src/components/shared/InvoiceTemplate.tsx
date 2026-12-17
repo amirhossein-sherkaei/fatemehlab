@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { formatToman } from '@/lib/currency';
-import { AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, XCircle } from '@/components/icons/StoreIconArt';
 
 // بارکد فقط در سمت کلاینت بارگذاری می‌شود تا SSR با react-barcode دچار خطا نشود.
 const Barcode = dynamic(() => import('react-barcode'), { ssr: false });

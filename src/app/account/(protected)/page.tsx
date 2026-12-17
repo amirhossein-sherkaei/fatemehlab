@@ -4,7 +4,8 @@ import { orders, wishlist, addresses, customers } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { getCurrentCustomer } from '@/lib/customer-auth';
 import Link from 'next/link';
-import { Package, Heart, MapPin, ArrowLeft, Clock, Truck, ShoppingBag, Sparkles, CheckCircle2, ChevronLeft, X, ShieldAlert, Award, Calendar, Crown } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, X } from 'lucide-react';
+import { Package, Heart, MapPin, Clock, Truck, ShoppingBag, Sparkles, CheckCircle2, ShieldAlert, Award, Calendar, Crown } from '@/components/icons/StoreIconArt';
 import { formatToman } from '@/lib/currency';
 import PaymentActionButton from '@/components/account/PaymentActionButton';
 

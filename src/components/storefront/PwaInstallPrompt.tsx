@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { X, Smartphone, Download } from 'lucide-react';
+import { X, Download } from 'lucide-react';
+import { Smartphone } from '@/components/icons/StoreIconArt';
 
 export default function PwaInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
-import { ArrowLeft, ClipboardCheck, Eye, Search, Heart, ShieldCheck, Users, Package } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck } from 'lucide-react';
+import { Eye, Search, Heart, ShieldCheck, Users, Package } from '@/components/icons/StoreIconArt';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/about' },

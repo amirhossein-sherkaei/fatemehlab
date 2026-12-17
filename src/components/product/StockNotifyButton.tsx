@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Bell, X, Loader2, CheckCircle2, Smartphone, ArrowLeft, UserRound } from 'lucide-react';
+import { X, Loader2, ArrowLeft } from 'lucide-react';
+import { Bell, CheckCircle2, Smartphone, UserRound } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 type AccountState = 'checking' | 'signed-in' | 'guest' | 'needs-phone' | 'error';

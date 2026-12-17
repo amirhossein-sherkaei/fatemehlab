@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { UserRound } from 'lucide-react';
+import { UserRound } from '@/components/icons/StoreIconArt';
 import CustomerDefaultAvatar from '@/components/account/CustomerDefaultAvatar';
 
 type CustomerGender = 'female' | 'male' | null;

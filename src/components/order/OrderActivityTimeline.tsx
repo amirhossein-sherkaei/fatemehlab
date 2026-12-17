@@ -1,5 +1,5 @@
 import { formatPersianDate } from '@/lib/format';
-import { Activity, CheckCircle2, CreditCard, Package, ShieldCheck, Truck, XCircle, Clock } from 'lucide-react';
+import { Activity, CheckCircle2, CreditCard, Package, ShieldCheck, Truck, XCircle, Clock } from '@/components/icons/StoreIconArt';
 
 type OrderEvent = {
   id: string;

@@ -3,11 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  Phone, ArrowLeft, Loader2, ShieldCheck, KeyRound,
-  CheckCircle2, ShieldAlert, Sparkles, RotateCcw, ChevronLeft,
-  LockKeyhole, Mail, Lock, Eye, EyeOff
-} from 'lucide-react';
+import { ArrowLeft, Loader2, RotateCcw, ChevronLeft, EyeOff } from 'lucide-react';
+import { Phone, ShieldCheck, KeyRound, CheckCircle2, ShieldAlert, Sparkles, LockKeyhole, Mail, Lock, Eye } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 

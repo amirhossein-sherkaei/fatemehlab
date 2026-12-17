@@ -3,11 +3,8 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  User, Mail, Lock, Eye, EyeOff, Loader2, ArrowLeft,
-  Check, ShieldCheck, Sparkles, Heart, Package,
-  MapPin, TrendingUp, AlertCircle, CheckCircle2, Phone, ChevronLeft
-} from 'lucide-react';
+import { EyeOff, Loader2, ArrowLeft, Check, ChevronLeft } from 'lucide-react';
+import { User, Mail, Lock, Eye, ShieldCheck, Sparkles, Heart, Package, MapPin, TrendingUp, AlertCircle, CheckCircle2, Phone } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 function evaluatePassword(pwd: string) {

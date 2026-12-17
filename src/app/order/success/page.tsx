@@ -1,4 +1,5 @@
-import { CheckCircle2, ArrowRight, Clock3, XCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { CheckCircle2, Clock3, XCircle, ShieldCheck } from '@/components/icons/StoreIconArt';
 import Link from "next/link";
 import Header from "@/components/storefront/Header";
 import Footer from "@/components/storefront/Footer";

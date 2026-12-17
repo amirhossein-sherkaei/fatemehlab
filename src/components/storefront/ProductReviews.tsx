@@ -2,7 +2,8 @@
 import { formatPersianDate, formatPersianDateTime } from '@/lib/format';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Star, Send, Loader2, User, UploadCloud, X, ThumbsUp, ThumbsDown, ShieldCheck, MessageCircle, Camera, ChevronDown } from 'lucide-react';
+import { Send, Loader2, UploadCloud, X, ChevronDown } from 'lucide-react';
+import { Star, User, ThumbsUp, ThumbsDown, ShieldCheck, MessageCircle, Camera } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 import Image from 'next/image';
 

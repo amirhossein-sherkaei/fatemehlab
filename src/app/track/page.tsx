@@ -1,7 +1,8 @@
 ﻿'use client';
 
 import { useState } from 'react';
-import { Search, Loader2, Package, CheckCircle2, Clock, XCircle, Truck, CreditCard } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { Search, Package, CheckCircle2, Clock, XCircle, Truck, CreditCard } from '@/components/icons/StoreIconArt';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import { formatToman } from '@/lib/currency';

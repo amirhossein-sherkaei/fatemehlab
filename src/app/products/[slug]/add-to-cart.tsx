@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useCartStore } from '@/store/cart';
-import { ShoppingBag, Loader2, Check, Plus, Minus } from 'lucide-react';
+import { Loader2, Check, Plus, Minus } from 'lucide-react';
+import { ShoppingBag } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 type CartProduct = {

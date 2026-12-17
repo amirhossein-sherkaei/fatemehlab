@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { SlidersHorizontal, X, Check } from 'lucide-react';
+import { X, Check } from 'lucide-react';
+import { SlidersHorizontal } from '@/components/icons/StoreIconArt';
 
 const SKIN_TYPES = ['پوست خشک', 'پوست چرب', 'پوست مختلط', 'پوست حساس', 'موی خشک', 'موی چرب'];
 const SORT_OPTIONS = [

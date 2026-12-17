@@ -3,19 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
-import {
-  Trash2,
-  Plus,
-  Minus,
-  ArrowRight,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Loader2,
-  Truck,
-  PackageCheck,
-  ReceiptText,
-} from 'lucide-react';
+import { Trash2, Plus, Minus, ArrowRight, Loader2, ReceiptText } from 'lucide-react';
+import { ShieldCheck, ShoppingBag, Sparkles, Truck, PackageCheck } from '@/components/icons/StoreIconArt';
 import Image from 'next/image';
 import Link from 'next/link';
 import Footer from '@/components/storefront/Footer';

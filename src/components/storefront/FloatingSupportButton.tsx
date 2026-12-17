@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MessageCircle, X, Headphones, ArrowLeft, Loader2 } from 'lucide-react';
+import { X, ArrowLeft, Loader2 } from 'lucide-react';
+import { MessageCircle, Headphones } from '@/components/icons/StoreIconArt';
 
 export default function FloatingSupportButton() {
   const pathname = usePathname();

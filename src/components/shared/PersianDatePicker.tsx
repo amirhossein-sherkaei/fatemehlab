@@ -4,7 +4,7 @@ import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import TimePicker from "react-multi-date-picker/plugins/time_picker";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon } from '@/components/icons/StoreIconArt';
 
 interface PersianDatePickerProps {
   value: Date | null;

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Package, Heart, MapPin, User, LogOut, ArrowRight, MessageCircle } from 'lucide-react';
+import { LogOut, ArrowRight } from 'lucide-react';
+import { LayoutDashboard, Package, Heart, MapPin, User, MessageCircle } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 const menuItems = [

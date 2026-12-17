@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Heart, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { Heart } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 import { useRouter, usePathname } from 'next/navigation';
 

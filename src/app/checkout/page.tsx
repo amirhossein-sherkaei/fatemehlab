@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
-import { ShieldCheck, MapPin, User, Phone, Loader2, ArrowRight, Home, Check, Plus, TicketPercent, X, AlertCircle, CreditCard } from 'lucide-react';
+import { Loader2, ArrowRight, Check, Plus, X } from 'lucide-react';
+import { ShieldCheck, MapPin, User, Phone, Home, TicketPercent, AlertCircle, CreditCard } from '@/components/icons/StoreIconArt';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

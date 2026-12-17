@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Loader2, PackageSearch, Star } from 'lucide-react';
+import { ArrowLeft, Check, Loader2 } from 'lucide-react';
+import { PackageSearch, Star } from '@/components/icons/StoreIconArt';
 import SafeImage from '@/components/product/SafeImage';
 import WishlistButton from '@/components/storefront/WishlistButton';
 import QuickViewButton from '@/components/storefront/QuickViewButton';

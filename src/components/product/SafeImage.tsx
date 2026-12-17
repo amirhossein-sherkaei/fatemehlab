@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from '@/components/icons/StoreIconArt';
 
 interface SafeImageProps {
   src: string | null | undefined;

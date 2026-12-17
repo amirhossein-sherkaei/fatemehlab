@@ -1,6 +1,7 @@
 'use client';
 
-import { Share2, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { Share2 } from '@/components/icons/StoreIconArt';
 import { useState } from 'react';
 import { toast } from 'sonner';
 

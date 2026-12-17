@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { Check, ChevronLeft, Loader2, ShieldCheck } from 'lucide-react';
+import { Check, ChevronLeft, Loader2 } from 'lucide-react';
+import { ShieldCheck } from '@/components/icons/StoreIconArt';
 
 type DigipayAvailability = 'loading' | 'available' | 'unavailable';
 

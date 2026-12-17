@@ -1,7 +1,7 @@
 'use client';
 
 import { useCartStore } from '@/store/cart';
-import { Eye } from 'lucide-react';
+import { Eye } from '@/components/icons/StoreIconArt';
 
 export default function QuickViewButton({ product }: { product: any }) {
   const openQuickView = useCartStore((state) => state.openQuickView);

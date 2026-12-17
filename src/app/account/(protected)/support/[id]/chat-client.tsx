@@ -2,12 +2,8 @@
 
 import { useState, useEffect, useRef, useMemo, Fragment } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight, Loader2, Send, ShieldCheck, X, ImagePlus, Clock,
-  ArrowDown, Lock, Sparkles, MessageCircle, Check, CheckCheck,
-  Search, Smile, Copy, Volume2, VolumeX, Maximize2, Minimize2,
-  Rows3, Rows4, AlertCircle
-} from 'lucide-react';
+import { ArrowRight, Loader2, Send, X, ArrowDown, Check, CheckCheck, Smile, Copy, Volume2, VolumeX, Maximize2, Minimize2, Rows3, Rows4 } from 'lucide-react';
+import { ShieldCheck, ImagePlus, Clock, Lock, Sparkles, MessageCircle, Search, AlertCircle } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 const STATUS: Record<string, { label: string; cls: string; dot: string }> = {

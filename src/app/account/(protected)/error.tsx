@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
-import { AlertTriangle, RotateCcw, Home } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
+import { AlertTriangle, Home } from '@/components/icons/StoreIconArt';
 import Link from 'next/link';
 
 export default function AccountError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

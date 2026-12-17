@@ -9,7 +9,8 @@ import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import AdvancedFilters from '@/components/storefront/AdvancedFilters';
 import LoadMoreProducts from '@/components/storefront/LoadMoreProducts';
-import { ArrowLeft, ArrowUpLeft, CheckCircle2, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
+import { CheckCircle2, Search, SlidersHorizontal } from '@/components/icons/StoreIconArt';
 
 export const metadata: Metadata = {
   title: 'محصولات آرایشی و بهداشتی',

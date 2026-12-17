@@ -2,7 +2,8 @@
 
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
-import { X, ShoppingBag, ArrowLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { X, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, ShieldCheck, Sparkles } from '@/components/icons/StoreIconArt';
 import Image from 'next/image';
 import Link from 'next/link';
 import { toast } from 'sonner';

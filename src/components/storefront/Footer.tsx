@@ -3,16 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowUpLeft,
-  CreditCard,
-  Mail,
-  MapPin,
-  Phone,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
+import { CreditCard, Mail, MapPin, Phone, ShieldCheck, Sparkles } from '@/components/icons/StoreIconArt';
 import { InstagramIcon } from '@/components/icons/SocialIcons';
 import StoreTrustBenefits from '@/components/storefront/StoreTrustBenefits';
 

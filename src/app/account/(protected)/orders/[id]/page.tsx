@@ -5,10 +5,8 @@ import { eq, and, desc } from 'drizzle-orm';
 import { getCurrentCustomer } from '@/lib/customer-auth';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import {
-  ArrowRight, Package, MapPin, User, Phone, CheckCircle2, Truck,
-  Clock, XCircle, CreditCard, Printer,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { Package, MapPin, User, Phone, CheckCircle2, Truck, Clock, XCircle, CreditCard, Printer } from '@/components/icons/StoreIconArt';
 import { formatToman } from '@/lib/currency';
 import PaymentActionButton from '@/components/account/PaymentActionButton';
 import OrderActivityTimeline from '@/components/order/OrderActivityTimeline';

@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import SafeImage from '@/components/product/SafeImage';
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
-import { Check, CheckCheck, Plus, ShoppingBag, Sparkles } from 'lucide-react';
+import { Check, CheckCheck, Plus } from 'lucide-react';
+import { ShoppingBag, Sparkles } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 type Product = {

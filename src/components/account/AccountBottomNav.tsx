@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Package, Heart, MapPin, User } from 'lucide-react';
+import { LayoutDashboard, Package, Heart, MapPin, User } from '@/components/icons/StoreIconArt';
 
 const items = [
   { href: '/account', label: 'داشبورد', icon: LayoutDashboard, exact: true },

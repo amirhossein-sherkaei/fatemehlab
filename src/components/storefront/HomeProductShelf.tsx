@@ -2,13 +2,8 @@
 
 import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowUpLeft,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { Sparkles } from '@/components/icons/StoreIconArt';
 import SafeImage from "@/components/product/SafeImage";
 import QuickViewButton from "@/components/storefront/QuickViewButton";
 import { formatToman } from "@/lib/currency";

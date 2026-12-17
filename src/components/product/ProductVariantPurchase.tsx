@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { Check, PackageCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { PackageCheck } from '@/components/icons/StoreIconArt';
 import AddToCartButton from '@/app/products/[slug]/add-to-cart';
 import WishlistButton from '@/components/storefront/WishlistButton';
 import ShareButton from '@/components/storefront/ShareButton';

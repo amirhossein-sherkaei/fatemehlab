@@ -2170,3 +2170,223 @@ body:has(.fbl-home-premium) .fl-home-category-card:hover .fl-home-category-artwo
     line-height: 1.78 !important;
   }
 }
+
+
+/* ========================================================================
+   FBL STORE ICON ART SYSTEM V1
+   Shared rose / porcelain illustration language across the customer store.
+   Micro controls (chevrons, close, loaders and form actions) stay vector.
+   ======================================================================== */
+.fbl-store-icon-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  line-height: 0;
+  overflow: visible;
+}
+
+.fbl-store-icon-art__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 767px) {
+  body:has(nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock {
+    left: 72px !important;
+    right: 10px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 82px !important;
+    min-height: 82px !important;
+    z-index: 96 !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__surface {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: 0 !important;
+    height: 82px !important;
+    padding: 5px 5px !important;
+    border: 1px solid rgba(224, 204, 215, .94) !important;
+    border-radius: 25px !important;
+    background:
+      radial-gradient(ellipse at 50% -30%, rgba(255,255,255,.98) 0%, rgba(255,255,255,0) 62%),
+      linear-gradient(180deg, rgba(255,255,255,.985) 0%, rgba(255,250,253,.98) 62%, rgba(247,237,243,.985) 100%) !important;
+    box-shadow:
+      0 13px 32px rgba(94, 48, 72, .14),
+      0 3px 9px rgba(91, 49, 69, .07),
+      inset 0 1px 0 rgba(255,255,255,.99),
+      inset 0 -1px 0 rgba(198, 151, 174, .12) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+    backdrop-filter: blur(22px) saturate(155%) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 70px !important;
+    min-height: 70px !important;
+    padding: 2px 0 1px !important;
+    border-radius: 16px !important;
+    color: #8e7c88 !important;
+    background: transparent !important;
+    text-decoration: none !important;
+    transition: transform .2s cubic-bezier(.2,.8,.2,1), color .2s ease !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__icon {
+    width: 39px !important;
+    height: 39px !important;
+    min-width: 39px !important;
+    min-height: 39px !important;
+    flex: 0 0 39px !important;
+    display: grid !important;
+    place-items: center !important;
+    margin: 0 !important;
+    padding: 2px !important;
+    border: 1px solid transparent !important;
+    border-radius: 13px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), background .22s ease, box-shadow .22s ease !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-store-icon-dock__art {
+    width: 34px !important;
+    height: 34px !important;
+    filter: drop-shadow(0 2px 2px rgba(116, 65, 87, .10)) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__label {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    color: #82727d !important;
+    font-family: var(--font-vazirmatn), Tahoma, Arial, sans-serif !important;
+    font-size: 9px !important;
+    font-weight: 650 !important;
+    line-height: 1.15 !important;
+    letter-spacing: -.18px !important;
+    text-align: center !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    transition: color .2s ease, font-weight .2s ease !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item.is-active {
+    color: #b72c70 !important;
+    transform: translateY(-1px) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item.is-active .fbl-digikala-grade-dock-v9__icon {
+    border-color: rgba(199, 139, 169, .38) !important;
+    background:
+      radial-gradient(circle at 32% 18%, rgba(255,255,255,.99) 0%, rgba(255,255,255,0) 58%),
+      linear-gradient(145deg, #fffafd 0%, #f8eaf2 56%, #f0dce8 100%) !important;
+    box-shadow:
+      0 5px 13px rgba(161, 58, 111, .13),
+      0 0 0 3px rgba(221, 163, 191, .07),
+      inset 0 1px 0 rgba(255,255,255,.99),
+      inset 0 -1px 0 rgba(183, 113, 151, .12) !important;
+    transform: translateY(-2px) scale(1.035) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item.is-active .fbl-store-icon-art__image {
+    filter: drop-shadow(0 2px 3px rgba(163, 48, 106, .17)) saturate(1.06) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item.is-active .fbl-digikala-grade-dock-v9__label {
+    color: #b5266b !important;
+    font-weight: 850 !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__badge {
+    top: -2px !important;
+    inset-inline-start: -2px !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    padding: 0 3px !important;
+    border: 2px solid #fff !important;
+    border-radius: 99px !important;
+    background: linear-gradient(145deg, #e04d99 0%, #bd236f 85%) !important;
+    color: #fff !important;
+    font-size: 8px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    box-shadow: 0 2px 5px rgba(141, 30, 83, .23) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item:active {
+    transform: scale(.965) !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item:focus-visible {
+    outline: 2px solid rgba(182, 49, 111, .72) !important;
+    outline-offset: -2px !important;
+  }
+}
+
+@media (max-width: 365px) {
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock {
+    left: 64px !important;
+    right: 7px !important;
+    height: 77px !important;
+    min-height: 77px !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__surface {
+    height: 77px !important;
+    padding: 4px 3px !important;
+    border-radius: 22px !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item {
+    height: 67px !important;
+    min-height: 67px !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__icon {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    flex-basis: 34px !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-store-icon-dock__art {
+    width: 29px !important;
+    height: 29px !important;
+  }
+
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__label {
+    font-size: 8px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__item,
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__icon,
+  nav.fbl-digikala-grade-dock-v9.fbl-store-icon-dock .fbl-digikala-grade-dock-v9__label {
+    transition: none !important;
+    animation: none !important;
+  }
+}

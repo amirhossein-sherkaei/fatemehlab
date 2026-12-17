@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { User, Mail, Phone, Loader2, Save, ShieldCheck } from 'lucide-react';
+import { Loader2, Save } from 'lucide-react';
+import { User, Mail, Phone, ShieldCheck } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 

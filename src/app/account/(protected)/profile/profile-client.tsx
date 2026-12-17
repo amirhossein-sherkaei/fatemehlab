@@ -5,12 +5,8 @@ import { useState, useRef, useMemo } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  Camera, User, Mail, Phone, Loader2, Save, ShieldCheck,
-  Package, Heart, MapPin, Calendar, Lock, Eye, EyeOff, Check,
-  ArrowLeft, Sparkles, Award, Clock, LogOut, AlertCircle,
-  KeyRound, Crown, ChevronLeft, X, CheckCircle2, Truck, ListChecks
-} from 'lucide-react';
+import { Loader2, Save, EyeOff, Check, ArrowLeft, LogOut, ChevronLeft, X, ListChecks } from 'lucide-react';
+import { Camera, User, Mail, Phone, ShieldCheck, Package, Heart, MapPin, Calendar, Lock, Eye, Sparkles, Award, Clock, AlertCircle, KeyRound, Crown, CheckCircle2, Truck } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 import { formatToman } from '@/lib/currency';
 import PaymentActionButton from '@/components/account/PaymentActionButton';

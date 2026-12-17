@@ -1,15 +1,8 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import {
-  ChevronDown,
-  Droplets,
-  Package,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
+import { Droplets, Package, ShieldCheck, Sparkles, Star } from '@/components/icons/StoreIconArt';
 
 function readHashTarget() {
   const value = window.location.hash.slice(1);

@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MessageCircle, Plus, Search, Clock, CheckCircle2, X, Loader2, ChevronLeft, Send } from 'lucide-react';
+import { Plus, X, Loader2, ChevronLeft, Send } from 'lucide-react';
+import { MessageCircle, Search, Clock, CheckCircle2 } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 import { formatPersianDate } from '@/lib/format';
 

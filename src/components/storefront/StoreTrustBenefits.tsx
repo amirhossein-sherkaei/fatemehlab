@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpLeft, BadgeCheck, CreditCard, Headset, PackageCheck } from 'lucide-react';
+import { ArrowUpLeft } from 'lucide-react';
+import { BadgeCheck, CreditCard, Headset, PackageCheck } from '@/components/icons/StoreIconArt';
 
 const benefits = [
   {

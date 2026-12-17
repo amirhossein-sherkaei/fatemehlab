@@ -5,7 +5,8 @@ import Link from 'next/link';
 import SafeImage from '@/components/product/SafeImage';
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
-import { X, Trash2, Plus, Minus, ShoppingBag, ArrowLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, ShieldCheck, Sparkles } from '@/components/icons/StoreIconArt';
 
 export default function CartDrawer() {
   const { items, isCartOpen, closeCart, removeItem, updateQuantity, getTotalPrice } = useCartStore();

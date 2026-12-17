@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
-import { ArrowLeft, Mail, MapPin, Phone, Clock } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { Mail, MapPin, Phone, Clock } from '@/components/icons/StoreIconArt';
 import { InstagramIcon, RubikaIcon } from '@/components/icons/SocialIcons';
 
 export const metadata: Metadata = {

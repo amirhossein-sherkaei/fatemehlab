@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpLeft, Clock3, Sparkles, X } from 'lucide-react';
+import { ArrowUpLeft, X } from 'lucide-react';
+import { Clock3, Sparkles } from '@/components/icons/StoreIconArt';
 
 interface PromoBarProps {
   text: string;

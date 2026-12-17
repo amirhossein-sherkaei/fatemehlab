@@ -1,5 +1,5 @@
 'use client';
-import { Printer } from 'lucide-react';
+import { Printer } from '@/components/icons/StoreIconArt';
 
 export default function PrintButton() {
   return (

@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { XCircle, ShieldAlert, HeadphonesIcon } from 'lucide-react';
+import { XCircle, ShieldAlert, HeadphonesIcon } from '@/components/icons/StoreIconArt';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
 import PaymentActionButton from '@/components/account/PaymentActionButton';

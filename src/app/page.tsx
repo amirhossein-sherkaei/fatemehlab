@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 };
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, ArrowUpLeft, BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
+import { BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from '@/components/icons/StoreIconArt';
 import Header from '@/components/storefront/Header';
 import HomeBannerCarousel from '@/components/storefront/HomeBannerCarousel';
 import homeBanners from '@/data/home-banners.json';

@@ -4,11 +4,8 @@ import { useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import CustomerDefaultAvatar from '@/components/account/CustomerDefaultAvatar';
 import { useRouter } from 'next/navigation';
-import {
-  User, Mail, Lock, Eye, EyeOff, Camera, Loader2,
-  Check, AlertCircle, Sparkles, ShieldCheck,
-  CheckCircle2, Phone, Heart, Package, MapPin, TrendingUp
-} from 'lucide-react';
+import { EyeOff, Loader2, Check } from 'lucide-react';
+import { User, Mail, Lock, Eye, Camera, AlertCircle, Sparkles, ShieldCheck, CheckCircle2, Phone, Heart, Package, MapPin, TrendingUp } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
 
 function normalizeDigits(str: string): string {
