@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -9,7 +10,6 @@ import { formatToman } from '@/lib/currency';
 import { normalizeYaldaCampaignPage } from '@/lib/yalda-campaign';
 import styles from './page.module.css';
 
-export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'جشن یلدای فاطمه بیوتی لند',
@@ -32,7 +32,7 @@ type ProductCardData = {
   featured: boolean;
 };
 
-export default async function YaldaCampaignPage() {
+async function YaldaCampaignContent() {
   const [pageSetting, enabledSetting] = await Promise.all([
     db.select({ value: siteSettings.value }).from(siteSettings).where(eq(siteSettings.key, 'yaldaCampaignPage')).limit(1),
     db.select({ value: siteSettings.value }).from(siteSettings).where(eq(siteSettings.key, 'yaldaCampaignPageEnabled')).limit(1),
@@ -181,5 +181,25 @@ export default async function YaldaCampaignPage() {
       </section>
       <p className={styles.signature}>جشن یلدای فاطمه بیوتی لند <span>·</span> برای شب‌هایی که به یاد می‌مانند</p>
     </main>
+  );
+}
+function YaldaCampaignLoading() {
+  return (
+    <main className={styles.page}>
+      <section className="flex min-h-[70vh] items-center justify-center px-5 text-center" role="status" aria-live="polite">
+        <div className="rounded-[28px] border border-[#e7d8d0] bg-white/85 px-8 py-10 shadow-sm">
+          <span aria-hidden="true" className="mx-auto mb-4 block h-8 w-8 animate-spin rounded-full border-2 border-[#b72e49] border-t-transparent" />
+          <p className="text-sm font-bold text-[#5b3b38]">در حال آماده‌سازی جشن یلدا...</p>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default function YaldaCampaignPage() {
+  return (
+    <Suspense fallback={<YaldaCampaignLoading />}>
+      <YaldaCampaignContent />
+    </Suspense>
   );
 }

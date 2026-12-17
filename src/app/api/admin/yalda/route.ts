@@ -7,7 +7,6 @@ import { normalizeYaldaCampaignPage } from '@/lib/yalda-campaign';
 import { validateOrigin, rejectCsrf } from '@/lib/security';
 import { revalidatePath } from 'next/cache';
 
-export const dynamic = 'force-dynamic';
 
 const PAGE_KEY = 'yaldaCampaignPage';
 const PAGE_ENABLED_KEY = 'yaldaCampaignPageEnabled';

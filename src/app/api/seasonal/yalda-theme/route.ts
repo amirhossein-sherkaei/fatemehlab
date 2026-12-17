@@ -3,8 +3,6 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { siteSettings } from '@/db/schema';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
 
 export async function GET() {
   try {
