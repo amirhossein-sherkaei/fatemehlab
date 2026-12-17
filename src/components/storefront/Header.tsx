@@ -11,6 +11,7 @@ import UserMenuButton from './UserMenuButton';
 import InstantSearch from './InstantSearch';
 
 const navigation = [
+  { href: '/yalda', label: 'جشن یلدا' },
   { href: '/products', label: 'محصولات' },
 
   { href: '/about', label: 'درباره فاطمه بیوتی لند' },
