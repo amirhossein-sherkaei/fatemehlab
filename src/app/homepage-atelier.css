@@ -2084,3 +2084,89 @@ body:has(.fbl-home-premium) .fl-home-category-card:hover .fl-home-category-artwo
     transition: none !important;
   }
 }
+
+/* V3.3.4.2 — responsive homepage intro containment repair.
+   Force the intro to a single fluid column on phones and tablets. This avoids
+   inherited two-track min-width rules squeezing Persian heading text. */
+@media screen and (max-width: 1024px) {
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__intro {
+    display: block !important;
+    width: min(calc(100% - 24px), 760px) !important;
+    max-width: 760px !important;
+    min-width: 0 !important;
+    margin-inline: auto !important;
+    padding: 18px 0 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__intro-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: clamp(17px, 4vw, 23px) !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__intro-inner > *,
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__intro-heading,
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__description {
+    grid-column: 1 / -1 !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__eyebrow {
+    display: inline-flex !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+    white-space: normal !important;
+    line-height: 1.8 !important;
+  }
+
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__title {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-top: 9px !important;
+    font-size: clamp(20px, 5.5vw, 28px) !important;
+    line-height: 1.8 !important;
+    text-align: right !important;
+    direction: rtl !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    text-wrap: pretty;
+  }
+
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__description {
+    margin: 0 !important;
+    font-size: clamp(10px, 2.7vw, 12px) !important;
+    line-height: 2.1 !important;
+    text-align: right !important;
+    direction: rtl !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__intro-inner {
+    padding: 15px !important;
+    gap: 8px !important;
+  }
+  body:has(.fbl-home-premium) .fbl-home-banner-v24__title {
+    font-size: 20px !important;
+    line-height: 1.78 !important;
+  }
+}
