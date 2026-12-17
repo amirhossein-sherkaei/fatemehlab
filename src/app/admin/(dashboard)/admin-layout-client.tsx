@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, ShoppingBag, LogOut, Settings, Menu, X, Package, BookOpen, MessageSquare, Bell, HelpCircle, User, BellRing, TicketPercent, Users, Headphones, Images, ImagePlus, MessageSquareText } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, LogOut, Settings, Menu, X, Package, BookOpen, MessageSquare, Bell, HelpCircle, User, BellRing, TicketPercent, Users, Headphones, Images, ImagePlus, MessageSquareText, Sparkles } from 'lucide-react';
 import { Suspense, useState, useEffect, useCallback } from 'react';
 import { Toaster } from 'sonner';
 import AdminBottomNav from '@/components/admin/AdminBottomNav';
@@ -93,6 +93,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
     { name: 'مرکز پیامک', href: '/admin/sms', icon: MessageSquareText },
     { name: 'پشتیبانی', href: '/admin/support', icon: Headphones },
     { name: 'کد تخفیف', href: '/admin/coupons', icon: TicketPercent },
+    { name: 'مدیریت یلدا', href: '/admin/yalda', icon: Sparkles },
     { name: 'تنظیمات', href: '/admin/settings', icon: Settings },
     { name: 'راهنما', href: '/admin/help', icon: HelpCircle },
   ];
