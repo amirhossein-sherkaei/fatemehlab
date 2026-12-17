@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import Footer from '@/components/storefront/Footer';
+import DigipayCreditBanner from '@/components/storefront/DigipayCreditBanner';
 import { calculateCheckoutPricing, DEFAULT_CHECKOUT_FEE_SETTINGS } from '@/lib/order-pricing';
 
 function CheckoutBrand() {
@@ -403,10 +404,15 @@ const handleSubmit = async (e: React.FormEvent) => {
   );
   if (items.length === 0 && !isSubmitting) return null;
 
+  const paymentActionLabel = paymentProvider === 'digipay' ? 'ادامه به دیجی‌پی' : 'ادامه به درگاه زیبال';
+  const paymentActionHint = paymentProvider === 'digipay'
+    ? 'پس از ثبت سفارش، ادامهٔ فرایند و بررسی شرایط اعتبار در دیجی‌پی انجام می‌شود.'
+    : 'پس از ثبت سفارش، به درگاه بانکی امن زیبال منتقل می‌شوید.';
+
   return (
-    <div className="min-h-screen bg-[#fafafc] flex flex-col">
+    <div className="fbl-checkout min-h-screen bg-[#fafafc] flex flex-col">
       <CheckoutBrand />
-      <main className="flex-1 container-custom py-6 md:py-10 pb-32 md:pb-10">
+      <main className="fbl-checkout__main flex-1 container-custom py-6 md:py-10 pb-32 md:pb-10">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
             <p className="mb-1 text-[10px] font-bold tracking-[.14em] text-[#a77c94]">SECURE CHECKOUT</p>
@@ -517,74 +523,68 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <textarea name="notes" value={formData.notes} onChange={handleChange} rows={2} className="w-full px-4 py-3 bg-[#f8f7fa] border border-[#e9e5eb] rounded-xl focus:bg-white focus:border-[#c61d70] focus:ring-2 focus:ring-[#c61d70]/20 outline-none text-base resize-none"></textarea>
               </div>
             </form>
+
+            <section className="fbl-checkout-payment" aria-labelledby="checkout-payment-method-title">
+              <div className="fbl-checkout-payment__heading">
+                <span className="fbl-checkout-payment__eyebrow">PAYMENT METHOD</span>
+                <div>
+                  <h2 id="checkout-payment-method-title">روش پرداخت را انتخاب کنید</h2>
+                  <p>روش پرداخت را انتخاب کنید؛ مبلغ نهایی سفارش پیش از انتقال به درگاه نمایش داده می‌شود.</p>
+                </div>
+                <span className="fbl-checkout-payment__secure"><ShieldCheck size={15} aria-hidden="true" /> پرداخت امن</span>
+              </div>
+
+              <fieldset className="fbl-checkout-payment__options" aria-describedby="checkout-payment-help">
+                <legend className="sr-only">انتخاب درگاه پرداخت</legend>
+
+                <label className={`fbl-checkout-payment__option ${paymentProvider === 'zibal' ? 'is-selected' : ''}`}>
+                  <input
+                    form="checkout-form"
+                    type="radio"
+                    name="paymentProvider"
+                    value="zibal"
+                    checked={paymentProvider === 'zibal'}
+                    onChange={() => setPaymentProvider('zibal')}
+                  />
+                  <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--zibal">
+                    <CreditCard size={22} aria-hidden="true" />
+                  </span>
+                  <span className="fbl-checkout-payment__option-copy">
+                    <span className="fbl-checkout-payment__option-title">پرداخت آنلاین بانکی <small>زیبال</small></span>
+                    <span className="fbl-checkout-payment__option-description">پرداخت یک‌مرحله‌ای با کارت بانکی عضو شبکه شتاب.</span>
+                    <span className="fbl-checkout-payment__option-meta">انتقال به درگاه بانکی زیبال</span>
+                  </span>
+                  <span className="fbl-checkout-payment__selected" aria-hidden="true"><Check size={15} /></span>
+                </label>
+
+                {digipayAvailability === 'available' && (
+                  <DigipayCreditBanner
+                    selected={paymentProvider === 'digipay'}
+                    onSelect={() => setPaymentProvider('digipay')}
+                  />
+                )}
+
+                {digipayAvailability === 'loading' && (
+                  <p className="fbl-checkout-payment__loading" role="status"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> در حال بررسی درگاه پرداخت اعتباری…</p>
+                )}
+              </fieldset>
+
+              <p id="checkout-payment-help" className="fbl-checkout-payment__footnote">
+                با فشردن دکمهٔ ادامه، سفارش ثبت می‌شود و سپس به درگاه انتخابی منتقل خواهید شد. اطلاعات کارت بانکی یا اعتبار در محیط همان ارائه‌دهنده وارد می‌شود.
+              </p>
+            </section>
           </div>
 
           {/* خلاصه سفارش */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-3xl border border-[#e9e5eb] p-5 md:p-6 sticky top-24">
               <h3 className="text-lg font-black text-[#28242b] mb-4 pb-4 border-b border-[#e9e5eb]">خلاصه سفارش</h3>
+              <div className="fbl-checkout-summary__payment">
+                <span>روش انتخابی</span>
+                <strong>{paymentProvider === 'digipay' ? 'پرداخت اعتباری دیجی‌پی' : 'پرداخت بانکی زیبال'}</strong>
+              </div>
 
-              <fieldset className="mb-5 space-y-3" aria-labelledby="checkout-payment-method-title">
-                <legend id="checkout-payment-method-title" className="mb-2 text-sm font-black text-[#342633]">روش پرداخت</legend>
-
-                <label className={"flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 transition-colors " + (paymentProvider === 'zibal' ? 'border-[#bd2b70] bg-[#fff7fb]' : 'border-[#eee5ec] bg-white hover:border-[#e3bfd1]')}>
-                  <input
-                    type="radio"
-                    name="paymentProvider"
-                    value="zibal"
-                    checked={paymentProvider === 'zibal'}
-                    onChange={() => setPaymentProvider('zibal')}
-                    className="mt-1 h-4 w-4 accent-[#b52c70]"
-                  />
-
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f7edf2] text-[#9b315f]">
-                    <CreditCard size={18} />
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-black text-[#342633]">پرداخت آنلاین بانکی</span>
-                    <span className="mt-1 block text-[10px] leading-5 text-[#8c7a86]">پرداخت با کارت بانکی از طریق درگاه امن زیبال</span>
-                  </span>
-
-                  {paymentProvider === 'zibal' && <Check size={17} className="mt-1 shrink-0 text-[#b52c70]" />}
-                </label>
-
-                {digipayAvailability === 'available' && (
-                  <label className={"flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-3.5 transition-colors " + (paymentProvider === 'digipay' ? 'border-[#bd2b70] bg-[#fff7fb]' : 'border-[#eee5ec] bg-white hover:border-[#e3bfd1]')}>
-                    <input
-                      type="radio"
-                      name="paymentProvider"
-                      value="digipay"
-                      checked={paymentProvider === 'digipay'}
-                      onChange={() => setPaymentProvider('digipay')}
-                      className="mt-1 h-4 w-4 accent-[#b52c70]"
-                    />
-
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f0ebff] text-[#6441a5]">
-                      <CreditCard size={18} />
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2 text-xs font-black text-[#342633]">
-                        پرداخت اعتباری با دیجی‌پی
-                        <span className="rounded-full bg-[#f0ebff] px-2 py-0.5 text-[9px] font-bold text-[#6441a5]">اعتباری</span>
-                      </span>
-
-                      <span className="mt-1 block text-[10px] leading-5 text-[#8c7a86]">
-                        ادامه فرایند در دیجی‌پی؛ امکان استفاده از اعتبار به وضعیت و شرایط حساب شما بستگی دارد.
-                      </span>
-                    </span>
-
-                    {paymentProvider === 'digipay' && <Check size={17} className="mt-1 shrink-0 text-[#b52c70]" />}
-                  </label>
-                )}
-
-                {digipayAvailability === 'loading' && (
-                  <p className="text-[10px] text-[#9b8a96]" role="status">در حال بررسی روش‌های پرداخت اعتباری…</p>
-                )}
-              </fieldset>
-
-              <div className="space-y-3 mb-6 max-h-[300px] overflow-y-auto pr-1">
+              <div className="fbl-checkout-summary__items space-y-3 mb-6">
                 {items.map((item) => (
                   <div key={item.id} className="flex justify-between items-center text-sm">
                     <div className="flex items-center gap-3">
@@ -651,7 +651,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       </div>
                       <p className="text-xs font-bold text-emerald-700">تخفیف: {formatToman(appliedCoupon.discount)}</p>
                     </div>
-                    <button onClick={removeCoupon} className="text-rose-500 text-xs font-bold hover:underline">حذف</button>
+                    <button type="button" onClick={removeCoupon} className="text-rose-500 text-xs font-bold hover:underline">حذف</button>
                   </div>
                 ) : (
                   <div>
@@ -719,27 +719,28 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </span>
               </div>
 
-              <button type="submit" form="checkout-form" disabled={loading || isSubmitting || feeSettingsStatus !== 'ready'} className="w-full min-h-[52px] bg-[#c61d70] text-white text-base font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#a9155d] transition-colors disabled:opacity-50 shadow-lg shadow-[#c61d70]/30">
+              <button type="submit" form="checkout-form" disabled={loading || isSubmitting || feeSettingsStatus !== 'ready'} className="fbl-checkout-summary__submit w-full min-h-[54px] bg-[#c61d70] text-white text-base font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-[#a9155d] transition-colors disabled:opacity-50 shadow-lg shadow-[#c61d70]/30">
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5" />}
-                {loading ? 'در حال ثبت...' : 'ثبت نهایی سفارش'}
+                {loading ? 'در حال ثبت سفارش…' : paymentActionLabel}
               </button>
+              <p className="fbl-checkout-summary__next-step">{paymentActionHint}</p>
 
               <div className="mt-4 flex items-center justify-center gap-2 text-xs text-[#77717b]">
-                <ShieldCheck className="w-4 h-4 text-[#c61d70]" /> پرداخت امن و مطمئن
+                <ShieldCheck className="w-4 h-4 text-[#c61d70]" /> اطلاعات پرداخت فقط در محیط امن ارائه‌دهنده انتخابی وارد می‌شود
               </div>
             </div>
           </div>
         </div>
       </main>
 
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/95 backdrop-blur-xl border-t border-[#e9e5eb] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_30px_rgba(40,36,43,.06)]">
+      <div className="fbl-checkout-mobile-action md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-white/95 backdrop-blur-xl border-t border-[#e9e5eb] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_30px_rgba(40,36,43,.06)]" aria-label="ادامه فرایند پرداخت">
         <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-[10px] text-[#77717b] mb-0.5">مبلغ قابل پرداخت</p>
-            <p className="text-base font-black text-[#28242b]">{feeSettingsStatus === 'ready' ? formatToman(pricing.totalAmount) : feeSettingsStatus === 'error' ? 'قابل محاسبه نیست' : 'در حال محاسبه…'}</p>
+          <div className="min-w-0">
+            <p className="text-[10px] text-[#77717b] mb-0.5">مبلغ نهایی سفارش</p>
+            <p className="text-base font-black text-[#28242b] whitespace-nowrap">{feeSettingsStatus === 'ready' ? formatToman(pricing.totalAmount) : feeSettingsStatus === 'error' ? 'قابل محاسبه نیست' : 'در حال محاسبه…'}</p>
           </div>
-          <button type="submit" form="checkout-form" disabled={loading || isSubmitting || feeSettingsStatus !== 'ready'} className="flex-1 max-w-[200px] min-h-[48px] bg-[#c61d70] text-white text-sm font-bold rounded-xl disabled:opacity-50">
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'ثبت نهایی'}
+          <button type="submit" form="checkout-form" disabled={loading || isSubmitting || feeSettingsStatus !== 'ready'} className="fbl-checkout-mobile-action__button flex-1 max-w-[220px] min-h-[50px] bg-[#c61d70] text-white text-sm font-black rounded-xl disabled:opacity-50">
+            {loading ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : paymentActionLabel}
           </button>
         </div>
       </div>

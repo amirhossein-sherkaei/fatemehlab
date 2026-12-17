@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">نشان دیجی‌پی</title>
+  <desc id="desc">نماد توان دیجی‌پی روی زمینه آبی</desc>
+  <defs>
+    <linearGradient id="dp-blue" x1="8" y1="5" x2="58" y2="61" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3473FF"/>
+      <stop offset="1" stop-color="#0640DF"/>
+    </linearGradient>
+    <filter id="dp-shadow" x="8" y="10" width="48" height="44" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#dp-blue)"/>
+  <path d="M17.5 41.3 29.9 25.1c1.1-1.5 3.1-1.5 4.2 0l12.4 16.2" fill="none" stroke="#001F91" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" opacity=".22" filter="url(#dp-shadow)"/>
+  <path d="M17.5 39.2 29.9 23c1.1-1.5 3.1-1.5 4.2 0l12.4 16.2" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="8.2"/>
+</svg>

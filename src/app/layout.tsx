@@ -9,13 +9,13 @@ import AuroraBackground from "@/components/storefront/AuroraBackground";
 import PwaInstallPrompt from "@/components/storefront/PwaInstallPrompt";
 import FloatingSupportButton from "@/components/storefront/FloatingSupportButton";
 import PromoBarWrapper from "@/components/storefront/PromoBarWrapper";
-import DigipayCreditBanner from "@/components/storefront/DigipayCreditBanner";
 import HideOnRoutes from "@/components/shared/HideOnRoutes";
 import WebVitals from "@/components/shared/WebVitals";
 import RouteProgress from "@/components/shared/RouteProgress";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import "./globals.css";
 import "./homepage-atelier.css";
+import "./ux-polish.css";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
@@ -136,9 +136,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <PromoBarWrapper />
           </HideOnRoutes>
         </Suspense>
-        <HideOnRoutes hiddenOn={["/admin", "/account", "/checkout", "/order"]}>
-          <DigipayCreditBanner />
-        </HideOnRoutes>
         <Toaster position="top-center" richColors theme="light" closeButton />
         <AuroraBackground />
         <WebVitals />

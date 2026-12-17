@@ -157,7 +157,17 @@ export default function Footer() {
           <div className="fbl-signature-footer-v3__assurance">
             <div className="fbl-signature-footer-v3__assurance-copy">
               <span className="fbl-signature-footer-v3__assurance-icon"><ShieldCheck size={21} aria-hidden="true" /></span>
-              <span><strong>مسیر پرداخت سفارش</strong><small><CreditCard size={13} aria-hidden="true" /> پرداخت سفارش از مسیر درگاه بانکی فروشگاه انجام می‌شود.</small></span>
+              <span className="fbl-signature-footer-v3__assurance-details">
+                <strong>پرداخت امن، با انتخاب شما</strong>
+                <small><CreditCard size={13} aria-hidden="true" /> پرداخت بانکی از مسیر امن زیبال انجام می‌شود.</small>
+                <span className="fbl-signature-footer-v3__digipay-footer-option">
+                  <Image src="/images/partners/digipay-mark.svg" alt="نشان دیجی‌پی" width={42} height={42} sizes="42px" />
+                  <span>
+                    <strong>امکان پرداخت اعتباری با دیجی‌پی</strong>
+                    <small>در صورت فعال‌بودن برای سفارش شما، این روش در تسویه‌حساب نمایش داده می‌شود؛ استفاده از اعتبار تابع شرایط و تأیید دیجی‌پی است.</small>
+                  </span>
+                </span>
+              </span>
             </div>
             <div className="fbl-signature-footer-v3__certificate">
               <span>نماد اعتماد الکترونیکی</span>
