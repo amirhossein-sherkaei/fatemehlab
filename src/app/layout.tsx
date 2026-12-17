@@ -15,6 +15,7 @@ import WebVitals from "@/components/shared/WebVitals";
 import RouteProgress from "@/components/shared/RouteProgress";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import "./globals.css";
+import "./homepage-atelier.css";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
