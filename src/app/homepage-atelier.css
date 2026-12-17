@@ -2037,3 +2037,50 @@ body:has(.fbl-home-premium) .fl-home-category-card:focus-visible {
     transition: none !important;
   }
 }
+
+/* FBL UX REFINEMENT V3.3.3.1 — premium cropped category artwork */
+body:has(.fbl-home-premium) .fl-home-category-icon {
+  isolation: isolate;
+  overflow: hidden !important;
+}
+
+body:has(.fbl-home-premium) .fl-home-category-icon:has(.fl-home-category-artwork) {
+  border-color: color-mix(in srgb, var(--fbl-cat-accent) 19%, white) !important;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.72) 52%, transparent 78%),
+    linear-gradient(145deg, #fff 0%, color-mix(in srgb, var(--fbl-cat-soft) 82%, white) 100%) !important;
+  box-shadow: 0 13px 29px rgba(72, 48, 64, .105), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+
+body:has(.fbl-home-premium) .fl-home-category-artwork {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  padding: 2px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  filter: drop-shadow(0 8px 8px rgba(93, 67, 82, .13));
+  transform: scale(1.06);
+  transition: transform .32s cubic-bezier(.2,.7,.2,1), filter .32s ease;
+}
+
+body:has(.fbl-home-premium) .fl-home-category-card:hover .fl-home-category-artwork {
+  transform: scale(1.12) translateY(-2px);
+  filter: drop-shadow(0 12px 10px rgba(93, 67, 82, .17));
+}
+
+@media (max-width: 767px) {
+  body:has(.fbl-home-premium) .fl-home-category-artwork {
+    padding: 0 !important;
+    transform: scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.fbl-home-premium) .fl-home-category-artwork {
+    transition: none !important;
+  }
+}

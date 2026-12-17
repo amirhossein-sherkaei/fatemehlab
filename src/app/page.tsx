@@ -42,6 +42,17 @@ const getCategoryIcon = (slug: string) => {
   return Star;
 };
 
+const getCategoryArtwork = (slug: string, name: string): string | null => {
+  const key = `${slug} ${name}`.toLocaleLowerCase('fa-IR');
+  if (/(sunscreen|sunblock|sun[-_ ]?cream|spf|ضد[\s\u200c_-]*آفتاب)/iu.test(key)) return '/images/homepage/category-icons/sunscreen.webp';
+  if (/(toner|تونر)/iu.test(key)) return '/images/homepage/category-icons/toner.webp';
+  if (/(cleanser|face[-_ ]?wash|soap|صابون|پاک[\s\u200c_-]*کننده)/iu.test(key)) return '/images/homepage/category-icons/cleanser.webp';
+  if (/(hair|شامپو|مراقبت[\s\u200c_-]*مو|مو)/iu.test(key)) return '/images/homepage/category-icons/hair-care.webp';
+  if (/(makeup|make[-_ ]?up|cosmetic|آرایش|میکاپ)/iu.test(key)) return '/images/homepage/category-icons/makeup.webp';
+  if (/(skin|skincare|پوست|سرم)/iu.test(key)) return '/images/homepage/category-icons/skin-care.webp';
+  return null;
+};
+
 const jsonLdHomeFaq = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -255,6 +266,7 @@ export default async function Home() {
             <div className="fl-home-category-grid">
               {categoriesWithProducts.map((category, index) => {
                 const Icon = getCategoryIcon(category.slug);
+                const artwork = getCategoryArtwork(category.slug, category.name);
                 return (
                   <Link
                     key={category.id}
@@ -262,7 +274,21 @@ export default async function Home() {
                     className="fl-home-category-card"
                   >
                     <span className="fl-home-category-index">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="fl-home-category-icon"><Icon size={23} strokeWidth={1.65} /></span>
+                    <span className="fl-home-category-icon">
+                      {artwork ? (
+                        <Image
+                          src={artwork}
+                          alt=""
+                          aria-hidden="true"
+                          width={512}
+                          height={512}
+                          sizes="(max-width: 767px) 48vw, 24vw"
+                          className="fl-home-category-artwork"
+                        />
+                      ) : (
+                        <Icon size={23} strokeWidth={1.65} />
+                      )}
+                    </span>
                     <span className="fl-home-category-title">{category.name}</span>
                     <span className="fl-home-category-bottom">
                       <span>{category.productCount.toLocaleString('fa-IR')} محصول</span>
