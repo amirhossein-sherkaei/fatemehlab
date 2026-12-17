@@ -16,6 +16,7 @@ import ScrollToTop from "@/components/shared/ScrollToTop";
 import "./globals.css";
 import "./homepage-atelier.css";
 import "./ux-polish.css";
+import "./yalda-theme.css";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],
@@ -65,7 +66,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#3a101e",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -129,7 +130,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="dns-prefetch" href="https://gateway.zibal.ir" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }} />
       </head>
-      <body className="min-h-[100dvh] font-sans text-foreground overflow-x-hidden">
+      <body className="min-h-[100dvh] font-sans text-foreground overflow-x-hidden fbl-season-yalda">
         <RouteProgress />
         <Suspense fallback={null}>
           <HideOnRoutes hiddenOn={["/cart", "/checkout"]}>
