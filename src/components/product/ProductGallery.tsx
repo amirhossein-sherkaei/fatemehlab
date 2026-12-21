@@ -41,6 +41,7 @@ export default function ProductGallery({ mainImage, gallery, variantImages = [],
   );
   const imageSignature = allImages.join('\u001f');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [imageRatio, setImageRatio] = useState(1.3);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const touchStartX = useRef<number | null>(null);
@@ -217,6 +218,7 @@ export default function ProductGallery({ mainImage, gallery, variantImages = [],
           <div
             id="fbl-v7-gallery-stage"
             className="fbl-v7-gallery__stage"
+            style={{ aspectRatio: `${imageRatio} / 1` }}
             role="group"
             tabIndex={0}
             aria-label={`تصویر ${formatFaNumber(activeIndex + 1)} از ${formatFaNumber(allImages.length)}. برای جابه‌جایی از کلیدهای جهت‌نما استفاده کن.`}
@@ -235,6 +237,13 @@ export default function ProductGallery({ mainImage, gallery, variantImages = [],
               sizes="(max-width: 767px) calc(100vw - 28px), (max-width: 1100px) 55vw, 760px"
               draggable={false}
               className="fbl-v7-gallery__image object-contain"
+              onLoad={(event) => {
+                const imageElement = event.currentTarget;
+                if (imageElement.naturalWidth > 0 && imageElement.naturalHeight > 0) {
+                  const naturalRatio = imageElement.naturalWidth / imageElement.naturalHeight;
+                  setImageRatio(Math.max(0.88, Math.min(1.68, naturalRatio)));
+                }
+              }}
             />
           </div>
 

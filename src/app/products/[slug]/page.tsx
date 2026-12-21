@@ -3,8 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { and, eq, ne, inArray, sql, desc } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
-import { ChevronLeft, RotateCcw, ArrowUpLeft, Maximize2 } from 'lucide-react';
-import { ShieldCheck, Sparkles, Droplets, Package, CheckCircle2, Truck, Leaf, BadgeCheck, Star } from '@/components/icons/StoreIconArt';
+import { ChevronLeft, RotateCcw, ArrowUpLeft } from 'lucide-react';
+import { ShieldCheck, Droplets, Package, CheckCircle2, Truck, Leaf, BadgeCheck, Star } from '@/components/icons/StoreIconArt';
 import { db } from '@/lib/db';
 import { products, productVariants, orderItems, orders, reviews } from '@/db/schema';
 import { formatToman } from '@/lib/currency';
@@ -345,9 +345,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </div>
       <Header />
 
-      <main className="fbl-product-detail-main fbl-v7-main flex-1 has-purchase-bar">
-        <div className="fbl-v7-container container-custom">
-          <nav aria-label="مسیر صفحه محصول" className="fbl-v7-breadcrumb">
+      <main className="fbl-product-detail-main fbl-v7-main fbl33-main flex-1 has-purchase-bar">
+        <div className="fbl-v7-container fbl33-container container-custom">
+          <nav aria-label="مسیر صفحه محصول" className="fbl-v7-breadcrumb fbl33-breadcrumb">
             <Link href="/">خانه</Link>
             <ChevronLeft size={13} aria-hidden="true" />
             <Link href="/products">محصولات</Link>
@@ -355,35 +355,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <span aria-current="page">{productName}</span>
           </nav>
 
-          <section className="fbl29-hero" aria-label="معرفی و خرید محصول">
-            <div className="fbl29-hero-grid">
-              <div className="fbl29-media-column">
-                <div className="fbl29-editorial-mark">
-                  <span className="fbl29-editorial-mark__logo">
-                    <Image src="/logo.png" alt="" width={38} height={38} sizes="38px" />
-                  </span>
-                  <span className="fbl29-editorial-mark__copy">
-                    <strong>فاطمه بیوتی لند</strong>
-                    <small>انتخاب آگاهانه، زیبایی ماندگار</small>
-                  </span>
-                  <span className="fbl29-editorial-mark__line" aria-hidden="true" />
-                  <span className="fbl29-editorial-mark__english">BEAUTY / CARE</span>
+          <section className="fbl33-hero" aria-label="معرفی و خرید محصول">
+            <div className="fbl33-hero-grid">
+              <div className="fbl33-gallery-column">
+                <div className="fbl33-gallery-heading" dir="rtl">
+                  <div className="fbl33-gallery-heading__title">
+                    <span className="fbl33-gallery-heading__mark" aria-hidden="true"><Package size={15} /></span>
+                    <strong>گالری محصول</strong>
+                    <small>تصاویر ثبت‌شده</small>
+                  </div>
+                  <span className="fbl33-gallery-heading__english">FATEMEH BEAUTY LAND / VISUALS</span>
                 </div>
 
-                <div className="fbl29-gallery-frame">
-                  {hasDiscount && (
-                    <span className="fbl31-gallery-discount" aria-label={`${discountPercent.toLocaleString('fa-IR')} درصد تخفیف`}>
-                      <strong>{discountPercent.toLocaleString('fa-IR')}٪</strong>
-                      <span>تخفیف</span>
-                    </span>
-                  )}
-                  {product.isFeatured && <span className="fbl31-gallery-featured">انتخاب ویژه</span>}
-                  <span className="fbl29-gallery-orbit fbl29-gallery-orbit--one" aria-hidden="true" />
-                  <span className="fbl29-gallery-orbit fbl29-gallery-orbit--two" aria-hidden="true" />
-                  <div className="fbl29-gallery-topline">
-                    <span><Sparkles size={14} aria-hidden="true" /> نمای نزدیک محصول</span>
-                    <span className="fbl29-gallery-topline__index">01 <i>/</i> VISUAL</span>
-                  </div>
+                <div className="fbl33-gallery-frame">
                   <ProductGallery
                     key={product.id}
                     mainImage={publicMainImage}
@@ -391,76 +375,57 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     variantImages={publicVariantImages}
                     name={productName}
                   />
-                  <div className="fbl29-gallery-footnote">
-                    <span className="fbl29-gallery-footnote__dot" />
-                    <span>برای مشاهدهٔ جزئیات، تصویر را بزرگ کن یا بین نماها جابه‌جا شو.</span>
-                    <Maximize2 size={15} aria-hidden="true" />
-                  </div>
                 </div>
 
-                <div className="fbl29-gallery-caption">
-                  <span className="fbl29-gallery-caption__number">01</span>
-                  <span className="fbl29-gallery-caption__text">تصاویر ثبت‌شده برای همین محصول</span>
-                  <span className="fbl29-gallery-caption__rule" />
+                <div className="fbl33-gallery-caption" dir="rtl">
+                  <span className="fbl33-gallery-caption__dot" aria-hidden="true" />
+                  <span>جزئیات محصول را از نزدیک بررسی کن</span>
+                  <span className="fbl33-gallery-caption__line" aria-hidden="true" />
+                  <span className="fbl33-gallery-caption__index">FBL / 01</span>
                 </div>
               </div>
 
-              <div className="fbl29-product-column">
-                <div className="fbl29-product-overline">
-                  <span className="fbl29-product-overline__spark"><Sparkles size={13} aria-hidden="true" /></span>
-                  <span>جزئیات محصول</span>
-                  <span className="fbl29-product-overline__rule" />
-                  <span className="fbl29-product-overline__index">PRODUCT / {product.sku || 'FBL'}</span>
+              <div className="fbl33-product-column" dir="rtl">
+                <div className="fbl33-overline-row">
+                  <span className="fbl33-overline"><span aria-hidden="true" /> جزئیات محصول</span>
+                  {product.sku ? <span className="fbl33-sku">کد محصول <b dir="ltr">{product.sku}</b></span> : <span className="fbl33-sku">FBL BEAUTY SELECTION</span>}
                 </div>
 
                 {product.brand && (
-                  <div className="fbl29-brand-line">
-                    <span className="fbl29-brand-line__label">برند</span>
+                  <div className="fbl33-brand-line">
+                    <span>برند</span>
                     <strong>{product.brand}</strong>
                   </div>
                 )}
 
-                <h1 className="fbl29-title">{productName}</h1>
+                <h1 className="fbl33-title">{productName}</h1>
                 {descriptionPreview && (
-                  <p className="fbl31-product-lead">{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
+                  <p className="fbl33-lead">{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
                 )}
 
-                <div className="fbl31-social-proof">
-                <div className="fbl29-rating" aria-label={reviewCount > 0
-                  ? `امتیاز ${averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} از ۵ بر اساس ${reviewCount.toLocaleString('fa-IR')} دیدگاه تأییدشده`
-                  : 'هنوز دیدگاه تأییدشده‌ای برای این محصول ثبت نشده است'}>
-                  {reviewCount > 0 && (
-                    <span className="fbl29-rating__stars" aria-hidden="true">
-                      {Array.from({ length: 5 }, (_, index) => (
-                        <Star
-                          key={index}
-                          size={15}
-                          strokeWidth={1.8}
-                          className={index < Math.round(averageRating) ? 'is-filled' : ''}
-                        />
-                      ))}
-                    </span>
-                  )}
-                  {reviewCount > 0 ? (
-                    <>
-                      <strong>{averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
-                      <span>{reviewCount.toLocaleString('fa-IR')} دیدگاه تأییدشده</span>
-                    </>
-                  ) : (
-                    <span>هنوز دیدگاهی برای این محصول ثبت نشده</span>
-                  )}
-                  <a href="#product-reviews">{reviewCount > 0 ? 'خواندن دیدگاه‌ها' : 'ثبت اولین دیدگاه'}</a>
-                </div>
+                <div className="fbl33-proof-row">
+                  <div className="fbl33-rating" aria-label={reviewCount > 0
+                    ? `امتیاز ${averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} از ۵ بر اساس ${reviewCount.toLocaleString('fa-IR')} دیدگاه تأییدشده`
+                    : 'هنوز دیدگاه تأییدشده‌ای برای این محصول ثبت نشده است'}>
+                    {reviewCount > 0 && (
+                      <span className="fbl33-rating__stars" aria-hidden="true">
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <Star key={index} size={14} strokeWidth={1.8} className={index < Math.round(averageRating) ? 'is-filled' : ''} />
+                        ))}
+                      </span>
+                    )}
+                    <span>{reviewCount > 0
+                      ? `${averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · ${reviewCount.toLocaleString('fa-IR')} دیدگاه`
+                      : 'هنوز دیدگاهی ثبت نشده'}</span>
+                    <a href="#product-reviews">{reviewCount > 0 ? 'مشاهده' : 'ثبت اولین دیدگاه'}</a>
+                  </div>
 
-                <div className="fbl29-status-row">
                   <span
-                    className={`fbl29-stock ${hasVariants ? (hasAvailableVariant ? 'is-available' : 'is-out-of-stock') : isAvailable ? 'is-available' : product.stock > 0 ? 'is-unpriced' : 'is-out-of-stock'}`}
+                    className={`fbl33-stock ${hasVariants ? (hasAvailableVariant ? 'is-available' : 'is-out-of-stock') : isAvailable ? 'is-available' : product.stock > 0 ? 'is-unpriced' : 'is-out-of-stock'}`}
                     role="status"
                   >
                     {hasVariants ? (
-                      hasAvailableVariant
-                        ? <><CheckCircle2 size={14} aria-hidden="true" /> قیمت و موجودی پس از انتخاب تنوع</>
-                        : <>فعلاً تنوع قابل سفارش موجود نیست</>
+                      hasAvailableVariant ? <><CheckCircle2 size={14} aria-hidden="true" /> قابل سفارش پس از انتخاب تنوع</> : <>تنوع قابل سفارش موجود نیست</>
                     ) : isAvailable ? (
                       <><CheckCircle2 size={14} aria-hidden="true" /> موجود و آمادهٔ سفارش</>
                     ) : product.stock > 0 ? (
@@ -469,59 +434,55 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <>در حال حاضر ناموجود</>
                     )}
                   </span>
-                  {product.sku && <span className="fbl29-sku"><span>کد محصول</span><code dir="ltr">{product.sku}</code></span>}
-                </div>
-
                 </div>
 
                 {(product.skinType || product.countryOfOrigin) && (
-                  <div className="fbl29-facts" aria-label="اطلاعات کلیدی محصول">
+                  <div className="fbl33-facts" aria-label="اطلاعات کلیدی محصول">
                     {product.skinType && (
-                      <div className="fbl29-fact">
-                        <span className="fbl29-fact__icon"><Droplets size={17} aria-hidden="true" /></span>
-                        <span className="fbl29-fact__copy"><small>مناسب برای</small><strong>{product.skinType}</strong></span>
+                      <div className="fbl33-fact">
+                        <span className="fbl33-fact__icon"><Droplets size={16} aria-hidden="true" /></span>
+                        <span><small>مناسب برای</small><strong>{product.skinType}</strong></span>
                       </div>
                     )}
                     {product.countryOfOrigin && (
-                      <div className="fbl29-fact">
-                        <span className="fbl29-fact__icon"><Package size={17} aria-hidden="true" /></span>
-                        <span className="fbl29-fact__copy"><small>کشور سازنده</small><strong>{product.countryOfOrigin}</strong></span>
+                      <div className="fbl33-fact">
+                        <span className="fbl33-fact__icon"><Package size={16} aria-hidden="true" /></span>
+                        <span><small>کشور سازنده</small><strong>{product.countryOfOrigin}</strong></span>
                       </div>
                     )}
                   </div>
                 )}
 
-                <section className="fbl29-purchase-card" aria-label="قیمت و خرید محصول">
-                  <div className="fbl29-purchase-card__heading">
+                <section className="fbl33-purchase-card" aria-label="قیمت و خرید محصول">
+                  <div className="fbl33-purchase-heading">
                     <div>
-                      <span className="fbl29-purchase-card__eyebrow">انتخاب و سفارش</span>
-                      <h2>{hasVariants ? 'ابتدا مدل دلخواهت را انتخاب کن' : 'این محصول را سفارش بده'}</h2>
+                      <span>خرید مستقیم از فروشگاه</span>
+                      <h2>{hasVariants ? 'تنوع دلخواهت را انتخاب کن' : 'قیمت و سفارش محصول'}</h2>
                     </div>
-                    <span className="fbl29-purchase-card__seal"><ShieldCheck size={18} aria-hidden="true" /><small>خرید امن</small></span>
+                    <span className="fbl33-secure-mark"><ShieldCheck size={17} aria-hidden="true" /><small>خرید امن</small></span>
                   </div>
 
                   {hasVariants ? (
-                    <div className="fbl29-variant-host">
+                    <div className="fbl33-variant-host">
                       <ProductVariantPurchasePanel product={product} />
                     </div>
                   ) : (
                     <>
-                      <div className="fbl29-price-block">
-                        <div className="fbl29-price-block__main">
+                      <div className="fbl33-price-row">
+                        <div className="fbl33-price-main">
                           <span>قیمت نهایی</span>
                           <strong>{isPriced ? formatToman(product.price) : 'به‌زودی'}</strong>
-                          <small>تومان</small>
                           {hasDiscount && product.compareAtPrice && <del>{formatToman(product.compareAtPrice)}</del>}
                         </div>
                         {hasDiscount && (
-                          <div className="fbl29-discount-stamp">
+                          <div className="fbl33-discount-pill">
                             <strong>{discountPercent.toLocaleString('fa-IR')}٪</strong>
                             <span>تخفیف</span>
-                            <small>{formatToman(savingsAmount)} صرفه‌جویی</small>
                           </div>
                         )}
                       </div>
-                      <div className="fbl29-purchase-actions">
+
+                      <div className="fbl33-purchase-actions">
                         {isAvailable ? (
                           <AddToCartButton product={product} />
                         ) : product.stock > 0 && !isPriced ? (
@@ -530,37 +491,27 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                           <StockNotifyButton productId={product.id} />
                         )}
                       </div>
-                      <div className="fbl29-purchase-tools">
-                        <WishlistButton productId={product.id} variant="button" className="fbl-v7-wishlist" />
-                        <ShareButton title={productName} />
+
+                      <div className="fbl33-product-tools">
+                        <WishlistButton productId={product.id} variant="button" className="fbl33-wishlist" />
+                        <span className="fbl33-share"><ShareButton title={productName} /></span>
                       </div>
                     </>
                   )}
 
-                  <div className="fbl29-trust-strip">
-                    <span><ShieldCheck size={15} aria-hidden="true" /><small>پرداخت آنلاین</small></span>
-                    <span><BadgeCheck size={15} aria-hidden="true" /><small>موجودی شفاف</small></span>
-                    <span><Truck size={15} aria-hidden="true" /><small>اطلاعات ارسال</small></span>
-                  </div>
-                  <p className="fbl29-shipping-note"><Truck size={15} aria-hidden="true" /> هزینه و بازهٔ تحویل با توجه به شهر مقصد، پیش از نهایی‌کردن سفارش مشخص می‌شود.</p>
-                  <div className="fbl29-policy-links">
-                    <Link href="/policies/shipping"><span className="fbl29-policy-links__icon"><Package size={16} aria-hidden="true" /></span><span><strong>شرایط ارسال</strong><small>جزئیات تحویل سفارش</small></span><ChevronLeft size={16} aria-hidden="true" /></Link>
-                    <Link href="/policies/returns"><span className="fbl29-policy-links__icon"><RotateCcw size={16} aria-hidden="true" /></span><span><strong>قوانین بازگشت</strong><small>شرایط مرجوعی کالا</small></span><ChevronLeft size={16} aria-hidden="true" /></Link>
+                  <div className="fbl33-trust-row" aria-label="مزایای خرید از فروشگاه">
+                    <span><ShieldCheck size={14} aria-hidden="true" /> پرداخت امن</span>
+                    <i aria-hidden="true" />
+                    <span><Truck size={14} aria-hidden="true" /> ارسال سفارش</span>
+                    <i aria-hidden="true" />
+                    <span><BadgeCheck size={14} aria-hidden="true" /> پشتیبانی خرید</span>
                   </div>
                 </section>
 
-                {publicDescription && (
-                  <div className="fbl29-description-card">
-                    <div className="fbl29-description-card__heading"><span><Leaf size={15} aria-hidden="true" /></span><strong>دربارهٔ این محصول</strong><small>در یک نگاه</small></div>
-                    <p>{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
-                    {descriptionRemainder && (
-                      <details className="fbl29-description-more">
-                        <summary>مطالعهٔ توضیحات کامل <ChevronLeft size={14} aria-hidden="true" /></summary>
-                        <ProductRichText content={publicDescription || descriptionRemainder} className="fbl-v13-description__rich" />
-                      </details>
-                    )}
-                  </div>
-                )}
+                <div className="fbl33-policy-row">
+                  <Link href="/policies/shipping"><Truck size={15} aria-hidden="true" /><span>شرایط ارسال</span><ChevronLeft size={13} aria-hidden="true" /></Link>
+                  <Link href="/policies/returns"><RotateCcw size={15} aria-hidden="true" /><span>قوانین بازگشت</span><ChevronLeft size={13} aria-hidden="true" /></Link>
+                </div>
               </div>
             </div>
           </section>
