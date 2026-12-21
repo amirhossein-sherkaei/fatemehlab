@@ -195,34 +195,25 @@ export default function ProductGallery({ mainImage, gallery, variantImages = [],
   return (
     <>
       <section className="fbl-v7-gallery" aria-label={`گالری تصاویر ${name}`}>
-        <div className="fbl-v7-gallery__topline">
-          <span className="fbl-v7-gallery__topline-label">نمای نزدیک محصول</span>
-          <span className="fbl-v7-gallery__count" dir="ltr">
-            {formatFaNumber(activeIndex + 1, 2)} <i>/</i> {formatFaNumber(allImages.length, 2)}
-          </span>
+        <div className="fbl-v7-gallery__toolbar" dir="rtl">
+          <div className="fbl-v7-gallery__toolbar-copy">
+            <strong>تصاویر محصول</strong>
+            <span>{formatFaNumber(allImages.length)} تصویر</span>
+          </div>
+          <button
+            ref={zoomButtonRef}
+            type="button"
+            className="fbl-v7-gallery__zoom"
+            onClick={openLightbox}
+            aria-label="باز کردن تصویر در نمایشگر بزرگ"
+            aria-haspopup="dialog"
+          >
+            <Maximize2 size={15} aria-hidden="true" />
+            <span>بزرگ‌نمایی تصویر</span>
+          </button>
         </div>
 
         <div className="fbl-v7-gallery__layout">
-          {allImages.length > 1 && (
-            <div className="fbl-v7-gallery__thumb-rail" role="group" aria-label="انتخاب تصویر محصول">
-              {allImages.map((image, index) => (
-                <button
-                  key={image}
-                  ref={(element) => { thumbnailRefs.current[index] = element; }}
-                  type="button"
-                  onClick={() => setActiveIndex(index)}
-                  className={`fbl-v7-gallery__thumb ${activeIndex === index ? 'is-active' : ''}`}
-                  aria-label={`نمایش تصویر ${formatFaNumber(index + 1)} از ${formatFaNumber(allImages.length)}`}
-                  aria-pressed={activeIndex === index}
-                  aria-controls="fbl-v7-gallery-stage"
-                >
-                  <Image src={image} alt="" fill sizes="(max-width: 767px) 68px, 82px" className="object-contain" draggable={false} />
-                  <span className="fbl-v7-gallery__thumb-index" aria-hidden="true">{formatFaNumber(index + 1, 2)}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
           <div
             id="fbl-v7-gallery-stage"
             className="fbl-v7-gallery__stage"
@@ -245,31 +236,27 @@ export default function ProductGallery({ mainImage, gallery, variantImages = [],
               draggable={false}
               className="fbl-v7-gallery__image object-contain"
             />
-            <button
-              ref={zoomButtonRef}
-              type="button"
-              className="fbl-v7-gallery__zoom"
-              onClick={openLightbox}
-              aria-label="باز کردن تصویر در نمایشگر بزرگ"
-              aria-haspopup="dialog"
-            >
-              <Maximize2 size={16} aria-hidden="true" />
-              <span>بزرگ‌نمایی</span>
-            </button>
-            {allImages.length > 1 && (
-              <>
-                <button type="button" className="fbl-v7-gallery__arrow is-previous" onClick={previousImage} aria-label="تصویر قبلی">
-                  <ChevronRight size={21} aria-hidden="true" />
-                </button>
-                <button type="button" className="fbl-v7-gallery__arrow is-next" onClick={nextImage} aria-label="تصویر بعدی">
-                  <ChevronLeft size={21} aria-hidden="true" />
-                </button>
-              </>
-            )}
-            <span className="fbl-v7-gallery__stage-index" dir="ltr" aria-live="polite" aria-atomic="true">
-              {formatFaNumber(activeIndex + 1)} / {formatFaNumber(allImages.length)}
-            </span>
           </div>
+
+          {allImages.length > 1 && (
+            <div className="fbl-v7-gallery__thumb-rail" role="group" aria-label="انتخاب تصویر محصول">
+              {allImages.map((image, index) => (
+                <button
+                  key={image}
+                  ref={(element) => { thumbnailRefs.current[index] = element; }}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  className={`fbl-v7-gallery__thumb ${activeIndex === index ? 'is-active' : ''}`}
+                  aria-label={`نمایش تصویر ${formatFaNumber(index + 1)} از ${formatFaNumber(allImages.length)}`}
+                  aria-pressed={activeIndex === index}
+                  aria-controls="fbl-v7-gallery-stage"
+                >
+                  <Image src={image} alt="" fill sizes="(max-width: 767px) 58px, 72px" className="object-contain" draggable={false} />
+                  <span className="fbl-v7-gallery__thumb-index" aria-hidden="true">{formatFaNumber(index + 1, 2)}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
       </section>
