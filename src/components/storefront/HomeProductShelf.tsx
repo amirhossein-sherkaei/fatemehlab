@@ -7,6 +7,7 @@ import { Sparkles } from '@/components/icons/StoreIconArt';
 import SafeImage from "@/components/product/SafeImage";
 import QuickViewButton from "@/components/storefront/QuickViewButton";
 import { formatToman } from "@/lib/currency";
+import { getPlainProductText, getProductDiscountPresentation, getPublicProductName } from "@/lib/product-content";
 
 export type HomeShelfProduct = {
   id: string;
@@ -254,13 +255,10 @@ export default function HomeProductShelf({
   const renderProductCard = (product: HomeShelfProduct, index: number) => {
     const hasPrice = Number.isFinite(product.price) && product.price > 0;
     const isAvailable = hasPrice && product.stock > 0;
-    const hasDiscount = hasPrice
-      && typeof product.compareAtPrice === "number"
-      && Number.isFinite(product.compareAtPrice)
-      && product.compareAtPrice > product.price;
-    const discountPercent = hasDiscount
-      ? Math.round(((product.compareAtPrice! - product.price) / product.compareAtPrice!) * 100)
-      : 0;
+    const discount = getProductDiscountPresentation(product.price, product.compareAtPrice);
+    const hasDiscount = discount.hasDiscount;
+    const discountPercent = discount.discountPercent;
+    const productName = getPublicProductName(product.name);
     const badgeLabel = hasDiscount
       ? `${discountPercent.toLocaleString("fa-IR")}٪ تخفیف`
       : variant === "new" ? "تازه‌رسیده"
@@ -276,10 +274,10 @@ export default function HomeProductShelf({
         data-product-id={product.id}
       >
         <div className="fl-shelf-media fbl-luxe-product-card__media">
-          <Link href={`/products/${product.slug}`} className="fl-shelf-image-link" aria-label={`مشاهده ${product.name}`}>
+          <Link href={`/products/${product.slug}`} className="fl-shelf-image-link" aria-label={`مشاهده ${productName}`}>
             <SafeImage
               src={product.mainImage}
-              alt={product.name}
+              alt={productName}
               fill
               sizes="(max-width: 420px) 76vw, (max-width: 680px) 72vw, (max-width: 1050px) 28vw, 280px"
             />
@@ -311,10 +309,10 @@ export default function HomeProductShelf({
           <div className="fbl-luxe-product-card__identity">
             {product.brand && <span className="fl-shelf-brand">{product.brand}</span>}
             <Link href={`/products/${product.slug}`} className="fl-shelf-name fbl-luxe-product-card__name">
-              {product.name}
+              {productName}
             </Link>
             <p className="fl-shelf-description fbl-luxe-product-card__description">
-              {product.description || "مشاهده مشخصات و جزئیات محصول"}
+              {getPlainProductText(product.description) || "مشاهده مشخصات و جزئیات محصول"}
             </p>
           </div>
 

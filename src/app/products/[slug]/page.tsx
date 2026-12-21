@@ -8,7 +8,7 @@ import { ShieldCheck, Sparkles, Droplets, Package, CheckCircle2, Truck, Leaf, Ba
 import { db } from '@/lib/db';
 import { products, productVariants, orderItems, orders, reviews } from '@/db/schema';
 import { formatToman } from '@/lib/currency';
-import { getPlainProductText, getPublicProductDescription, getPublicProductImage } from '@/lib/product-content';
+import { getPlainProductText, getProductDiscountPresentation, getPublicProductDescription, getPublicProductImage, getPublicProductName } from '@/lib/product-content';
 import { buildProductMediaCollection } from '@/lib/product-media';
 import ProductRichText from '@/components/product/ProductRichText';
 import Header from '@/components/storefront/Header';
@@ -55,8 +55,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://fatemehbeautyland.ir';
   const productUrl = `${baseUrl}/products/${product.slug}`;
-  const title = product.name;
-  const description = getPlainProductText(getPublicProductDescription(product.description)) || `اطلاعات و قیمت ${product.name} در فاطمه بیوتی لند.`;
+  const productName = getPublicProductName(product.name);
+  const title = productName;
+  const description = getPlainProductText(getPublicProductDescription(product.description)) || `اطلاعات و قیمت ${productName} در فاطمه بیوتی لند.`;
   const metadataMedia = buildProductMediaCollection({
     mainImage: getPublicProductImage(product.mainImage),
     gallery: Array.isArray(product.gallery) ? product.gallery.map((item) => getPublicProductImage(item)) : [],
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       siteName: 'فاطمه بیوتی لند',
       locale: 'fa_IR',
       type: 'website',
-      ...(image ? { images: [{ url: image, width: 800, height: 800, alt: product.name }] } : {}),
+      ...(image ? { images: [{ url: image, width: 800, height: 800, alt: productName }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
@@ -92,6 +93,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const [product] = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
 
   if (!product || product.status !== 'published') notFound();
+  const productName = getPublicProductName(product.name);
   const activeProductVariants = await db.select().from(productVariants)
     .where(and(eq(productVariants.productId, product.id), eq(productVariants.isActive, true)))
     .orderBy(productVariants.sortOrder);
@@ -111,13 +113,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const hasAvailableVariant = activeProductVariants.some((variant) => variant.price > 0 && variant.stock > 0);
   const isPriced = product.price > 0;
   const isAvailable = product.stock > 0 && isPriced;
-  const hasDiscount = isPriced && typeof product.compareAtPrice === 'number' && product.compareAtPrice > product.price;
-  const discountPercent = hasDiscount && product.compareAtPrice
-    ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
-    : 0;
-  const savingsAmount = hasDiscount && product.compareAtPrice
-    ? product.compareAtPrice - product.price
-    : 0;
+  const parentDiscount = getProductDiscountPresentation(product.price, product.compareAtPrice);
+  // Variant products show the selected variant's price/discount below, never the parent aggregate badge.
+  const hasDiscount = !hasVariants && parentDiscount.hasDiscount;
+  const discountPercent = hasDiscount ? parentDiscount.discountPercent : 0;
+  const savingsAmount = hasDiscount ? parentDiscount.savingsAmount : 0;
   const publicDescription = getPublicProductDescription(product.description);
   const publicDescriptionText = getPlainProductText(publicDescription);
   const descriptionLength = publicDescriptionText.length;
@@ -141,9 +141,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const jsonLdProduct = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
+    name: productName,
     image: productImages,
-    description: publicDescriptionText || product.name,
+    description: publicDescriptionText || productName,
     sku: product.sku || product.id,
     brand: { '@type': 'Brand', name: product.brand || 'فاطمه بیوتی لند' },
     aggregateRating: reviewCount > 0 ? {
@@ -185,7 +185,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'خانه', item: baseUrl },
       { '@type': 'ListItem', position: 2, name: 'محصولات', item: `${baseUrl}/products` },
-      { '@type': 'ListItem', position: 3, name: product.name, item: `${baseUrl}/products/${product.slug}` },
+      { '@type': 'ListItem', position: 3, name: productName, item: `${baseUrl}/products/${product.slug}` },
     ],
   };
 
@@ -237,7 +237,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const currentSpecKeys = new Set(comparisonSpecifications.map((specification) => normalizeComparisonKey(specification.key)));
   const comparisonCurrentProduct = {
     id: product.id,
-    name: product.name,
+    name: productName,
     image: publicMainImage,
     brand: product.brand || null,
     price: Number(product.price || 0),
@@ -352,7 +352,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <ChevronLeft size={13} aria-hidden="true" />
             <Link href="/products">محصولات</Link>
             <ChevronLeft size={13} aria-hidden="true" />
-            <span aria-current="page">{product.name}</span>
+            <span aria-current="page">{productName}</span>
           </nav>
 
           <section className="fbl29-hero" aria-label="معرفی و خرید محصول">
@@ -389,7 +389,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     mainImage={publicMainImage}
                     gallery={publicGallery}
                     variantImages={publicVariantImages}
-                    name={product.name}
+                    name={productName}
                   />
                   <div className="fbl29-gallery-footnote">
                     <span className="fbl29-gallery-footnote__dot" />
@@ -420,7 +420,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                   </div>
                 )}
 
-                <h1 className="fbl29-title">{product.name}</h1>
+                <h1 className="fbl29-title">{productName}</h1>
                 {descriptionPreview && (
                   <p className="fbl31-product-lead">{descriptionPreview}{descriptionRemainder ? '…' : ''}</p>
                 )}
@@ -429,16 +429,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div className="fbl29-rating" aria-label={reviewCount > 0
                   ? `امتیاز ${averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} از ۵ بر اساس ${reviewCount.toLocaleString('fa-IR')} دیدگاه تأییدشده`
                   : 'هنوز دیدگاه تأییدشده‌ای برای این محصول ثبت نشده است'}>
-                  <span className="fbl29-rating__stars" aria-hidden="true">
-                    {Array.from({ length: 5 }, (_, index) => (
-                      <Star
-                        key={index}
-                        size={15}
-                        strokeWidth={1.8}
-                        className={reviewCount > 0 && index < Math.round(averageRating) ? 'is-filled' : ''}
-                      />
-                    ))}
-                  </span>
+                  {reviewCount > 0 && (
+                    <span className="fbl29-rating__stars" aria-hidden="true">
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <Star
+                          key={index}
+                          size={15}
+                          strokeWidth={1.8}
+                          className={index < Math.round(averageRating) ? 'is-filled' : ''}
+                        />
+                      ))}
+                    </span>
+                  )}
                   {reviewCount > 0 ? (
                     <>
                       <strong>{averageRating.toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
@@ -530,7 +532,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       </div>
                       <div className="fbl29-purchase-tools">
                         <WishlistButton productId={product.id} variant="button" className="fbl-v7-wishlist" />
-                        <ShareButton title={product.name} />
+                        <ShareButton title={productName} />
                       </div>
                     </>
                   )}
@@ -779,7 +781,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                                   </span>
                                 </div>
                                 <div className="fbl-v7-related-card__copy">
-                                  <h3>{related.name}</h3>
+                                  <h3>{getPublicProductName(related.name)}</h3>
                                   <span>
                                     {related.hasVariants ? (
                                       <small className="ml-1 text-[10px] font-semibold text-[#8b7c89]">شروع از</small>
@@ -805,7 +807,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       {hasVariants ? (
         <ProductVariantMobilePurchaseBar product={product} />
       ) : (
-      <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید و دسترسی سریع ${product.name}`}>
+      <div className="fbl-v7-mobile-purchase" role="region" aria-label={`خرید و دسترسی سریع ${productName}`}>
         <div className="fbl-v7-mobile-purchase__inner">
           <div className="fbl-v7-mobile-purchase__price" aria-live="polite">
             {hasDiscount && <span className="fbl-v7-mobile-purchase__discount">{discountPercent.toLocaleString('fa-IR')}٪ تخفیف</span>}
@@ -819,7 +821,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               className="fbl-v7-mobile-purchase__tool fbl-v7-mobile-purchase__tool--wishlist"
             />
             <span className="fbl-v7-mobile-purchase__share">
-              <ShareButton title={product.name} />
+              <ShareButton title={productName} />
             </span>
           </div>
           <div className="fbl-v7-mobile-purchase__action">

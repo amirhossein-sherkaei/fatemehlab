@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { and, asc, count, eq, gt, gte, ilike, inArray, lte, max, or, SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { categories, products } from '@/db/schema';
+import { getPublicProductName } from '@/lib/product-content';
 import { getProductSortOrder, PRODUCT_PAGE_SIZE, productCatalogSelection } from '@/lib/product-catalog';
 import Header from '@/components/storefront/Header';
 import Footer from '@/components/storefront/Footer';
@@ -131,7 +132,7 @@ export default async function ProductsPage({
         '@type': 'ListItem',
         position: index + 1,
         url: `${baseUrl}/products/${product.slug}`,
-        name: product.name,
+        name: getPublicProductName(product.name),
       })),
     },
   };

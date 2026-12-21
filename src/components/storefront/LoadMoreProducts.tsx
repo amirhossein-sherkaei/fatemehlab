@@ -8,7 +8,7 @@ import SafeImage from '@/components/product/SafeImage';
 import WishlistButton from '@/components/storefront/WishlistButton';
 import QuickViewButton from '@/components/storefront/QuickViewButton';
 import { formatToman } from '@/lib/currency';
-import { getPublicProductDescription, getPublicProductImage } from '@/lib/product-content';
+import { getPlainProductText, getProductDiscountPresentation, getPublicProductDescription, getPublicProductImage, getPublicProductName } from '@/lib/product-content';
 
 type CatalogProduct = {
   id: string;
@@ -90,22 +90,22 @@ export default function LoadMoreProducts({ initialProducts, queryString, initial
         {products.map((product) => {
           const hasPrice = product.price > 0;
           const isAvailable = product.stock > 0 && hasPrice;
-          const hasDiscount = hasPrice && Number(product.compareAtPrice) > product.price;
-          const discountPercent = hasDiscount
-            ? Math.round(((Number(product.compareAtPrice) - product.price) / Number(product.compareAtPrice)) * 100)
-            : 0;
+          const discount = getProductDiscountPresentation(product.price, product.compareAtPrice);
+          const hasDiscount = discount.hasDiscount;
+          const discountPercent = discount.discountPercent;
+          const productName = getPublicProductName(product.name);
           const productImage = getPublicProductImage(product.mainImage);
-          const productDescription = getPublicProductDescription(product.description);
+          const productDescription = getPlainProductText(getPublicProductDescription(product.description));
           const ratingAverage = Number(product.ratingAverage || 0);
           const ratingCount = Number(product.ratingCount || 0);
 
           return (
             <article key={product.id} className="fbl-product-card group">
               <div className="fbl-product-card__media">
-                <Link href={`/products/${product.slug}`} className="fbl-product-card__image-link" aria-label={`مشاهده ${product.name}`}>
+                <Link href={`/products/${product.slug}`} className="fbl-product-card__image-link" aria-label={`مشاهده ${productName}`}>
                   <SafeImage
                     src={productImage}
-                    alt={product.name}
+                    alt={productName}
                     fill
                     sizes="(max-width: 639px) 48vw, (max-width: 1023px) 31vw, (max-width: 1399px) 25vw, 280px"
                     className="fbl-product-card__image"
@@ -129,7 +129,7 @@ export default function LoadMoreProducts({ initialProducts, queryString, initial
                 <div className="fbl-product-card__identity">
                   {product.brand && <span className="fbl-product-card__brand">{product.brand}</span>}
                   <Link href={`/products/${product.slug}`} className="fbl-product-card__title-link">
-                    <h2>{product.name}</h2>
+                    <h2>{productName}</h2>
                   </Link>
                   <p>{productDescription || 'برای مشاهده جزئیات و مشخصات محصول وارد صفحه آن شوید.'}</p>
                 </div>
@@ -158,7 +158,7 @@ export default function LoadMoreProducts({ initialProducts, queryString, initial
                       <strong className="fbl-product-card__price-pending">قیمت به‌زودی اعلام می‌شود</strong>
                     )}
                   </div>
-                  <Link href={`/products/${product.slug}`} className="fbl-product-card__view-link" aria-label={`مشاهده جزئیات ${product.name}`}>
+                  <Link href={`/products/${product.slug}`} className="fbl-product-card__view-link" aria-label={`مشاهده جزئیات ${productName}`}>
                     <span>مشاهده محصول</span><ArrowLeft size={15} aria-hidden="true" />
                   </Link>
                 </div>

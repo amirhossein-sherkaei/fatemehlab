@@ -5,6 +5,7 @@ import { useCartStore } from '@/store/cart';
 import { Loader2, Check, Plus, Minus } from 'lucide-react';
 import { ShoppingBag } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
+import { getPublicProductName } from '@/lib/product-content';
 
 type CartProduct = {
   id: string;
@@ -51,7 +52,7 @@ export default function AddToCartButton({
           variantId: product.variantId,
           variantLabel: product.variantLabel,
           sku: product.sku ?? null,
-          name: product.name,
+          name: getPublicProductName(product.name),
           slug: product.slug,
           price: product.price,
           mainImage: product.mainImage,

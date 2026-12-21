@@ -8,6 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
+import { getPublicProductName } from '@/lib/product-content';
 
 export default function QuickViewModal() {
   const { quickViewProduct, closeQuickView, addItem, openCart } = useCartStore();
@@ -20,8 +21,9 @@ export default function QuickViewModal() {
 
   if (!quickViewProduct) return null;
 
+  const productName = getPublicProductName(quickViewProduct.name);
   const handleAddToCart = () => {
-    addItem(quickViewProduct);
+    addItem({ ...quickViewProduct, name: productName });
     toast.success('محصول به سبد خرید اضافه شد');
     closeQuickView();
     openCart();
@@ -39,7 +41,7 @@ export default function QuickViewModal() {
         {/* تصویر */}
         <div className="md:w-1/2 bg-[#fafafc] p-8 flex items-center justify-center relative min-h-[300px]">
           {quickViewProduct.mainImage ? (
-            <Image src={quickViewProduct.mainImage} alt={quickViewProduct.name} fill sizes="(max-width: 767px) 90vw, 50vw" className="object-contain p-6 drop-shadow-xl hover:scale-105 transition-transform duration-500" />
+            <Image src={quickViewProduct.mainImage} alt={productName} fill sizes="(max-width: 767px) 90vw, 50vw" className="object-contain p-6 drop-shadow-xl hover:scale-105 transition-transform duration-500" />
           ) : (
             <Sparkles size={64} className="text-[#c61d70]/20" />
           )}
@@ -47,7 +49,7 @@ export default function QuickViewModal() {
 
         {/* اطلاعات */}
         <div className="md:w-1/2 p-8 flex flex-col justify-center">
-          <h2 className="text-2xl font-black text-[#28242b] leading-relaxed mb-2">{quickViewProduct.name}</h2>
+          <h2 className="text-2xl font-black text-[#28242b] leading-relaxed mb-2">{productName}</h2>
           <p className="text-2xl font-black text-[#c61d70] mb-6">
             {quickViewProduct.hasVariants ? <small className="mb-1 block text-xs font-semibold text-[#8b7c89]">شروع از</small> : null}
             {quickViewProduct.price > 0 ? formatToman(quickViewProduct.price) : 'به زودی'}

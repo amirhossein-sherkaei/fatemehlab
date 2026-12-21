@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import { GitCompareArrows, Package, Scale } from '@/components/icons/StoreIconArt';
+import { getPublicProductName } from '@/lib/product-content';
 
 type CompareSpecification = {
   key: string;
@@ -108,7 +109,7 @@ function buildRows(products: ProductCompareItem[]): CompareRow[] {
 
 function CompareProductImage({ product, sizes }: { product: ProductCompareItem; sizes: string }) {
   return product.image ? (
-    <Image src={product.image} alt={product.name} fill sizes={sizes} className="object-contain" />
+    <Image src={product.image} alt={getPublicProductName(product.name)} fill sizes={sizes} className="object-contain" />
   ) : (
     <span className="fbl-v8-compare-image-fallback" aria-hidden="true"><Package size={25} /></span>
   );
@@ -220,7 +221,7 @@ export default function ProductComparison({ currentProduct, candidates }: Produc
         <span className="fbl-v8-compare-current__label">محصولی که در حال مشاهدهٔ آن هستی</span>
         <div className="fbl-v8-compare-current__product">
           <span className="fbl-v8-compare-current__image"><CompareProductImage product={currentProduct} sizes="64px" /></span>
-          <span className="fbl-v8-compare-current__name">{currentProduct.name}</span>
+          <span className="fbl-v8-compare-current__name">{getPublicProductName(currentProduct.name)}</span>
           <span className="fbl-v8-compare-current__price">{formatToman(currentProduct.price)}</span>
           <span className="fbl-v8-compare-current__check"><Check size={15} aria-hidden="true" /> محصول فعلی</span>
         </div>
@@ -236,14 +237,14 @@ export default function ProductComparison({ currentProduct, candidates }: Produc
               type="button"
               className={`fbl-v8-compare-option ${isSelected ? 'is-selected' : ''}`}
               aria-pressed={isSelected}
-              aria-label={`${isSelected ? 'حذف از مقایسه' : 'افزودن به مقایسه'}: ${candidate.name}`}
+              aria-label={`${isSelected ? 'حذف از مقایسه' : 'افزودن به مقایسه'}: ${getPublicProductName(candidate.name)}`}
               disabled={isDisabled}
               onClick={() => toggleCandidate(candidate.id)}
             >
               <span className="fbl-v8-compare-option__image"><CompareProductImage product={candidate} sizes="(max-width: 767px) 76px, 94px" /></span>
               <span className="fbl-v8-compare-option__copy">
                 {candidate.brand && <span className="fbl-v8-compare-option__brand">{candidate.brand}</span>}
-                <strong>{candidate.name}</strong>
+                <strong>{getPublicProductName(candidate.name)}</strong>
                 <span className="fbl-v8-compare-option__price">{formatToman(candidate.price)}</span>
               </span>
               <span className="fbl-v8-compare-option__action">
@@ -263,7 +264,7 @@ export default function ProductComparison({ currentProduct, candidates }: Produc
               <span className="fbl-v8-compare-dock__icon"><GitCompareArrows size={19} aria-hidden="true" /></span>
               <span className="fbl-v8-compare-dock__copy">
                 <strong>{(selectedProducts.length + 1).toLocaleString('fa-IR')} محصول برای مقایسه</strong>
-                <span>{selectedProducts.map((item) => item.name).join('، ')}</span>
+                <span>{selectedProducts.map((item) => getPublicProductName(item.name)).join('، ')}</span>
               </span>
             </div>
             <div className="fbl-v8-compare-dock__actions">
@@ -312,7 +313,7 @@ export default function ProductComparison({ currentProduct, candidates }: Produc
                         {comparedProducts.map((item, index) => (
                           <th scope="col" key={item.id} className="fbl-v8-compare-table__product-head">
                             <div className="fbl-v8-compare-table__product-image"><CompareProductImage product={item} sizes="72px" /></div>
-                            <strong>{item.name}</strong>
+                            <strong>{getPublicProductName(item.name)}</strong>
                             {index === 0 && <span className="fbl-v8-compare-table__current">محصول فعلی</span>}
                           </th>
                         ))}

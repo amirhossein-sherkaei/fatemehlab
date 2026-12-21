@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { db } from '@/lib/db';
 import { products } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { getPublicProductName } from '@/lib/product-content';
 
 export const alt = 'محصول فاطمه بیوتی لند';
 export const size = { width: 1200, height: 630 };
@@ -24,6 +25,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     );
   }
 
+  const productName = getPublicProductName(product.name);
   const priceStr = product.price > 0 ? (product.price / 10).toLocaleString('fa-IR') + ' تومان' : 'به زودی';
   const imageUrl = product.mainImage || '';
 
@@ -49,7 +51,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             FATEMEH BEAUTY LAND
           </div>
           <div style={{ fontSize: 60, fontWeight: '900', color: '#28242b', lineHeight: 1.4, marginBottom: 30 }}>
-            {product.name}
+            {productName}
           </div>
           <div style={{ fontSize: 40, fontWeight: 'bold', color: '#c61d70', marginTop: 'auto', display: 'flex', alignItems: 'center' }}>
             {priceStr}
@@ -60,7 +62,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ display: 'flex', width: '420px', height: '420px', background: '#fff', borderRadius: '40px', boxShadow: '0 20px 40px rgba(198,29,112,0.15)', overflow: 'hidden', border: '4px solid #f2d7e5', alignItems: 'center', justifyContent: 'center' }}>
           {imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '20px' }} />
+            <img src={imageUrl} alt={productName} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '20px' }} />
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', fontSize: 40, color: '#c61d70' }}>بدون عکس</div>
           )}

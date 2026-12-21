@@ -68,3 +68,48 @@ export function getPublicProductImage(image: string | null | undefined): string 
   if (knownNonProductAssets.some((asset) => normalized.includes(asset))) return null;
   return image;
 }
+
+/**
+ * Public product titles are plain text, even when an administrator accidentally
+ * pastes Markdown into the product-name field.
+ */
+export function getPublicProductName(name: string | null | undefined): string {
+  const plain = getPlainProductText(name)
+    .replace(/^\\s*#+\\s*/, '')
+    .replace(/\\s+/g, ' ')
+    .trim();
+
+  return plain || 'محصول';
+}
+
+export type ProductDiscountPresentation = {
+  hasDiscount: boolean;
+  discountPercent: number;
+  savingsAmount: number;
+};
+
+/**
+ * The single storefront discount rule used by detail pages, catalog cards and
+ * selected-variant purchase panels. Only finite, positive prices are eligible.
+ */
+export function getProductDiscountPresentation(
+  priceValue: unknown,
+  compareAtPriceValue: unknown,
+): ProductDiscountPresentation {
+  const price = typeof priceValue === 'number' || (typeof priceValue === 'string' && priceValue.trim() !== '')
+    ? Number(priceValue)
+    : Number.NaN;
+  const compareAtPrice = typeof compareAtPriceValue === 'number' || (typeof compareAtPriceValue === 'string' && compareAtPriceValue.trim() !== '')
+    ? Number(compareAtPriceValue)
+    : Number.NaN;
+
+  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(compareAtPrice) || compareAtPrice <= price) {
+    return { hasDiscount: false, discountPercent: 0, savingsAmount: 0 };
+  }
+
+  return {
+    hasDiscount: true,
+    discountPercent: Math.min(99, Math.max(1, Math.round(((compareAtPrice - price) / compareAtPrice) * 100))),
+    savingsAmount: compareAtPrice - price,
+  };
+}

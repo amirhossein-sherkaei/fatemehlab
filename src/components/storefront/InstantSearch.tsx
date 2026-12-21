@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2, X } from 'lucide-react';
 import { Clock3, Search, Sparkles } from '@/components/icons/StoreIconArt';
 import { formatToman } from '@/lib/currency';
+import { getPublicProductName } from '@/lib/product-content';
 
 type SearchProduct = {
   id: string | number;
@@ -246,13 +247,13 @@ export default function InstantSearch() {
                 >
                   <span className="fl-search-result-image">
                     {product.mainImage ? (
-                      <Image src={product.mainImage} alt={product.name} fill sizes="56px" className="object-contain p-1" />
+                      <Image src={product.mainImage} alt={getPublicProductName(product.name)} fill sizes="56px" className="object-contain p-1" />
                     ) : (
                       <Sparkles size={20} className="text-[#c61d70]/35" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-bold text-[#28242b]">{product.name}</span>
+                    <span className="block truncate text-[13px] font-bold text-[#28242b]">{getPublicProductName(product.name)}</span>
                     <span className="mt-1 block text-xs font-black text-[#c61d70]">
                       {typeof product.price === 'number' && product.price > 0 ? formatToman(product.price) : 'قیمت به‌زودی'}
                     </span>

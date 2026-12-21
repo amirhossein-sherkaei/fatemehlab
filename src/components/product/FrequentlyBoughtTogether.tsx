@@ -7,6 +7,7 @@ import { formatToman } from '@/lib/currency';
 import { Check, CheckCheck, Plus } from 'lucide-react';
 import { ShoppingBag, Sparkles } from '@/components/icons/StoreIconArt';
 import { toast } from 'sonner';
+import { getPublicProductName } from '@/lib/product-content';
 
 type Product = {
   id: string;
@@ -88,7 +89,7 @@ export default function FrequentlyBoughtTogether({
     addBundle(
       selectedProducts.map((product) => ({
         id: product.id,
-        name: product.name,
+        name: getPublicProductName(product.name),
         slug: product.slug,
         price: product.price,
         mainImage: product.mainImage,
@@ -147,7 +148,7 @@ export default function FrequentlyBoughtTogether({
             </span>
             <span className="fbl-bundle-v4__product-content">
               <span className="fbl-bundle-v4__product-role">در این ترکیب ثابت است</span>
-              <span className="fbl-bundle-v4__product-name">{currentProduct.name}</span>
+              <span className="fbl-bundle-v4__product-name">{getPublicProductName(currentProduct.name)}</span>
               <strong className="fbl-bundle-v4__product-price">{formatToman(currentProduct.price)}</strong>
             </span>
             <span className="fbl-bundle-v4__fixed-indicator" aria-hidden="true">
@@ -163,7 +164,7 @@ export default function FrequentlyBoughtTogether({
                 type="button"
                 onClick={() => toggleSelection(product.id)}
                 aria-pressed={isSelected}
-                aria-label={`${product.name}، ${formatToman(product.price)}، ${isSelected ? 'انتخاب شده؛ برای حذف از ترکیب لمس کنید' : 'اختیاری؛ برای افزودن به ترکیب لمس کنید'}`}
+                aria-label={`${getPublicProductName(product.name)}، ${formatToman(product.price)}، ${isSelected ? 'انتخاب شده؛ برای حذف از ترکیب لمس کنید' : 'اختیاری؛ برای افزودن به ترکیب لمس کنید'}`}
                 className={`fbl-bundle-v4__option ${isSelected ? 'is-selected' : ''}`}
               >
                 <span className="fbl-bundle-v4__image">
@@ -179,7 +180,7 @@ export default function FrequentlyBoughtTogether({
                   <span className="fbl-bundle-v4__product-role">
                     {isSelected ? 'به ترکیب اضافه شده' : 'پیشنهاد اختیاری'}
                   </span>
-                  <span className="fbl-bundle-v4__product-name">{product.name}</span>
+                  <span className="fbl-bundle-v4__product-name">{getPublicProductName(product.name)}</span>
                   <strong className="fbl-bundle-v4__product-price">{formatToman(product.price)}</strong>
                 </span>
                 <span className="fbl-bundle-v4__toggle" aria-hidden="true">

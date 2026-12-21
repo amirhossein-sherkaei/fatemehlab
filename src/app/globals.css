@@ -35632,3 +35632,102 @@ body {
     line-height: 1.6 !important;
   }
 }
+
+/* ============================================================================
+   FATEMEH BEAUTY LAND — PRODUCT PRESENTATION CONSISTENCY V1
+   Fixes presentation only: public titles, filter overflow, gallery proportions
+   and the product-page action color. Commerce and pricing calculations remain
+   in their existing data/checkout flows.
+   ============================================================================ */
+
+/* A product title pasted with Markdown is rendered as plain text in code; these
+   rules keep the resulting Persian title tidy across desktop and mobile. */
+.fbl-product-detail-page--v32 .fbl29-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+@media (min-width: 768px) {
+  .fbl-product-detail-page--v32 .fbl29-title {
+    font-size: clamp(25px, 2.1vw, 34px);
+    line-height: 1.68;
+    letter-spacing: -.035em;
+  }
+}
+
+/* Product pack photography is frequently wider than a single cosmetic bottle.
+   Reduce excess stage height without cropping the image or changing its source. */
+@media (min-width: 1024px) {
+  .fbl-product-detail-page--v32 .fbl29-gallery-frame .fbl-v7-gallery__stage {
+    height: clamp(390px, 31vw, 510px) !important;
+    min-height: 390px !important;
+  }
+  .fbl-product-detail-page--v32 .fbl29-gallery-frame .fbl-v7-gallery__image {
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+}
+
+/* The storefront seasonal layer may style generic purchase buttons green.
+   Keep product purchase actions aligned with the permanent FBL pink identity. */
+body.fbl-yalda-night-1405 .fbl-product-detail-page--v32 .fbl29-purchase-actions .fbl-add-to-cart__submit,
+body.fbl-yalda-night-1405 .fbl-product-detail-page--v32 .fbl-v7-mobile-purchase__action .fbl-add-to-cart__submit,
+body.fbl-yalda-night-1405 .fbl-product-detail-page--v32 .fbl-v7-actions .fbl-add-to-cart__submit,
+.fbl-product-detail-page--v32 .fbl29-purchase-actions .fbl-add-to-cart__submit,
+.fbl-product-detail-page--v32 .fbl-v7-mobile-purchase__action .fbl-add-to-cart__submit,
+.fbl-product-detail-page--v32 .fbl-v7-actions .fbl-add-to-cart__submit {
+  border: 1px solid #b60f62 !important;
+  background: linear-gradient(105deg, #ed2181, #d01270 56%, #aa0d5d) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px rgba(190, 15, 101, .22), inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+.fbl-product-detail-page--v32 .fbl29-purchase-actions .fbl-add-to-cart__submit:hover:not(:disabled),
+.fbl-product-detail-page--v32 .fbl-v7-mobile-purchase__action .fbl-add-to-cart__submit:hover:not(:disabled),
+.fbl-product-detail-page--v32 .fbl-v7-actions .fbl-add-to-cart__submit:hover:not(:disabled) {
+  border-color: #9f0c56 !important;
+  background: linear-gradient(105deg, #d91470, #b90e62 58%, #970b51) !important;
+}
+
+/* No nested scrollbar in the desktop filter column. The mobile drawer retains
+   its intentional single scroll area so every filter remains reachable. */
+@media (min-width: 1024px) {
+  .fbl-catalog-page--v27 .fbl-catalog-sidebar {
+    position: static !important;
+    top: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+    scrollbar-gutter: auto !important;
+  }
+  .fbl-catalog-page--v27 .fbl-filter-check-list {
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+    scrollbar-gutter: auto !important;
+  }
+  .fbl-catalog-page--v27 .fbl-catalog-filter-panel__head {
+    position: static !important;
+  }
+}
+
+/* Fixed-height two-line product titles keep catalog cards aligned even when a
+   merchant enters a long promotional product name. */
+.fbl-catalog-page--v27 .fbl-product-card__identity {
+  min-width: 0;
+}
+.fbl-catalog-page--v27 .fbl-product-card__title-link h2 {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 3.5em;
+  max-height: 3.5em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.fbl-catalog-page--v27 .fbl-product-card__identity p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
