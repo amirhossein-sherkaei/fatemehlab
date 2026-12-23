@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Vazirmatn } from "next/font/google";
 import { Toaster } from "sonner";
 import BottomNav from "@/components/storefront/BottomNav";
-import YaldaThemeController from "@/components/storefront/YaldaThemeController";
 import CartDrawer from "@/components/storefront/CartDrawer";
 import QuickViewModal from "@/components/storefront/QuickViewModal";
 import AuroraBackground from "@/components/storefront/AuroraBackground";
@@ -17,7 +16,6 @@ import ScrollToTop from "@/components/shared/ScrollToTop";
 import "./globals.css";
 import "./homepage-atelier.css";
 import "./ux-polish.css";
-import "./yalda-night-1405.css";
 import "./storefront-beauty-polish.css";
 
 const vazirmatn = Vazirmatn({
@@ -132,8 +130,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="dns-prefetch" href="https://gateway.zibal.ir" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }} />
       </head>
-      <body className="min-h-[100dvh] font-sans text-foreground overflow-x-hidden fbl-yalda-night-1405">
-        <YaldaThemeController />
+      <body className="min-h-[100dvh] font-sans text-foreground overflow-x-hidden">
         <RouteProgress />
         <Suspense fallback={null}>
           <HideOnRoutes hiddenOn={["/cart", "/checkout"]}>

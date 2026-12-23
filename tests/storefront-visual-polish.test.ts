@@ -5,17 +5,14 @@ import test from 'node:test';
 const stylesheet = readFileSync('src/app/storefront-beauty-polish.css', 'utf8');
 const layout = readFileSync('src/app/layout.tsx', 'utf8');
 
-test('every everyday storefront polish selector is explicitly disabled during the Yalda theme', () => {
-  assert.ok(stylesheet.includes('body:not(.fbl-yalda-night-1405)'));
-  assert.ok((stylesheet.match(/body:not\(\.fbl-yalda-night-1405\)/g) ?? []).length >= 80);
-  assert.doesNotMatch(stylesheet, /(^|\n)\s*\.fbl-yalda-night-1405\s*\{/);
+test('the everyday storefront polish is active for the standard experience', () => {
+  assert.ok(stylesheet.includes('body {'));
+  assert.equal(stylesheet.includes('body:not('), false);
 });
 
-test('the everyday polish stylesheet loads after the independent Yalda stylesheet', () => {
-  const yaldaImport = layout.indexOf('import "./yalda-night-1405.css";');
-  const polishImport = layout.indexOf('import "./storefront-beauty-polish.css";');
-  assert.ok(yaldaImport >= 0, 'Yalda stylesheet import remains present');
-  assert.ok(polishImport > yaldaImport, 'everyday polish is loaded after the Yalda stylesheet');
+test('the layout loads the standard storefront polish with a neutral body shell', () => {
+  assert.ok(layout.includes('import "./storefront-beauty-polish.css";'));
+  assert.ok(layout.includes('<body className="min-h-[100dvh] font-sans text-foreground overflow-x-hidden">'));
 });
 
 test('the polish includes the shared storefront, catalog, product-card, footer and mobile systems', () => {
@@ -43,6 +40,6 @@ test('mobile layouts and reduced-motion accessibility are covered', () => {
 
 test('category artwork keeps a dedicated text-safe area and shared containers stay storefront-scoped', () => {
   assert.ok(stylesheet.includes('padding-inline-end: 124px !important;'));
-  assert.ok(stylesheet.includes('body:not(.fbl-yalda-night-1405):has(.fbl-home-premium) .container-custom'));
-  assert.equal(stylesheet.includes('body:not(.fbl-yalda-night-1405) .container-custom {'), false);
+  assert.ok(stylesheet.includes('body:has(.fbl-home-premium) .container-custom'));
+  assert.equal(stylesheet.includes('body .container-custom {'), false);
 });

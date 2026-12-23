@@ -1,10 +1,10 @@
 /*
  * Fatemeh Beauty Land — everyday storefront visual refinement.
- * Deliberately inactive while the Yalda campaign theme is enabled.
+ * Active by default for the standard storefront experience.
  * No content, pricing, cart, inventory or order behavior is changed here.
  */
 
-body:not(.fbl-yalda-night-1405) {
+body {
   --fbl-polish-ink: #352933;
   --fbl-polish-muted: #82747d;
   --fbl-polish-rose: #b85c7c;
@@ -24,33 +24,33 @@ body:not(.fbl-yalda-night-1405) {
   background: var(--fbl-polish-cream);
 }
 
-body:not(.fbl-yalda-night-1405):has(.fbl-home-premium),
-body:not(.fbl-yalda-night-1405):has(.fbl-catalog-page) {
+body:has(.fbl-home-premium),
+body:has(.fbl-catalog-page) {
   background:
     radial-gradient(ellipse at 92% 8%, rgba(244, 224, 233, .48), transparent 27rem),
     linear-gradient(180deg, #fffdfc 0%, #fbf8f7 46%, #fffdfc 100%);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-premium,
-body:not(.fbl-yalda-night-1405) .fbl-catalog-page {
+body .fbl-home-premium,
+body .fbl-catalog-page {
   color: var(--fbl-polish-ink);
   background: transparent;
 }
 
-body:not(.fbl-yalda-night-1405) .aurora-orb {
+body .aurora-orb {
   opacity: .075;
   filter: blur(92px);
   transform: scale(1.16);
 }
 
-body:not(.fbl-yalda-night-1405):has(.fbl-home-premium) .container-custom,
-body:not(.fbl-yalda-night-1405):has(.fbl-catalog-page) .container-custom {
+body:has(.fbl-home-premium) .container-custom,
+body:has(.fbl-catalog-page) .container-custom {
   width: min(100% - 40px, 1380px);
   margin-inline: auto;
 }
 
 /* Shared store header */
-body:not(.fbl-yalda-night-1405) .fbl-store-header {
+body .fbl-store-header {
   background: rgba(255, 253, 252, .94) !important;
   border-bottom: 1px solid rgba(231, 216, 224, .82) !important;
   box-shadow: 0 6px 24px rgba(59, 38, 51, .045);
@@ -58,41 +58,41 @@ body:not(.fbl-yalda-night-1405) .fbl-store-header {
   backdrop-filter: blur(18px) saturate(145%);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-store-header-inner {
+body .fbl-store-header-inner {
   min-height: 78px;
   height: auto;
   gap: clamp(14px, 2vw, 30px);
   padding-block: 10px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-store-brand {
+body .fbl-store-brand {
   gap: 2px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-store-brand-mark {
+body .fbl-store-brand-mark {
   width: 46px;
   height: 46px;
   border-color: #ead8e0 !important;
   box-shadow: 0 5px 16px rgba(80, 48, 66, .09);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-store-brand-copy > span:first-child {
+body .fbl-store-brand-copy > span:first-child {
   color: var(--fbl-polish-ink) !important;
   font-size: 14px;
   letter-spacing: -.035em;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-header-brand-en {
+body .fbl-header-brand-en {
   color: #a18b96 !important;
   font-size: 8px;
   letter-spacing: .17em;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-store-nav {
+body .fbl-store-nav {
   gap: clamp(3px, .65vw, 10px);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-header-nav-link {
+body .fbl-header-nav-link {
   position: relative;
   display: inline-flex;
   min-height: 40px;
@@ -107,24 +107,24 @@ body:not(.fbl-yalda-night-1405) .fbl-header-nav-link {
   transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-header-nav-link:hover,
-body:not(.fbl-yalda-night-1405) .fbl-header-nav-link[aria-current="page"] {
+body .fbl-header-nav-link:hover,
+body .fbl-header-nav-link[aria-current="page"] {
   color: var(--fbl-polish-rose-deep) !important;
   border-color: #f0dce5;
   background: #fff7fa;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-header-nav-link:active {
+body .fbl-header-nav-link:active {
   transform: translateY(1px);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-header-controls {
+body .fbl-header-controls {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-header-action-island {
+body .fbl-header-action-island {
   display: flex;
   min-height: 48px;
   align-items: center;
@@ -136,9 +136,9 @@ body:not(.fbl-yalda-night-1405) .fbl-header-action-island {
   box-shadow: 0 5px 18px rgba(66, 43, 55, .055);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-cart-action,
-body:not(.fbl-yalda-night-1405) .fl-icon-button,
-body:not(.fbl-yalda-night-1405) .fbl-menu-trigger {
+body .fbl-cart-action,
+body .fl-icon-button,
+body .fbl-menu-trigger {
   display: inline-flex;
   width: 38px;
   height: 38px;
@@ -151,45 +151,45 @@ body:not(.fbl-yalda-night-1405) .fbl-menu-trigger {
   transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-cart-action:hover,
-body:not(.fbl-yalda-night-1405) .fl-icon-button:hover,
-body:not(.fbl-yalda-night-1405) .fbl-menu-trigger:hover {
+body .fbl-cart-action:hover,
+body .fl-icon-button:hover,
+body .fbl-menu-trigger:hover {
   background: var(--fbl-polish-blush);
   color: var(--fbl-polish-rose-deep);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-cart-badge {
+body .fbl-cart-badge {
   border: 2px solid #fff;
   background: var(--fbl-polish-rose-deep);
   color: #fff;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-mobile-menu-panel {
+body .fbl-mobile-menu-panel {
   border-inline-start: 1px solid var(--fbl-polish-line);
   background: #fffdfc;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-mobile-menu-head {
+body .fbl-mobile-menu-head {
   border-color: var(--fbl-polish-line);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-mobile-menu-link {
+body .fbl-mobile-menu-link {
   border-radius: 14px;
   color: var(--fbl-polish-ink);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-mobile-menu-link:hover {
+body .fbl-mobile-menu-link:hover {
   background: var(--fbl-polish-blush);
   color: var(--fbl-polish-rose-deep);
 }
 
 /* Homepage hero and banner */
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24 {
+body .fbl-home-banner-v24 {
   width: min(100% - 40px, 1380px);
   margin: 26px auto 0;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__stage {
+body .fbl-home-banner-v24__stage {
   overflow: hidden;
   border: 1px solid rgba(232, 215, 224, .9);
   border-radius: 28px;
@@ -198,32 +198,32 @@ body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__stage {
   isolation: isolate;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__picture,
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__image {
+body .fbl-home-banner-v24__picture,
+body .fbl-home-banner-v24__image {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__image {
+body .fbl-home-banner-v24__image {
   object-fit: cover;
   object-position: center;
   transition: transform .8s cubic-bezier(.2,.7,.2,1);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__slide:hover .fbl-home-banner-v24__image {
+body .fbl-home-banner-v24__slide:hover .fbl-home-banner-v24__image {
   transform: scale(1.012);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__controlbar {
+body .fbl-home-banner-v24__controlbar {
   margin-top: 12px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__pagination {
+body .fbl-home-banner-v24__pagination {
   gap: 7px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__dot {
+body .fbl-home-banner-v24__dot {
   width: 7px;
   height: 7px;
   border: 0;
@@ -232,18 +232,18 @@ body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__dot {
   transition: width .2s ease, background .2s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__dot.is-active {
+body .fbl-home-banner-v24__dot.is-active {
   width: 23px;
   background: var(--fbl-polish-rose);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__counter {
+body .fbl-home-banner-v24__counter {
   color: var(--fbl-polish-muted);
   font-size: 11px;
   font-weight: 700;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__action {
+body .fbl-home-banner-v24__action {
   min-height: 42px;
   padding: 0 17px;
   border: 1px solid rgba(255,255,255,.65);
@@ -253,12 +253,12 @@ body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__action {
   box-shadow: 0 7px 22px rgba(53, 41, 51, .09);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__intro {
+body .fbl-home-banner-v24__intro {
   padding-top: 24px;
   padding-bottom: 8px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__intro-inner {
+body .fbl-home-banner-v24__intro-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr);
   align-items: end;
@@ -269,17 +269,17 @@ body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__intro-inner {
   background: rgba(255, 255, 255, .76);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__eyebrow,
-body:not(.fbl-yalda-night-1405) .fl-eyebrow,
-body:not(.fbl-yalda-night-1405) .fl-section-kicker {
+body .fbl-home-banner-v24__eyebrow,
+body .fl-eyebrow,
+body .fl-section-kicker {
   color: var(--fbl-polish-rose-deep);
   font-size: 10px;
   font-weight: 850;
   letter-spacing: .08em;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__title,
-body:not(.fbl-yalda-night-1405) .fl-hero-title {
+body .fbl-home-banner-v24__title,
+body .fl-hero-title {
   color: var(--fbl-polish-ink);
   font-size: clamp(25px, 3vw, 39px);
   font-weight: 900;
@@ -287,8 +287,8 @@ body:not(.fbl-yalda-night-1405) .fl-hero-title {
   letter-spacing: -.045em;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__description,
-body:not(.fbl-yalda-night-1405) .fl-hero-copy {
+body .fbl-home-banner-v24__description,
+body .fl-hero-copy {
   max-width: 640px;
   margin: 0;
   color: var(--fbl-polish-muted);
@@ -297,7 +297,7 @@ body:not(.fbl-yalda-night-1405) .fl-hero-copy {
   line-height: 2.1;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-hero {
+body .fl-home-hero {
   width: min(100% - 40px, 1380px);
   margin: 26px auto 12px;
   padding: clamp(26px, 4vw, 52px);
@@ -309,28 +309,28 @@ body:not(.fbl-yalda-night-1405) .fl-home-hero {
   box-shadow: var(--fbl-polish-shadow);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-hero-grid {
+body .fl-hero-grid {
   align-items: center;
   gap: clamp(24px, 5vw, 72px);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-hero-title span {
+body .fl-hero-title span {
   color: var(--fbl-polish-rose-deep);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-hero-art {
+body .fl-hero-art {
   border: 1px solid rgba(226, 207, 217, .85);
   border-radius: 26px;
   background: rgba(255, 255, 255, .76);
   box-shadow: 0 14px 36px rgba(73, 45, 61, .07);
 }
 
-body:not(.fbl-yalda-night-1405) .btn-primary,
-body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__action {
+body .btn-primary,
+body .fbl-home-banner-v24__action {
   transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .btn-primary {
+body .btn-primary {
   min-height: 48px;
   padding: 0 23px;
   border: 1px solid var(--fbl-polish-rose-deep);
@@ -340,12 +340,12 @@ body:not(.fbl-yalda-night-1405) .btn-primary {
   box-shadow: 0 9px 22px rgba(165, 66, 105, .18);
 }
 
-body:not(.fbl-yalda-night-1405) .btn-primary:hover {
+body .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 13px 28px rgba(165, 66, 105, .23);
 }
 
-body:not(.fbl-yalda-night-1405) .btn-secondary {
+body .btn-secondary {
   min-height: 48px;
   padding: 0 21px;
   border: 1px solid #e7d7df;
@@ -355,17 +355,17 @@ body:not(.fbl-yalda-night-1405) .btn-secondary {
 }
 
 /* Home page sections and category discovery */
-body:not(.fbl-yalda-night-1405) .fl-section {
+body .fl-section {
   padding-block: clamp(34px, 4.2vw, 58px);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-section-head {
+body .fl-section-head {
   align-items: end;
   gap: 24px;
   margin-bottom: 22px;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-section-title {
+body .fl-section-title {
   margin-top: 8px;
   color: var(--fbl-polish-ink);
   font-size: clamp(21px, 2.1vw, 29px);
@@ -374,14 +374,14 @@ body:not(.fbl-yalda-night-1405) .fl-section-title {
   line-height: 1.6;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-section-note {
+body .fl-section-note {
   margin-top: 5px;
   color: var(--fbl-polish-muted);
   font-size: 12px;
   line-height: 2;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-text-link {
+body .fl-text-link {
   display: inline-flex;
   min-height: 39px;
   align-items: center;
@@ -396,19 +396,19 @@ body:not(.fbl-yalda-night-1405) .fl-text-link {
   transition: background .2s ease, border-color .2s ease, transform .2s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-text-link:hover {
+body .fl-text-link:hover {
   transform: translateY(-1px);
   border-color: #dfbdcc;
   background: #fff2f7;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-grid {
+body .fl-home-category-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-card {
+body .fl-home-category-card {
   min-height: 174px !important;
   padding: 22px 22px 20px !important;
   padding-inline-end: 124px !important;
@@ -419,43 +419,43 @@ body:not(.fbl-yalda-night-1405) .fl-home-category-card {
   transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-card:hover {
+body .fl-home-category-card:hover {
   transform: translateY(-4px);
   border-color: #dfbdcc;
   box-shadow: var(--fbl-polish-shadow-hover);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-index {
+body .fl-home-category-index {
   color: #b89aa9;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-title {
+body .fl-home-category-title {
   color: var(--fbl-polish-ink);
   font-size: 15px;
   font-weight: 850;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-icon {
+body .fl-home-category-icon {
   border: 1px solid rgba(229, 207, 218, .82);
   border-radius: 19px;
   background: rgba(255,255,255,.78);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-artwork {
+body .fl-home-category-artwork {
   object-fit: contain;
   filter: saturate(.92);
   transition: transform .35s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-home-category-card:hover .fl-home-category-artwork {
+body .fl-home-category-card:hover .fl-home-category-artwork {
   transform: scale(1.045);
 }
 
 /* Product shelves */
-body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf {
+body .fbl-luxe-shelf {
   margin-block: 20px !important;
   padding: clamp(18px, 2.4vw, 30px) !important;
   border: 1px solid rgba(235, 222, 228, .96);
@@ -464,26 +464,26 @@ body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf {
   box-shadow: 0 11px 32px rgba(62, 42, 54, .045);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf__head {
+body .fbl-luxe-shelf__head {
   margin-bottom: 20px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf__eyebrow {
+body .fbl-luxe-shelf__eyebrow {
   color: var(--fbl-polish-rose-deep);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf__progress-track {
+body .fbl-luxe-shelf__progress-track {
   overflow: hidden;
   border-radius: 999px;
   background: #f0e7eb;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf__progress-fill {
+body .fbl-luxe-shelf__progress-fill {
   border-radius: 999px;
   background: linear-gradient(90deg, #d49aaf, #b65b7d);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf__arrow {
+body .fbl-luxe-shelf__arrow {
   width: 38px;
   height: 38px;
   border: 1px solid #eadbe2;
@@ -493,12 +493,12 @@ body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf__arrow {
   transition: background .2s ease, transform .2s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf__arrow:hover:not(:disabled) {
+body .fbl-luxe-shelf__arrow:hover:not(:disabled) {
   transform: translateY(-1px);
   background: var(--fbl-polish-blush);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-card {
+body .fl-shelf-card {
   overflow: hidden;
   border: 1px solid #eee4e8;
   border-radius: 22px;
@@ -507,62 +507,62 @@ body:not(.fbl-yalda-night-1405) .fl-shelf-card {
   transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-card:hover {
+body .fl-shelf-card:hover {
   transform: translateY(-4px);
   border-color: #e3c5d2;
   box-shadow: 0 17px 34px rgba(67, 45, 56, .095);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-media {
+body .fl-shelf-media {
   overflow: hidden;
   background: linear-gradient(145deg, #fbf6f7, #f7edf1);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-image-link {
+body .fl-shelf-image-link {
   background: transparent;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-image-link img {
+body .fl-shelf-image-link img {
   object-fit: contain;
   padding: 15px;
   transition: transform .38s cubic-bezier(.2,.7,.2,1);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-card:hover .fl-shelf-image-link img {
+body .fl-shelf-card:hover .fl-shelf-image-link img {
   transform: scale(1.045);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-info {
+body .fl-shelf-info {
   padding: 15px 16px 16px;
   background: #fff;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-brand {
+body .fl-shelf-brand {
   color: #a18b96;
   font-size: 10px;
   font-weight: 750;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-name {
+body .fl-shelf-name {
   color: var(--fbl-polish-ink);
   font-size: 13px;
   font-weight: 850;
   line-height: 1.9;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-description {
+body .fl-shelf-description {
   color: var(--fbl-polish-muted);
   font-size: 11px;
   line-height: 1.9;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-price-area,
-body:not(.fbl-yalda-night-1405) .fbl-luxe-product-card__purchase {
+body .fl-shelf-price-area,
+body .fbl-luxe-product-card__purchase {
   border-top: 1px solid #f2e9ed;
   background: #fff;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-cta {
+body .fl-shelf-cta {
   min-height: 40px;
   border: 1px solid #e9cfd9;
   border-radius: 13px;
@@ -573,23 +573,23 @@ body:not(.fbl-yalda-night-1405) .fl-shelf-cta {
   transition: color .2s ease, background .2s ease, transform .2s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-cta:hover {
+body .fl-shelf-cta:hover {
   transform: translateY(-1px);
   background: var(--fbl-polish-rose-deep);
   color: #fff;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-status {
+body .fl-shelf-status {
   color: #53806d;
   font-size: 10px;
   font-weight: 800;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-status.is-out {
+body .fl-shelf-status.is-out {
   color: #a07078;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-shelf-badge {
+body .fl-shelf-badge {
   border: 1px solid rgba(231, 196, 211, .88);
   border-radius: 999px;
   background: rgba(255, 249, 251, .96);
@@ -597,7 +597,7 @@ body:not(.fbl-yalda-night-1405) .fl-shelf-badge {
 }
 
 /* Product listing / catalog */
-body:not(.fbl-yalda-night-1405) .fbl-catalog-hero {
+body .fbl-catalog-hero {
   overflow: hidden;
   margin: 22px auto 0;
   border: 1px solid #eddee5;
@@ -608,17 +608,17 @@ body:not(.fbl-yalda-night-1405) .fbl-catalog-hero {
   box-shadow: var(--fbl-polish-shadow);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-hero__inner {
+body .fbl-catalog-hero__inner {
   min-height: 235px;
   padding-block: 28px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-breadcrumb {
+body .fbl-catalog-breadcrumb {
   color: #917e89;
   font-size: 11px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-hero__copy h1 {
+body .fbl-catalog-hero__copy h1 {
   color: var(--fbl-polish-ink);
   font-size: clamp(28px, 3.4vw, 43px);
   font-weight: 900;
@@ -626,39 +626,39 @@ body:not(.fbl-yalda-night-1405) .fbl-catalog-hero__copy h1 {
   line-height: 1.5;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-hero__footnote {
+body .fbl-catalog-hero__footnote {
   color: var(--fbl-polish-muted);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-hero__seal {
+body .fbl-catalog-hero__seal {
   opacity: .5;
   filter: saturate(.65);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-main {
+body .fbl-catalog-main {
   padding-top: 28px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-overview {
+body .fbl-catalog-overview {
   align-items: end;
   gap: 22px;
   margin-bottom: 17px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-overview__copy h2 {
+body .fbl-catalog-overview__copy h2 {
   color: var(--fbl-polish-ink);
   font-size: clamp(20px, 2vw, 26px);
   font-weight: 900;
   letter-spacing: -.035em;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-overline,
-body:not(.fbl-yalda-night-1405) .fbl-catalog-eyebrow {
+body .fbl-catalog-overline,
+body .fbl-catalog-eyebrow {
   color: var(--fbl-polish-rose-deep);
   letter-spacing: .1em;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-search {
+body .fbl-catalog-search {
   overflow: hidden;
   border: 1px solid #e8d9e1;
   border-radius: 16px;
@@ -666,7 +666,7 @@ body:not(.fbl-yalda-night-1405) .fbl-catalog-search {
   box-shadow: 0 7px 20px rgba(64, 42, 54, .045);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-search input {
+body .fbl-catalog-search input {
   min-height: 48px;
   border: 0;
   background: transparent;
@@ -674,28 +674,28 @@ body:not(.fbl-yalda-night-1405) .fbl-catalog-search input {
   outline: none;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-discovery-points {
+body .fbl-catalog-discovery-points {
   gap: 10px;
   margin-block: 14px 22px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-discovery-points > div {
+body .fbl-catalog-discovery-points > div {
   border: 1px solid #eee3e8;
   border-radius: 15px;
   background: rgba(255,255,255,.78);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-catalog-discovery-points__icon {
+body .fbl-catalog-discovery-points__icon {
   color: var(--fbl-polish-rose-deep);
   background: var(--fbl-polish-blush);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-grid {
+body .fbl-product-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card {
+body .fbl-product-card {
   overflow: hidden;
   border: 1px solid #eee4e8;
   border-radius: 22px;
@@ -704,59 +704,59 @@ body:not(.fbl-yalda-night-1405) .fbl-product-card {
   transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card:hover {
+body .fbl-product-card:hover {
   transform: translateY(-4px);
   border-color: #e2c2d0;
   box-shadow: 0 18px 36px rgba(65, 44, 55, .10);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__media {
+body .fbl-product-card__media {
   overflow: hidden;
   background: linear-gradient(145deg, #fbf6f7, #f5ebf0);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__image {
+body .fbl-product-card__image {
   object-fit: contain;
   padding: 14px;
   transition: transform .4s cubic-bezier(.2,.7,.2,1);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card:hover .fbl-product-card__image {
+body .fbl-product-card:hover .fbl-product-card__image {
   transform: scale(1.045);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__body {
+body .fbl-product-card__body {
   padding: 15px 15px 16px;
   background: #fff;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__brand,
-body:not(.fbl-yalda-night-1405) .fbl-product-card__meta {
+body .fbl-product-card__brand,
+body .fbl-product-card__meta {
   color: #9b8992;
   font-size: 10px;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__title-link {
+body .fbl-product-card__title-link {
   color: var(--fbl-polish-ink);
   font-size: 13px;
   font-weight: 850;
   line-height: 1.9;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__price-wrap,
-body:not(.fbl-yalda-night-1405) .fbl-product-card__purchase {
+body .fbl-product-card__price-wrap,
+body .fbl-product-card__purchase {
   border-top: 1px solid #f2e9ed;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__discount,
-body:not(.fbl-yalda-night-1405) .fbl-product-card__featured {
+body .fbl-product-card__discount,
+body .fbl-product-card__featured {
   border: 1px solid #edcfdb;
   border-radius: 999px;
   background: #fff7fa;
   color: var(--fbl-polish-rose-deep);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__view-link {
+body .fbl-product-card__view-link {
   border: 1px solid #e7cbd7;
   border-radius: 12px;
   background: #fff7fa;
@@ -764,30 +764,30 @@ body:not(.fbl-yalda-night-1405) .fbl-product-card__view-link {
   font-weight: 850;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__view-link:hover {
+body .fbl-product-card__view-link:hover {
   background: var(--fbl-polish-rose-deep);
   color: #fff;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-product-card__availability,
-body:not(.fbl-yalda-night-1405) .fbl-product-card__stock {
+body .fbl-product-card__availability,
+body .fbl-product-card__stock {
   color: #5e8a76;
 }
 
 /* FAQ and editorial content */
-body:not(.fbl-yalda-night-1405) .fl-faq-item {
+body .fl-faq-item {
   border: 1px solid #eee3e8;
   border-radius: 17px;
   background: rgba(255,255,255,.88);
   box-shadow: 0 5px 16px rgba(62, 42, 54, .035);
 }
 
-body:not(.fbl-yalda-night-1405) .fl-faq-answer {
+body .fl-faq-answer {
   color: var(--fbl-polish-muted);
   line-height: 2.1;
 }
 
-body:not(.fbl-yalda-night-1405) .fl-editorial-panel {
+body .fl-editorial-panel {
   border: 1px solid #eee1e7;
   border-radius: 24px;
   background: rgba(255,255,255,.84);
@@ -797,7 +797,7 @@ body:not(.fbl-yalda-night-1405) .fl-editorial-panel {
 }
 
 /* Footer retains the brand's deep-plum signature, with warmer accents. */
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3 {
+body .fbl-signature-footer-v3 {
   border-top: 1px solid rgba(214, 174, 193, .42);
   background:
     radial-gradient(ellipse at 13% 7%, rgba(198, 125, 157, .17), transparent 31%),
@@ -805,38 +805,38 @@ body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3 {
     linear-gradient(132deg, #2c2029 0%, #382431 52%, #2b1e28 100%);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__discover {
+body .fbl-signature-footer-v3__discover {
   border: 1px solid rgba(241, 207, 222, .35);
   border-radius: 14px;
   background: linear-gradient(135deg, #c16a8a, #9f486b);
   box-shadow: 0 8px 20px rgba(8, 5, 8, .16);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__nav a,
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__bottom-links a {
+body .fbl-signature-footer-v3__nav a,
+body .fbl-signature-footer-v3__bottom-links a {
   transition: color .18s ease, transform .18s ease;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__nav a:hover,
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__bottom-links a:hover {
+body .fbl-signature-footer-v3__nav a:hover,
+body .fbl-signature-footer-v3__bottom-links a:hover {
   color: #f0c4d5 !important;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__digipay-footer-option {
+body .fbl-signature-footer-v3__digipay-footer-option {
   border-color: rgba(226, 183, 204, .24);
   background: linear-gradient(110deg, rgba(184, 92, 124, .18), rgba(184, 92, 124, .06));
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__digipay-footer-option strong {
+body .fbl-signature-footer-v3__digipay-footer-option strong {
   color: #f5eaf0;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__digipay-footer-option small {
+body .fbl-signature-footer-v3__digipay-footer-option small {
   color: #d9c8d1;
 }
 
 /* Mobile dock and touch targets */
-body:not(.fbl-yalda-night-1405) .fbl-digikala-grade-dock-v9__surface {
+body .fbl-digikala-grade-dock-v9__surface {
   border: 1px solid rgba(231, 215, 224, .95);
   border-radius: 22px;
   background: rgba(255, 253, 252, .96);
@@ -845,225 +845,225 @@ body:not(.fbl-yalda-night-1405) .fbl-digikala-grade-dock-v9__surface {
   backdrop-filter: blur(18px);
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-digikala-grade-dock-v9__label {
+body .fbl-digikala-grade-dock-v9__label {
   color: #766671;
   font-weight: 750;
 }
 
-body:not(.fbl-yalda-night-1405) .fbl-digikala-grade-dock-v9 [aria-current="page"] .fbl-digikala-grade-dock-v9__label,
-body:not(.fbl-yalda-night-1405) .fbl-digikala-grade-dock-v9 [aria-current="page"] .fbl-digikala-grade-dock-v9__icon {
+body .fbl-digikala-grade-dock-v9 [aria-current="page"] .fbl-digikala-grade-dock-v9__label,
+body .fbl-digikala-grade-dock-v9 [aria-current="page"] .fbl-digikala-grade-dock-v9__icon {
   color: var(--fbl-polish-rose-deep);
 }
 
 /* Shared overlays and focus states */
-body:not(.fbl-yalda-night-1405) .fbl-cart-badge,
-body:not(.fbl-yalda-night-1405) .fbl-product-card__discount {
+body .fbl-cart-badge,
+body .fbl-product-card__discount {
   box-shadow: 0 3px 10px rgba(153, 67, 102, .08);
 }
 
-body:not(.fbl-yalda-night-1405) :is(a, button, input, select, textarea):focus-visible {
+body :is(a, button, input, select, textarea):focus-visible {
   outline: 3px solid rgba(184, 92, 124, .26);
   outline-offset: 3px;
 }
 
 @media (max-width: 1100px) {
-  body:not(.fbl-yalda-night-1405) .fbl-store-header-inner {
+  body .fbl-store-header-inner {
     min-height: 72px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-store-nav {
+  body .fbl-store-nav {
     gap: 1px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-header-nav-link {
+  body .fbl-header-nav-link {
     padding-inline: 9px;
     font-size: 11px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-product-grid {
+  body .fbl-product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
   }
 }
 
 @media (max-width: 767px) {
-  body:not(.fbl-yalda-night-1405):has(.fbl-home-premium) .container-custom,
-  body:not(.fbl-yalda-night-1405):has(.fbl-catalog-page) .container-custom {
+  body:has(.fbl-home-premium) .container-custom,
+  body:has(.fbl-catalog-page) .container-custom {
     width: min(100% - 28px, 1380px);
   }
-  body:not(.fbl-yalda-night-1405) .fbl-store-header-inner {
+  body .fbl-store-header-inner {
     min-height: 66px;
     padding-block: 7px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-store-brand-mark {
+  body .fbl-store-brand-mark {
     width: 40px;
     height: 40px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-header-action-island {
+  body .fbl-header-action-island {
     min-height: 43px;
     gap: 1px;
     padding: 3px 5px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-cart-action,
-  body:not(.fbl-yalda-night-1405) .fl-icon-button,
-  body:not(.fbl-yalda-night-1405) .fbl-menu-trigger {
+  body .fbl-cart-action,
+  body .fl-icon-button,
+  body .fbl-menu-trigger {
     width: 35px;
     height: 35px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24 {
+  body .fbl-home-banner-v24 {
     width: calc(100% - 24px);
     margin-top: 14px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__stage {
+  body .fbl-home-banner-v24__stage {
     border-radius: 19px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__intro {
+  body .fbl-home-banner-v24__intro {
     padding-top: 12px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__intro-inner {
+  body .fbl-home-banner-v24__intro-inner {
     grid-template-columns: 1fr;
     gap: 7px;
     padding: 16px 17px;
     border-radius: 18px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__title,
-  body:not(.fbl-yalda-night-1405) .fl-hero-title {
+  body .fbl-home-banner-v24__title,
+  body .fl-hero-title {
     font-size: clamp(23px, 6vw, 29px);
     line-height: 1.62;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-home-banner-v24__description,
-  body:not(.fbl-yalda-night-1405) .fl-hero-copy {
+  body .fbl-home-banner-v24__description,
+  body .fl-hero-copy {
     font-size: 12px;
     line-height: 2;
   }
-  body:not(.fbl-yalda-night-1405) .fl-home-hero {
+  body .fl-home-hero {
     width: calc(100% - 24px);
     margin-top: 14px;
     padding: 19px 16px;
     border-radius: 22px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-hero-grid {
+  body .fl-hero-grid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-section {
+  body .fl-section {
     padding-block: 30px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-section-head {
+  body .fl-section-head {
     align-items: start;
     margin-bottom: 16px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-section-title {
+  body .fl-section-title {
     font-size: 20px;
     line-height: 1.65;
   }
-  body:not(.fbl-yalda-night-1405) .fl-section-note {
+  body .fl-section-note {
     font-size: 11px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-home-category-grid {
+  body .fl-home-category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-home-category-card {
+  body .fl-home-category-card {
     min-height: 132px !important;
     padding: 13px 12px !important;
     padding-inline-end: 34% !important;
     border-radius: 17px !important;
   }
-  body:not(.fbl-yalda-night-1405) .fl-home-category-title {
+  body .fl-home-category-title {
     font-size: 12px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-luxe-shelf {
+  body .fbl-luxe-shelf {
     width: calc(100% - 18px);
     margin-block: 13px !important;
     padding: 15px 11px 13px !important;
     border-radius: 21px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-home-shelf-head {
+  body .fl-home-shelf-head {
     gap: 10px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-shelf-card {
+  body .fl-shelf-card {
     border-radius: 17px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-shelf-info {
+  body .fl-shelf-info {
     padding: 11px 11px 12px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-shelf-name {
+  body .fl-shelf-name {
     font-size: 11px;
   }
-  body:not(.fbl-yalda-night-1405) .fl-shelf-cta {
+  body .fl-shelf-cta {
     min-height: 36px;
     font-size: 10px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-catalog-hero {
+  body .fbl-catalog-hero {
     width: calc(100% - 20px);
     margin-top: 12px;
     border-radius: 21px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-catalog-hero__inner {
+  body .fbl-catalog-hero__inner {
     min-height: 0;
     padding-block: 23px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-catalog-hero__copy h1 {
+  body .fbl-catalog-hero__copy h1 {
     font-size: 28px;
     line-height: 1.6;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-catalog-main {
+  body .fbl-catalog-main {
     padding-top: 17px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-catalog-overview {
+  body .fbl-catalog-overview {
     align-items: stretch;
     flex-direction: column;
     gap: 13px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-catalog-discovery-points {
+  body .fbl-catalog-discovery-points {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-product-grid {
+  body .fbl-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-product-card {
+  body .fbl-product-card {
     border-radius: 17px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-product-card__body {
+  body .fbl-product-card__body {
     padding: 11px 10px 12px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-product-card__title-link {
+  body .fbl-product-card__title-link {
     font-size: 11px;
     line-height: 1.85;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-product-card__brand,
-  body:not(.fbl-yalda-night-1405) .fbl-product-card__meta {
+  body .fbl-product-card__brand,
+  body .fbl-product-card__meta {
     font-size: 9px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__hero {
+  body .fbl-signature-footer-v3__hero {
     grid-template-columns: 1fr;
     gap: 20px;
     min-height: 0;
     padding-block: 34px 24px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-signature-footer-v3__seal {
+  body .fbl-signature-footer-v3__seal {
     width: 170px;
     margin-inline: auto;
   }
 }
 
 @media (max-width: 380px) {
-  body:not(.fbl-yalda-night-1405) .fbl-product-grid {
+  body .fbl-product-grid {
     gap: 8px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-product-card__body {
+  body .fbl-product-card__body {
     padding-inline: 8px;
   }
-  body:not(.fbl-yalda-night-1405) .fbl-header-action-island {
+  body .fbl-header-action-island {
     gap: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body:not(.fbl-yalda-night-1405) *,
-  body:not(.fbl-yalda-night-1405) *::before,
-  body:not(.fbl-yalda-night-1405) *::after {
+  body *,
+  body *::before,
+  body *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;

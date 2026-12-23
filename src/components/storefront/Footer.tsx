@@ -9,7 +9,6 @@ import { InstagramIcon } from '@/components/icons/SocialIcons';
 import StoreTrustBenefits from '@/components/storefront/StoreTrustBenefits';
 
 const storeLinks = [
-  { href: '/yalda', label: 'صفحه ویژه یلدا' },
   { href: '/products', label: 'همه محصولات' },
 
   { href: '/cart', label: 'سبد خرید' },

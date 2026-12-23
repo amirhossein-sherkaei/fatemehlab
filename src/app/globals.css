@@ -35668,11 +35668,6 @@ body {
   }
 }
 
-/* The storefront seasonal layer may style generic purchase buttons green.
-   Keep product purchase actions aligned with the permanent FBL pink identity. */
-body.fbl-yalda-night-1405 .fbl-product-detail-page--v32 .fbl29-purchase-actions .fbl-add-to-cart__submit,
-body.fbl-yalda-night-1405 .fbl-product-detail-page--v32 .fbl-v7-mobile-purchase__action .fbl-add-to-cart__submit,
-body.fbl-yalda-night-1405 .fbl-product-detail-page--v32 .fbl-v7-actions .fbl-add-to-cart__submit,
 .fbl-product-detail-page--v32 .fbl29-purchase-actions .fbl-add-to-cart__submit,
 .fbl-product-detail-page--v32 .fbl-v7-mobile-purchase__action .fbl-add-to-cart__submit,
 .fbl-product-detail-page--v32 .fbl-v7-actions .fbl-add-to-cart__submit {

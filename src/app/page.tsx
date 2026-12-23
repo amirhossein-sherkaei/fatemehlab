@@ -219,38 +219,7 @@ export default async function Home() {
         </section>
         )}
 
-        <section className="container-custom px-4 pt-2 pb-6 sm:pt-4 sm:pb-8" aria-labelledby="fbl-home-yalda-title">
-          <Link
-            href="/yalda"
-            className="group relative isolate flex min-h-[168px] items-center overflow-hidden rounded-[26px] border border-[#d7bd8c]/35 bg-gradient-to-l from-[#173e35] via-[#174438] to-[#0f302a] px-5 py-5 text-[#fff7e9] shadow-[0_18px_48px_rgba(15,48,42,0.16)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_54px_rgba(15,48,42,0.22)] sm:min-h-[184px] sm:rounded-[30px] sm:px-9 sm:py-7"
-          >
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[url('/images/seasonal/yalda-night-pattern.svg')] bg-cover bg-center opacity-[0.17]" aria-hidden="true" />
-            <div className="relative z-10 max-w-[61%]">
-              <span className="inline-flex items-center rounded-full border border-[#e9d1a5]/35 bg-[#fff9ed]/10 px-3 py-1 text-[10px] font-bold tracking-wide text-[#f5dfb8] sm:text-xs">
-                ویژه شب یلدا · ۱۴۰۵
-              </span>
-              <h2 id="fbl-home-yalda-title" className="mt-3 text-base font-black leading-7 text-[#fff8eb] sm:text-2xl sm:leading-9">
-                شب یلدا، به وقت درخشش
-              </h2>
-              <p className="mt-1.5 max-w-xl text-[11px] leading-5 text-[#e9eee2] sm:text-sm sm:leading-7">
-                جشن و انتخاب‌های یلدایی فاطمه بیوتی لند را در صفحه اختصاصی یلدا ببینید.
-              </p>
-              <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#f1d6a5] px-4 py-2 text-[11px] font-extrabold text-[#183d34] transition group-hover:bg-[#ffe6ba] sm:text-xs">
-                ورود به صفحه یلدا <ArrowLeft size={14} aria-hidden="true" />
-              </span>
-            </div>
-            <div className="pointer-events-none absolute -left-2 bottom-0 top-0 w-[38%] opacity-90 sm:-left-3 sm:w-[34%]" aria-hidden="true">
-              <Image
-                src="/images/seasonal/yalda-night-still-life.svg"
-                alt=""
-                fill
-                sizes="(max-width: 640px) 38vw, 300px"
-                className="object-contain object-left-bottom p-2 transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-            <span className="pointer-events-none absolute right-0 top-0 h-20 w-20 translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e9d1a5]/20" aria-hidden="true" />
-          </Link>
-        </section>
+
         <section className="container-custom fbl-home-digipay-wrap" aria-labelledby="fbl-home-digipay-title">
           <div className="fbl-home-digipay">
             <span className="fbl-home-digipay__mark">

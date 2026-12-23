@@ -7,8 +7,8 @@ import {
 
 test('renders Markdown product titles as clean storefront text', () => {
   assert.equal(
-    getPublicProductName('# **پک یلدایی ضدلک و روشن‌کننده پوست** 🍉 **یک هدیه جذاب**'),
-    'پک یلدایی ضدلک و روشن‌کننده پوست 🍉 یک هدیه جذاب',
+    getPublicProductName('# **پک مراقبت ضدلک و روشن‌کننده پوست** ✨ **یک هدیه جذاب**'),
+    'پک مراقبت ضدلک و روشن‌کننده پوست ✨ یک هدیه جذاب',
   );
 });
 
