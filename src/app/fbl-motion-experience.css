@@ -3697,3 +3697,701 @@ body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-ima
 }
 
 /* End FBL QUIET LUXURY V6 */
+
+
+/* ==========================================================
+   FBL BEAUTY MAISON - DUAL THEME FLORAL SYSTEM
+   Default: Pink Floral / Yalda: Emerald Forest
+   ========================================================== */
+
+.fbl-motion-experience--v3 {
+  --fbl-theme-pink: #bd6684;
+  --fbl-theme-pink-deep: #91435f;
+  --fbl-theme-pink-soft: #efd4dd;
+  --fbl-theme-rose-line: rgba(167, 91, 119, .25);
+  --fbl-theme-ink: #49313b;
+  --fbl-theme-muted: #806b74;
+}
+
+/* ==========================================================
+   DEFAULT THEME
+   Warm ivory, dusty rose and botanical pink.
+   ========================================================== */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__canvas {
+  color: #49313b;
+  background:
+    radial-gradient(
+      ellipse at 13% 17%,
+      rgba(228, 172, 190, .30),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 87% 83%,
+      rgba(207, 135, 161, .20),
+      transparent 39%
+    ),
+    radial-gradient(
+      ellipse at 52% 42%,
+      rgba(255, 255, 255, .72),
+      transparent 65%
+    ),
+    linear-gradient(
+      118deg,
+      #fffaf8 0%,
+      #f8eef0 48%,
+      #f1e2e8 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(174, 112, 137, .13),
+    inset 0 0 110px rgba(133, 69, 92, .045);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__canvas::before {
+  background:
+    linear-gradient(
+      118deg,
+      transparent 0 40%,
+      rgba(255, 255, 255, .42) 52%,
+      transparent 66%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 49%,
+      rgba(139, 73, 101, .055) 100%
+    );
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__canvas::after {
+  border-color: rgba(174, 112, 137, .23);
+  opacity: .30;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(142, 92, 113, .018) 0 1px,
+      transparent 1px 5px
+    );
+  box-shadow: inset 0 0 90px rgba(123, 61, 85, .045);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__backdrop-word {
+  color: rgba(164, 79, 111, .055);
+}
+
+/* Brand details */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__brand-mark {
+  color: #9c4c69;
+  border-color: rgba(174, 112, 137, .40);
+  background: rgba(255, 255, 255, .55);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .85),
+    0 8px 23px rgba(143, 75, 102, .07);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__brand-copy strong {
+  color: #49313b;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__brand-copy span {
+  color: rgba(111, 77, 91, .53);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__topbar-center {
+  color: rgba(111, 77, 91, .48);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__topbar-side {
+  color: #a45b76;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__topbar-side i {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ca8aa2
+  );
+}
+
+/* Pink porcelain product photography studio */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage::before {
+  background:
+    radial-gradient(
+      ellipse at 35% 42%,
+      #fffdf9 0%,
+      #fbf1ed 39%,
+      #f4e3e7 72%,
+      #e8d2da 100%
+    );
+  box-shadow:
+    inset 0 0 85px rgba(175, 111, 135, .09);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage::after {
+  background:
+    linear-gradient(
+      112deg,
+      rgba(255, 255, 255, .24),
+      transparent 37%,
+      rgba(189, 113, 144, .08) 100%
+    );
+  opacity: .82;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage-glow {
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(255, 255, 255, .92) 0%,
+      rgba(237, 199, 211, .48) 45%,
+      transparent 75%
+    );
+  opacity: .64;
+  filter: blur(35px);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product::before {
+  background: rgba(111, 64, 81, .17);
+  filter: blur(31px);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-image::before {
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(255, 255, 255, .87) 0%,
+      rgba(247, 224, 230, .45) 48%,
+      transparent 76%
+    );
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-image img {
+  filter:
+    drop-shadow(0 27px 28px rgba(102, 57, 75, .19))
+    drop-shadow(0 6px 10px rgba(102, 57, 75, .10));
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption {
+  border-color: rgba(171, 106, 132, .36);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, .24),
+    transparent
+  );
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption span {
+  color: #a65c79;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption strong {
+  color: #49313b;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption small {
+  color: #886b78;
+}
+
+/* ==========================================================
+   FLORAL ART DIRECTION
+   CSS-drawn rose blooms and delicate botanical silhouettes.
+   No external assets or product-image modifications.
+   ========================================================== */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy {
+  isolation: isolate;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -1%;
+  right: -2%;
+  width: 134px;
+  height: 134px;
+  pointer-events: none;
+  opacity: .57;
+  background:
+    radial-gradient(
+      ellipse 19% 35% at 50% 17%,
+      rgba(211, 133, 158, .58) 0 66%,
+      transparent 71%
+    ),
+    radial-gradient(
+      ellipse 19% 35% at 50% 83%,
+      rgba(211, 133, 158, .48) 0 66%,
+      transparent 71%
+    ),
+    radial-gradient(
+      ellipse 35% 19% at 17% 50%,
+      rgba(225, 163, 179, .61) 0 66%,
+      transparent 71%
+    ),
+    radial-gradient(
+      ellipse 35% 19% at 83% 50%,
+      rgba(225, 163, 179, .61) 0 66%,
+      transparent 71%
+    ),
+    radial-gradient(
+      ellipse 25% 35% at 26% 26%,
+      rgba(192, 106, 139, .46) 0 63%,
+      transparent 69%
+    ),
+    radial-gradient(
+      ellipse 25% 35% at 74% 74%,
+      rgba(192, 106, 139, .46) 0 63%,
+      transparent 69%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      #c18a65 0 4%,
+      #e6c6a9 5% 9%,
+      transparent 10%
+    );
+  filter: drop-shadow(0 9px 18px rgba(157, 76, 110, .12));
+  transform: rotate(12deg);
+  animation: fbl-floral-bloom 16s ease-in-out infinite alternate;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: -24px;
+  bottom: 12%;
+  width: 94px;
+  height: 112px;
+  pointer-events: none;
+  opacity: .46;
+  background:
+    radial-gradient(
+      ellipse 18% 34% at 50% 17%,
+      rgba(221, 153, 170, .63) 0 65%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 18% 34% at 50% 83%,
+      rgba(221, 153, 170, .53) 0 65%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 18% at 17% 50%,
+      rgba(194, 113, 143, .48) 0 65%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 18% at 83% 50%,
+      rgba(194, 113, 143, .48) 0 65%,
+      transparent 70%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      #bf956d 0 5%,
+      #f1d4c2 6% 10%,
+      transparent 11%
+    ),
+    radial-gradient(
+      ellipse 10% 23% at 91% 76%,
+      rgba(115, 145, 116, .46) 0 64%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 10% 23% at 9% 25%,
+      rgba(115, 145, 116, .42) 0 64%,
+      transparent 68%
+    );
+  filter: drop-shadow(0 7px 14px rgba(157, 76, 110, .09));
+  transform: rotate(-17deg);
+  animation: fbl-floral-bloom 19s ease-in-out infinite alternate-reverse;
+}
+
+/* Keep flower artwork behind typography and controls. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy-heading,
+.fbl-motion-experience--v3 .fbl-motion-v3__scenes,
+.fbl-motion-experience--v3 .fbl-motion-v3__progress,
+.fbl-motion-experience--v3 .fbl-motion-v3__footer {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes fbl-floral-bloom {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-5deg) scale(.96);
+  }
+  to {
+    transform: translate3d(0, -8px, 0) rotate(8deg) scale(1.035);
+  }
+}
+
+/* Default editorial typography */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy-heading {
+  border-color: rgba(165, 101, 127, .19);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__eyebrow {
+  color: #97516d;
+  border-color: rgba(177, 105, 134, .27);
+  background: rgba(255, 255, 255, .43);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .78);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__eyebrow i {
+  background: #c17091;
+  box-shadow: 0 0 0 4px rgba(193, 112, 145, .12);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__edition {
+  color: rgba(112, 76, 91, .49);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-number {
+  color: #b15e7e;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-number i {
+  color: rgba(112, 76, 91, .47);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow {
+  color: #a75e7b;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+  color: #4a2d3a;
+  text-shadow: none;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+  color: #806d76;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__progress-track {
+  background: rgba(174, 105, 132, .19);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__progress-track span {
+  background: linear-gradient(90deg, #a94f72, #d99aaf);
+  box-shadow: 0 0 13px rgba(190, 102, 139, .20);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__progress-labels {
+  color: rgba(112, 76, 91, .48);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta {
+  color: #fffaf8;
+  background: linear-gradient(115deg, #bd6a87, #97425f);
+  border: 1px solid rgba(255, 255, 255, .42);
+  border-radius: 4px;
+  box-shadow:
+    0 13px 27px rgba(131, 57, 88, .18),
+    inset 0 1px rgba(255, 255, 255, .28);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta:hover {
+  box-shadow:
+    0 17px 32px rgba(131, 57, 88, .24),
+    inset 0 1px rgba(255, 255, 255, .28);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta i {
+  color: #fff7f5;
+  background: rgba(72, 35, 51, .28);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 3px;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint {
+  color: rgba(112, 76, 91, .48);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint svg {
+  color: #ad6480;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__bottomline {
+  color: rgba(112, 76, 91, .46);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__edge-glow {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(191, 111, 145, .53),
+    rgba(229, 185, 198, .45),
+    transparent
+  );
+}
+
+/* ==========================================================
+   YALDA THEME
+   Green is only active when the Yalda body class exists.
+   Pink flowers are intentionally disabled in this mode.
+   ========================================================== */
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__canvas {
+  color: #f3ead9;
+  background:
+    radial-gradient(
+      ellipse at 18% 24%,
+      rgba(46, 100, 74, .36),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 83% 86%,
+      rgba(191, 151, 91, .13),
+      transparent 40%
+    ),
+    linear-gradient(
+      116deg,
+      #09271e 0%,
+      #123b2e 54%,
+      #09231b 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(231, 205, 157, .14),
+    inset 0 0 115px rgba(0, 0, 0, .20);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__canvas::before {
+  background:
+    linear-gradient(
+      116deg,
+      transparent 0 43%,
+      rgba(237, 215, 177, .055) 54%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 47%,
+      rgba(0, 0, 0, .20) 100%
+    );
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__canvas::after {
+  border-color: rgba(224, 192, 137, .27);
+  opacity: .42;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, .17);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__backdrop-word {
+  color: rgba(231, 213, 176, .055);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__brand-mark {
+  color: #ead7ac;
+  border-color: rgba(219, 191, 139, .53);
+  background: rgba(255, 255, 255, .055);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__brand-copy strong {
+  color: #f4ead8;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__brand-copy span,
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__topbar-center {
+  color: rgba(238, 225, 199, .49);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__topbar-side {
+  color: #e2c48e;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__topbar-side i {
+  background: linear-gradient(90deg, transparent, #d8b775);
+}
+
+/* Yalda keeps its warm ivory product studio, not pink. */
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__stage::before {
+  background:
+    radial-gradient(
+      ellipse at 35% 42%,
+      #f7f1e5 0%,
+      #e9deca 48%,
+      #d3c09e 100%
+    );
+  box-shadow:
+    inset 0 0 80px rgba(151, 115, 66, .10);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__stage-glow {
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(255, 236, 195, .85) 0%,
+      rgba(224, 190, 126, .30) 48%,
+      transparent 75%
+    );
+  opacity: .56;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-image::before {
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(255, 246, 225, .82) 0%,
+      rgba(224, 196, 151, .35) 49%,
+      transparent 76%
+    );
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-image img {
+  filter:
+    drop-shadow(0 28px 30px rgba(45, 37, 24, .26))
+    drop-shadow(0 7px 11px rgba(45, 37, 24, .14));
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-caption {
+  border-color: rgba(151, 119, 70, .44);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-caption span {
+  color: #94774c;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-caption strong {
+  color: #263a30;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-caption small {
+  color: #74634a;
+}
+
+/* No pink botanical decoration in Yalda edition. */
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__copy::before,
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__copy::after {
+  display: none !important;
+}
+
+/* Yalda typography */
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__copy-heading {
+  border-color: rgba(221, 196, 151, .18);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__eyebrow {
+  color: #e4d1aa;
+  border-color: rgba(220, 192, 143, .30);
+  background: rgba(255, 255, 255, .045);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__eyebrow i {
+  background: #d7b97e;
+  box-shadow: 0 0 0 4px rgba(215, 185, 126, .13);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__edition,
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene-number i {
+  color: rgba(238, 225, 199, .45);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene-number,
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow {
+  color: #d9bd8c;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+  color: #f3ead9;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+  color: rgba(238, 225, 199, .65);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__progress-track {
+  background: rgba(221, 196, 151, .20);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__progress-track span {
+  background: linear-gradient(90deg, #a98e62, #e5cb98);
+  box-shadow: 0 0 14px rgba(225, 195, 139, .20);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__progress-labels,
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint {
+  color: rgba(238, 225, 199, .46);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint svg {
+  color: #d7bb88;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__cta {
+  color: #1c3025;
+  background: linear-gradient(115deg, #ead9b5, #c8a56e);
+  border-color: rgba(255, 255, 255, .34);
+  box-shadow:
+    0 13px 28px rgba(0, 0, 0, .22),
+    inset 0 1px rgba(255, 255, 255, .55);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__cta i {
+  color: #f4e7ca;
+  background: #18392c;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__bottomline {
+  color: rgba(238, 225, 199, .43);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__edge-glow {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(220, 191, 135, .48),
+    rgba(220, 191, 135, .12),
+    transparent
+  );
+}
+
+/* Mobile flower placement */
+
+@media (max-width: 899px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy::before {
+    width: 88px;
+    height: 88px;
+    top: -2%;
+    right: -4%;
+    opacity: .42;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy::after {
+    width: 64px;
+    height: 76px;
+    bottom: 14%;
+    left: -12px;
+    opacity: .34;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    color: #4a2d3a;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+    color: #806d76;
+  }
+
+  body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    color: #f3ead9;
+  }
+
+  body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+    color: rgba(238, 225, 199, .65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy::before,
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy::after {
+    animation: none !important;
+  }
+}
+
+/* End FBL BEAUTY MAISON - DUAL THEME FLORAL SYSTEM */
