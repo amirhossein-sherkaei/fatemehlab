@@ -1,393 +1,455 @@
 /* ============================================================
-   FBL MOTION EXPERIENCE V2
-   Responsive cinematic beauty editorial / scoped component
+   FBL CINEMATIC EXPERIENCE V3
+   Full-bleed editorial luxury / responsive scroll storytelling
    ============================================================ */
 
-.fbl-motion-experience--v2 {
-  --motion-panel: #fffafc;
-  --motion-panel-soft: #f9edf2;
-  --motion-ink: #34212e;
-  --motion-muted: #806b79;
-  --motion-line: rgba(179, 126, 151, .25);
-  --motion-accent: #c34c80;
-  --motion-accent-deep: #81234f;
-  --motion-gold: #c6a16c;
-  --motion-glow: rgba(209, 113, 157, .25);
+.fbl-motion-experience--v3 {
+  --mv3-canvas: #faf2f4;
+  --mv3-canvas-soft: #f2dfe7;
+  --mv3-ink: #321f2d;
+  --mv3-muted: #806b78;
+  --mv3-line: rgba(159, 104, 132, .25);
+  --mv3-accent: #ae386d;
+  --mv3-accent-deep: #7e204d;
+  --mv3-gold: #c4a06a;
+  --mv3-glow: rgba(205, 132, 164, .24);
+  --mv3-product-glow: rgba(255,255,255,.84);
+
   position: relative;
+  z-index: 1;
   isolation: isolate;
-  width: 100%;
-  margin: clamp(42px, 6vw, 88px) 0;
-  padding: 20px 0 42px;
-  overflow: clip;
-  color: var(--motion-ink);
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding: 0;
+  color: var(--mv3-ink);
 }
 
-.fbl-motion-experience--v2::before {
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 {
+  --mv3-canvas: #0c3028;
+  --mv3-canvas-soft: #174437;
+  --mv3-ink: #fff3d9;
+  --mv3-muted: #d3c3a3;
+  --mv3-line: rgba(222, 194, 139, .3);
+  --mv3-accent: #e2c47f;
+  --mv3-accent-deep: #9a7138;
+  --mv3-gold: #e7c982;
+  --mv3-glow: rgba(229, 193, 124, .18);
+  --mv3-product-glow: rgba(255,238,202,.64);
+}
+
+/* The section takes over the full visible canvas while scrolling. */
+
+.fbl-motion-v3__track {
+  position: relative;
+  height: 300vh;
+  height: 300svh;
+  min-height: 2100px;
+}
+
+.fbl-motion-v3__canvas {
+  position: sticky;
+  top: 74px;
+  width: 100%;
+  height: calc(100vh - 74px);
+  height: calc(100svh - 74px);
+  min-height: 650px;
+  max-height: 1100px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 18% 32%, var(--mv3-glow), transparent 42%),
+    radial-gradient(ellipse at 78% 88%, rgba(198, 155, 112, .12), transparent 44%),
+    linear-gradient(122deg, var(--mv3-canvas) 0%, var(--mv3-canvas-soft) 100%);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-v3__canvas {
+  background:
+    radial-gradient(ellipse at 18% 32%, rgba(196, 159, 95, .15), transparent 43%),
+    radial-gradient(ellipse at 78% 88%, rgba(9, 25, 21, .5), transparent 47%),
+    linear-gradient(122deg, #0b2e26 0%, #174638 54%, #0c3028 100%);
+}
+
+.fbl-motion-v3__canvas::before {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0;
   background:
-    radial-gradient(ellipse at 8% 18%, rgba(232, 173, 198, .24), transparent 34rem),
-    radial-gradient(ellipse at 93% 76%, rgba(216, 169, 186, .19), transparent 30rem);
+    linear-gradient(115deg, transparent 0 42%, rgba(255,255,255,.25) 50%, transparent 61%),
+    radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(83, 40, 62, .055) 100%);
   content: "";
   pointer-events: none;
 }
 
-.fbl-motion-experience--v2::after {
+body.fbl-yalda-night-1405 .fbl-motion-v3__canvas::before {
+  background:
+    linear-gradient(115deg, transparent 0 42%, rgba(255,231,184,.06) 50%, transparent 61%),
+    radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(0,0,0,.26) 100%);
+}
+
+.fbl-motion-v3__canvas::after {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  border-block: 1px solid var(--mv3-line);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,.018) 0,
+      rgba(255,255,255,.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  content: "";
+  pointer-events: none;
+  opacity: .7;
+}
+
+/* Huge editorial background typography */
+
+.fbl-motion-v3__backdrop-word {
+  position: absolute;
+  z-index: -1;
+  right: -2%;
+  bottom: -12%;
+  color: rgba(145, 88, 117, .055);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(150px, 24vw, 380px);
+  font-weight: 700;
+  letter-spacing: -.075em;
+  line-height: .8;
+  white-space: nowrap;
+  direction: ltr;
+  pointer-events: none;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-v3__backdrop-word {
+  color: rgba(238, 215, 164, .075);
+}
+
+.fbl-motion-v3__ambient {
+  position: absolute;
+  z-index: -1;
+  top: 6%;
+  left: 18%;
+  width: 60%;
+  height: 80%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse, rgba(255,255,255,.42), transparent 68%);
+  filter: blur(35px);
+  pointer-events: none;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-v3__ambient {
+  background:
+    radial-gradient(ellipse, rgba(229,197,135,.2), transparent 68%);
+}
+
+/* Brand bar */
+
+.fbl-motion-v3__topbar {
+  position: absolute;
+  z-index: 7;
+  top: 21px;
+  right: clamp(22px, 5vw, 78px);
+  left: clamp(22px, 5vw, 78px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  direction: ltr;
+}
+
+.fbl-motion-v3__brand-mark {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  place-items: center;
+  border: 1px solid var(--mv3-gold);
+  border-radius: 50%;
+  background: rgba(255,255,255,.38);
+  box-shadow: 0 0 0 5px rgba(255,255,255,.08);
+  color: var(--mv3-accent-deep);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-v3__brand-mark {
+  background: rgba(255,255,255,.06);
+  color: #f0d99f;
+}
+
+.fbl-motion-v3__brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  direction: rtl;
+  text-align: right;
+}
+
+.fbl-motion-v3__brand-copy strong {
+  color: var(--mv3-ink);
+  font-size: 11px;
+  font-weight: 950;
+}
+
+.fbl-motion-v3__brand-copy span {
+  color: var(--mv3-muted);
+  font-size: 7px;
+  font-weight: 850;
+  letter-spacing: .14em;
+  direction: ltr;
+}
+
+.fbl-motion-v3__topbar-center {
+  margin-inline: auto;
+  color: var(--mv3-muted);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .22em;
+}
+
+.fbl-motion-v3__topbar-side {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--mv3-accent-deep);
+  font-size: 9px;
+  font-weight: 950;
+}
+
+.fbl-motion-v3__topbar-side i {
+  width: 37px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--mv3-gold), var(--mv3-accent));
+}
+
+/* Product art stage: no nested card, no white product frame. */
+
+.fbl-motion-v3__stage {
+  position: absolute;
+  top: 8%;
+  bottom: 7%;
+  left: 1%;
+  width: 61%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.fbl-motion-v3__stage::before {
+  position: absolute;
+  z-index: -2;
+  inset: 3% 3% 1%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 43%, var(--mv3-product-glow) 0%, rgba(255,255,255,.32) 28%, transparent 67%);
+  content: "";
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-v3__stage::before {
+  background:
+    radial-gradient(ellipse at 50% 43%, rgba(255,239,202,.42) 0%, rgba(230,205,151,.14) 33%, transparent 69%);
+}
+
+.fbl-motion-v3__stage-glow {
   position: absolute;
   z-index: -1;
   top: 12%;
-  left: -150px;
-  width: 320px;
-  height: 320px;
-  border: 1px solid rgba(185, 125, 151, .13);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 22px rgba(185, 125, 151, .025),
-    0 0 0 48px rgba(185, 125, 151, .02);
-  content: "";
-  pointer-events: none;
-}
-
-/* Seasonal palette: keep the experience visible even when Yalda is active. */
-body.fbl-yalda-night-1405 .fbl-motion-experience--v2 {
-  --motion-panel: #123d34;
-  --motion-panel-soft: #1b5144;
-  --motion-ink: #fff6e5;
-  --motion-muted: #d7cdb5;
-  --motion-line: rgba(231, 207, 159, .25);
-  --motion-accent: #e6c982;
-  --motion-accent-deep: #a77a3e;
-  --motion-gold: #e8cb8c;
-  --motion-glow: rgba(226, 190, 117, .2);
-}
-
-.fbl-motion-experience__track {
-  position: relative;
-  min-height: 260svh;
-  padding: 12px 0;
-}
-
-.fbl-motion-experience__sticky {
-  position: sticky;
-  top: 84px;
-  display: grid;
-  direction: ltr;
-  width: min(calc(100% - 48px), 1540px);
-  height: calc(100svh - 112px);
-  min-height: 620px;
-  max-height: 860px;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-  align-items: stretch;
-  gap: clamp(26px, 4.2vw, 68px);
-  margin-inline: auto;
-  padding: clamp(24px, 3.8vw, 58px);
-  overflow: hidden;
-  border: 1px solid var(--motion-line);
-  border-radius: clamp(30px, 3.4vw, 48px);
-  background:
-    radial-gradient(ellipse at 7% 0%, rgba(255,255,255,.82), transparent 40%),
-    radial-gradient(ellipse at 100% 100%, var(--motion-glow), transparent 45%),
-    linear-gradient(133deg, var(--motion-panel) 0%, var(--motion-panel-soft) 100%);
-  box-shadow:
-    0 34px 100px rgba(75, 38, 58, .13),
-    0 8px 26px rgba(75, 38, 58, .045),
-    inset 0 1px 0 rgba(255,255,255,.92);
-}
-
-body.fbl-yalda-night-1405 .fbl-motion-experience__sticky {
-  box-shadow:
-    0 34px 100px rgba(0, 0, 0, .24),
-    0 8px 26px rgba(0, 0, 0, .12),
-    inset 0 1px 0 rgba(255,255,255,.08);
-}
-
-/* ---------------- Visual stage ---------------- */
-
-.fbl-motion-experience__stage {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid rgba(210, 170, 190, .42);
-  border-radius: clamp(26px, 3vw, 40px);
-  background:
-    radial-gradient(ellipse at 50% 43%, rgba(255,255,255,.97) 0%, rgba(255,247,250,.72) 33%, transparent 68%),
-    radial-gradient(ellipse at 50% 100%, rgba(217, 157, 181, .42), transparent 54%),
-    linear-gradient(145deg, #f8e9ef 0%, #f4e1e9 46%, #ead1dd 100%);
-  box-shadow:
-    inset 0 0 80px rgba(255,255,255,.55),
-    0 20px 55px rgba(88, 49, 69, .1);
-}
-
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage {
-  border-color: rgba(230, 202, 141, .35);
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(78, 111, 86, .8), transparent 65%),
-    radial-gradient(ellipse at 50% 100%, rgba(195, 154, 82, .22), transparent 58%),
-    linear-gradient(145deg, #153f35 0%, #1b4c3e 52%, #0d302a 100%);
-}
-
-.fbl-motion-experience__stage-mesh {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  opacity: .48;
-  background-image:
-    linear-gradient(rgba(255,255,255,.17) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.17) 1px, transparent 1px);
-  background-size: 46px 46px;
-  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 78%);
-}
-
-.fbl-motion-experience__stage-halo {
-  position: absolute;
-  top: 13%;
-  left: 12%;
-  width: 76%;
-  aspect-ratio: 1;
-  border: 1px solid rgba(183, 116, 149, .38);
-  border-radius: 50%;
-  box-shadow:
-    0 0 35px rgba(204, 139, 166, .16),
-    inset 0 0 30px rgba(255,255,255,.32),
-    0 0 0 18px rgba(255,255,255,.11),
-    0 0 0 38px rgba(183, 116, 149, .045);
-  pointer-events: none;
-}
-
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage-halo {
-  border-color: rgba(231, 203, 140, .48);
-  box-shadow:
-    0 0 38px rgba(231, 203, 140, .15),
-    inset 0 0 30px rgba(255,255,255,.07),
-    0 0 0 18px rgba(255,255,255,.035),
-    0 0 0 38px rgba(231, 203, 140, .035);
-}
-
-.fbl-motion-experience__stage-orbit {
-  position: absolute;
-  z-index: 1;
-  top: 19%;
   left: 16%;
   width: 68%;
   aspect-ratio: 1;
-  border: 1px dashed rgba(160, 94, 126, .4);
   border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.7) 0%, rgba(255,255,255,.2) 35%, transparent 72%);
+  filter: blur(12px);
   pointer-events: none;
 }
 
-.fbl-motion-experience__stage-orbit::before,
-.fbl-motion-experience__stage-orbit::after {
+body.fbl-yalda-night-1405 .fbl-motion-v3__stage-glow {
+  background:
+    radial-gradient(circle, rgba(242,218,168,.38) 0%, rgba(206,165,94,.12) 36%, transparent 72%);
+}
+
+.fbl-motion-v3__stage-orbit {
   position: absolute;
-  width: 13px;
-  height: 13px;
-  border: 2px solid rgba(255,255,255,.9);
+  top: 11%;
+  left: 13%;
+  width: 74%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(177, 123, 151, .34);
   border-radius: 50%;
-  background: var(--motion-gold);
-  box-shadow: 0 0 0 5px rgba(196, 158, 105, .13), 0 0 20px rgba(196, 158, 105, .3);
+  box-shadow:
+    0 0 0 18px rgba(255,255,255,.08),
+    0 0 0 38px rgba(181, 127, 154, .035),
+    inset 0 0 38px rgba(255,255,255,.14);
+  pointer-events: none;
+}
+
+.fbl-motion-v3__stage-orbit::before,
+.fbl-motion-v3__stage-orbit::after {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255,255,255,.92);
+  border-radius: 50%;
+  background: var(--mv3-gold);
+  box-shadow:
+    0 0 0 5px rgba(195,155,100,.13),
+    0 0 19px rgba(195,155,100,.3);
   content: "";
 }
 
-.fbl-motion-experience__stage-orbit::before {
-  top: 12%;
+.fbl-motion-v3__stage-orbit::before {
+  top: 14%;
   right: 12%;
 }
 
-.fbl-motion-experience__stage-orbit::after {
-  bottom: 10%;
-  left: 13%;
+.fbl-motion-v3__stage-orbit::after {
+  bottom: 13%;
+  left: 9%;
   width: 8px;
   height: 8px;
 }
 
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage-orbit {
-  border-color: rgba(231, 203, 140, .35);
+body.fbl-yalda-night-1405 .fbl-motion-v3__stage-orbit {
+  border-color: rgba(231, 203, 140, .44);
+  box-shadow:
+    0 0 0 18px rgba(255,255,255,.025),
+    0 0 0 38px rgba(231,203,140,.035),
+    inset 0 0 38px rgba(231,203,140,.06);
 }
 
-.fbl-motion-experience__stage-light {
+.fbl-motion-v3__stage-orbit-inner {
   position: absolute;
-  top: 10%;
-  left: 20%;
-  width: 60%;
-  height: 45%;
+  top: 20%;
+  left: 22%;
+  width: 56%;
+  aspect-ratio: 1;
+  border: 1px dashed rgba(170, 116, 144, .27);
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255,255,255,.78), transparent 69%);
-  filter: blur(13px);
   pointer-events: none;
 }
 
-.fbl-motion-experience__stage-plinth {
+body.fbl-yalda-night-1405 .fbl-motion-v3__stage-orbit-inner {
+  border-color: rgba(231,203,140,.22);
+}
+
+.fbl-motion-v3__stage-floor {
   position: absolute;
   z-index: 1;
   right: 13%;
   bottom: 12%;
   left: 13%;
-  height: 20%;
+  height: 16%;
   border: 1px solid rgba(255,255,255,.86);
   border-radius: 50%;
   background:
-    linear-gradient(180deg, rgba(255,255,255,.96), rgba(240,219,228,.94) 47%, rgba(206,163,184,.85));
+    linear-gradient(180deg, rgba(255,255,255,.86), rgba(233,210,221,.78) 55%, rgba(195,153,176,.72));
   box-shadow:
-    0 22px 40px rgba(83, 49, 67, .17),
-    inset 0 8px 13px rgba(255,255,255,.95),
-    inset 0 -7px 12px rgba(166, 115, 139, .12);
-  transform: perspective(800px) rotateX(58deg);
+    0 22px 42px rgba(91, 52, 73, .13),
+    inset 0 7px 13px rgba(255,255,255,.75);
+  transform: perspective(850px) rotateX(59deg);
 }
 
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage-plinth {
-  border-color: rgba(247, 224, 172, .65);
-  background: linear-gradient(180deg, #e8d4a9, #b18b52 55%, #75552f);
+body.fbl-yalda-night-1405 .fbl-motion-v3__stage-floor {
+  border-color: rgba(237,213,158,.68);
+  background:
+    linear-gradient(180deg, #e8d5a9, #b99559 58%, #765b34);
+  box-shadow:
+    0 22px 42px rgba(0,0,0,.24),
+    inset 0 7px 13px rgba(255,255,255,.3);
 }
 
-.fbl-motion-experience__stage-topline {
-  position: absolute;
-  z-index: 4;
-  top: 23px;
-  right: 25px;
-  left: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: rgba(116, 69, 92, .78);
-  font-size: 9px;
-  font-weight: 950;
-  letter-spacing: .2em;
-  direction: ltr;
-}
-
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage-topline {
-  color: #ead7ac;
-}
-
-.fbl-motion-experience__stage-topline span:first-child {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid var(--motion-gold);
-  border-radius: 50%;
-  background: rgba(255,255,255,.55);
-  color: var(--motion-accent-deep);
-  font-size: 10px;
-  letter-spacing: .02em;
-}
-
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage-topline span:first-child {
-  background: rgba(255,255,255,.08);
-  color: #f1d89e;
-}
-
-.fbl-motion-experience__product-stack {
+.fbl-motion-v3__product-deck {
   position: absolute;
   z-index: 3;
   inset: 0;
 }
 
-.fbl-motion-experience__product {
+.fbl-motion-v3__product {
   position: absolute;
   top: 48%;
   left: 50%;
   display: flex;
-  width: clamp(250px, 36vw, 405px);
-  height: min(76%, 610px);
+  width: min(49vw, 660px);
+  height: 87%;
   flex-direction: column;
-  padding: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.94);
-  border-radius: 27px;
-  background:
-    radial-gradient(ellipse at 50% 0%, #fff 0%, transparent 65%),
-    linear-gradient(155deg, rgba(255,255,255,.97), rgba(255,248,250,.93));
-  box-shadow:
-    0 28px 65px rgba(89, 49, 69, .19),
-    0 7px 18px rgba(89, 49, 69, .07),
-    inset 0 1px 0 rgba(255,255,255,.98);
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   opacity: 0;
   visibility: hidden;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%);
   will-change: transform, opacity;
 }
 
-.fbl-motion-experience__product::before {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  right: 16%;
-  left: 16%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--motion-gold), transparent);
-  content: "";
-}
-
-.fbl-motion-experience__product:first-child {
+.fbl-motion-v3__product:first-child {
   opacity: 1;
   visibility: visible;
 }
 
-.fbl-motion-experience__product-number {
-  position: absolute;
-  z-index: 3;
-  top: 14px;
-  left: 15px;
+.fbl-motion-v3__product-image {
+  position: relative;
   display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 1px solid rgba(195, 145, 168, .35);
-  border-radius: 50%;
-  background: rgba(255,255,255,.84);
-  color: #95617c;
-  font-size: 9px;
-  font-weight: 900;
-}
-
-.fbl-motion-experience__product-image {
-  display: grid;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   flex: 1;
   place-items: center;
-  overflow: hidden;
-  border-radius: 19px;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(243, 224, 232, .62), transparent 70%),
-    linear-gradient(145deg, #fffefd, #fff7fa);
+  background: transparent;
+  overflow: visible;
 }
 
-.fbl-motion-experience__product-image img {
+.fbl-motion-v3__product-image img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 13px;
+  mix-blend-mode: multiply;
+  filter:
+    drop-shadow(0 36px 38px rgba(74, 39, 59, .2))
+    drop-shadow(0 8px 13px rgba(74, 39, 59, .08));
 }
 
-.fbl-motion-experience__product-caption {
+body.fbl-yalda-night-1405 .fbl-motion-v3__product-image img {
+  filter:
+    drop-shadow(0 38px 42px rgba(0,0,0,.32))
+    drop-shadow(0 8px 13px rgba(0,0,0,.15));
+}
+
+.fbl-motion-v3__product-caption {
+  position: absolute;
+  right: 7%;
+  bottom: 1%;
+  left: 7%;
   display: flex;
-  min-height: 62px;
+  min-height: 57px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 11px 3px;
+  gap: 3px;
+  padding: 8px 5px;
+  border-top: 1px solid var(--mv3-line);
   direction: rtl;
-  text-align: right;
+  text-align: center;
 }
 
-.fbl-motion-experience__product-caption span {
-  color: #a4778e;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: .09em;
+.fbl-motion-v3__product-caption span {
+  color: var(--mv3-gold);
+  font-size: 7px;
+  font-weight: 950;
+  letter-spacing: .18em;
+  direction: ltr;
 }
 
-.fbl-motion-experience__product-caption strong {
+.fbl-motion-v3__product-caption strong {
   display: -webkit-box;
-  width: 100%;
+  max-width: 100%;
   overflow: hidden;
-  color: #392533;
+  color: var(--mv3-ink);
   font-size: 11px;
   font-weight: 950;
   line-height: 1.7;
@@ -395,171 +457,209 @@ body.fbl-yalda-night-1405 .fbl-motion-experience__stage-topline span:first-child
   -webkit-line-clamp: 1;
 }
 
-.fbl-motion-experience__stage-seal {
+.fbl-motion-v3__product-caption small {
+  color: var(--mv3-muted);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.fbl-motion-v3__stage-side-label {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mv3-muted);
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .15em;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+}
+
+.fbl-motion-v3__stage-side-label i {
+  width: 1px;
+  height: 38px;
+  background: var(--mv3-gold);
+}
+
+.fbl-motion-v3__stage-seal {
   position: absolute;
   z-index: 5;
-  right: 23px;
-  bottom: 24%;
+  right: 7%;
+  bottom: 23%;
   display: flex;
-  width: 83px;
-  height: 83px;
+  width: 91px;
+  height: 91px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border: 1px solid rgba(196, 151, 174, .52);
+  gap: 3px;
+  border: 1px solid rgba(196, 157, 111, .55);
   border-radius: 50%;
-  background: rgba(255,255,255,.76);
-  box-shadow: 0 10px 24px rgba(88, 51, 70, .1), inset 0 0 0 5px rgba(255,255,255,.55);
-  color: #93617a;
+  background: rgba(255,255,255,.44);
+  box-shadow:
+    0 11px 26px rgba(76, 43, 61, .09),
+    inset 0 0 0 5px rgba(255,255,255,.16);
+  color: var(--mv3-accent-deep);
   transform: rotate(9deg);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(10px);
 }
 
-.fbl-motion-experience__stage-seal span {
-  font-size: 7px;
-  font-weight: 850;
-  letter-spacing: .13em;
+body.fbl-yalda-night-1405 .fbl-motion-v3__stage-seal {
+  border-color: rgba(230,202,141,.55);
+  background: rgba(14,49,40,.72);
+  color: #efdba9;
 }
 
-.fbl-motion-experience__stage-seal strong {
-  color: var(--motion-accent-deep);
-  font-size: 11px;
+.fbl-motion-v3__stage-seal span,
+.fbl-motion-v3__stage-seal small {
+  font-size: 6px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+.fbl-motion-v3__stage-seal strong {
+  font-size: 10px;
   font-weight: 950;
   letter-spacing: .1em;
 }
 
-.fbl-motion-experience__stage-seal i {
-  color: var(--motion-gold);
-  font-size: 12px;
+.fbl-motion-v3__stage-seal i {
+  color: var(--mv3-gold);
+  font-size: 13px;
   font-style: normal;
 }
 
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage-seal {
-  border-color: rgba(231, 203, 140, .55);
-  background: rgba(16, 57, 48, .85);
-  color: #e9d8b2;
-}
-
-.fbl-motion-experience__stage-bottom {
+.fbl-motion-v3__ornament {
   position: absolute;
-  z-index: 5;
-  right: 25px;
-  bottom: 20px;
-  left: 25px;
-  display: flex;
-  justify-content: space-between;
-  color: #986e83;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: .13em;
-  direction: ltr;
-}
-
-body.fbl-yalda-night-1405 .fbl-motion-experience__stage-bottom {
-  color: #dfc798;
-}
-
-.fbl-motion-experience__star {
-  position: absolute;
-  z-index: 2;
-  color: #bd8da5;
-  text-shadow: 0 0 16px rgba(195, 129, 158, .45);
+  z-index: 4;
+  color: var(--mv3-gold);
+  text-shadow: 0 0 22px var(--mv3-glow);
   pointer-events: none;
 }
 
-.fbl-motion-experience__star--one {
-  top: 30%;
-  right: 12%;
-  font-size: 22px;
+.fbl-motion-v3__ornament--one {
+  top: 25%;
+  right: 14%;
+  font-size: 24px;
 }
 
-.fbl-motion-experience__star--two {
-  top: 58%;
-  left: 10%;
-  font-size: 31px;
+.fbl-motion-v3__ornament--two {
+  top: 60%;
+  left: 12%;
+  font-size: 32px;
 }
 
-.fbl-motion-experience__star--three {
-  right: 21%;
-  bottom: 35%;
-  color: var(--motion-gold);
-  font-size: 15px;
+.fbl-motion-v3__ornament--three {
+  right: 22%;
+  bottom: 34%;
+  font-size: 16px;
 }
 
-.fbl-motion-experience__star--four {
-  top: 17%;
-  left: 26%;
-  font-size: 17px;
-}
-
-/* ---------------- Story and copy ---------------- */
-
-.fbl-motion-experience__copy {
+.fbl-motion-v3__fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: flex;
-  min-width: 0;
-  height: 100%;
+  width: 220px;
+  height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--mv3-line);
+  border-radius: 28px;
+  background: var(--mv3-product-glow);
+  color: var(--mv3-accent-deep);
+  transform: translate(-50%, -50%);
+}
+
+.fbl-motion-v3__fallback strong {
+  font-size: 42px;
+  font-weight: 950;
+  letter-spacing: .1em;
+}
+
+.fbl-motion-v3__fallback span {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .15em;
+}
+
+/* ---------------- Editorial copy ---------------- */
+
+.fbl-motion-v3__copy {
+  position: absolute;
+  z-index: 6;
+  top: 15%;
+  right: clamp(34px, 7.2vw, 112px);
+  bottom: 12%;
+  display: flex;
+  width: min(38%, 600px);
   flex-direction: column;
   justify-content: space-between;
   direction: rtl;
   text-align: right;
 }
 
-.fbl-motion-experience__copy-top {
+.fbl-motion-v3__copy-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.fbl-motion-experience__eyebrow {
+.fbl-motion-v3__eyebrow {
   display: inline-flex;
-  min-height: 35px;
+  min-height: 34px;
   align-items: center;
   gap: 9px;
   padding: 7px 12px;
-  border: 1px solid var(--motion-line);
+  border: 1px solid var(--mv3-line);
   border-radius: 999px;
-  background: rgba(255,255,255,.53);
-  color: var(--motion-accent-deep);
-  font-size: 9px;
+  background: rgba(255,255,255,.28);
+  color: var(--mv3-accent-deep);
+  font-size: 8px;
   font-weight: 950;
-  letter-spacing: .09em;
+  letter-spacing: .13em;
   direction: ltr;
   backdrop-filter: blur(12px);
 }
 
-body.fbl-yalda-night-1405 .fbl-motion-experience__eyebrow {
-  background: rgba(255,255,255,.07);
-  color: #f0d99f;
+body.fbl-yalda-night-1405 .fbl-motion-v3__eyebrow {
+  background: rgba(255,255,255,.05);
+  color: #efdba9;
 }
 
-.fbl-motion-experience__eyebrow i {
+.fbl-motion-v3__eyebrow i {
   width: 7px;
   height: 7px;
   flex: 0 0 7px;
   border-radius: 50%;
-  background: var(--motion-accent);
-  box-shadow: 0 0 0 5px var(--motion-glow), 0 0 16px var(--motion-glow);
+  background: var(--mv3-accent);
+  box-shadow: 0 0 0 5px var(--mv3-glow);
 }
 
-.fbl-motion-experience__edition {
-  color: var(--motion-muted);
+.fbl-motion-v3__edition {
+  color: var(--mv3-muted);
   font-size: 8px;
-  font-weight: 850;
-  letter-spacing: .11em;
+  font-weight: 900;
+  letter-spacing: .13em;
   direction: ltr;
+  white-space: nowrap;
 }
 
-.fbl-motion-experience__scenes {
+.fbl-motion-v3__scenes {
   position: relative;
   width: 100%;
-  min-height: 0;
-  height: clamp(310px, 42vh, 430px);
-  margin: 14px 0 8px;
+  height: clamp(350px, 47vh, 470px);
+  margin: 18px 0;
 }
 
-.fbl-motion-experience__scene {
+.fbl-motion-v3__scene {
   position: absolute;
   inset: 0;
   display: flex;
@@ -570,118 +670,116 @@ body.fbl-yalda-night-1405 .fbl-motion-experience__eyebrow {
   visibility: hidden;
 }
 
-.fbl-motion-experience__scene:first-child {
+.fbl-motion-v3__scene:first-child {
   opacity: 1;
   visibility: visible;
 }
 
-.fbl-motion-experience__scene-number {
+.fbl-motion-v3__scene-number {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  margin-bottom: 15px;
-  color: var(--motion-accent);
-  font-size: 15px;
+  gap: 6px;
+  margin-bottom: 19px;
+  color: var(--mv3-accent);
+  font-size: 17px;
   font-weight: 950;
   letter-spacing: .12em;
   direction: ltr;
 }
 
-.fbl-motion-experience__scene-number i {
-  color: var(--motion-muted);
+.fbl-motion-v3__scene-number i {
+  color: var(--mv3-muted);
   font-size: 10px;
   font-style: normal;
   font-weight: 650;
 }
 
-.fbl-motion-experience__scene-eyebrow {
-  margin-bottom: 12px;
-  color: var(--motion-gold);
+.fbl-motion-v3__scene-eyebrow {
+  margin-bottom: 13px;
+  color: var(--mv3-gold);
   font-size: 9px;
   font-weight: 950;
-  letter-spacing: .15em;
+  letter-spacing: .17em;
   direction: ltr;
 }
 
-.fbl-motion-experience__scene h2 {
-  max-width: 610px;
+.fbl-motion-v3__scene h2 {
+  max-width: 620px;
   margin: 0;
-  color: var(--motion-ink);
-  font-size: clamp(36px, 4.15vw, 61px);
+  color: var(--mv3-ink);
+  font-size: clamp(40px, 4.35vw, 68px);
   font-weight: 950;
-  line-height: 1.57;
-  letter-spacing: -.055em;
+  line-height: 1.62;
+  letter-spacing: -.06em;
   text-wrap: pretty;
 }
 
-.fbl-motion-experience__scene p {
-  max-width: 500px;
-  margin: 18px 0 0;
-  color: var(--motion-muted);
+.fbl-motion-v3__scene p {
+  max-width: 490px;
+  margin: 21px 0 0;
+  color: var(--mv3-muted);
   font-size: clamp(12px, 1.05vw, 14px);
   font-weight: 550;
-  line-height: 2.45;
+  line-height: 2.55;
 }
 
-.fbl-motion-experience__progress {
+.fbl-motion-v3__progress {
   width: 100%;
-  max-width: 540px;
   margin-top: auto;
-  padding-top: 9px;
 }
 
-.fbl-motion-experience__progress-track {
+.fbl-motion-v3__progress-track {
   position: relative;
   width: 100%;
   height: 3px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--motion-line);
+  background: var(--mv3-line);
   direction: ltr;
 }
 
-.fbl-motion-experience__progress-track span {
+.fbl-motion-v3__progress-track span {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--motion-gold), var(--motion-accent));
-  box-shadow: 0 0 13px var(--motion-glow);
+  background: linear-gradient(90deg, var(--mv3-gold), var(--mv3-accent));
+  box-shadow: 0 0 14px var(--mv3-glow);
   transform: scaleX(0);
   transform-origin: left center;
 }
 
-.fbl-motion-experience__progress-labels {
+.fbl-motion-v3__progress-labels {
   display: flex;
   justify-content: space-between;
-  margin-top: 9px;
-  color: var(--motion-muted);
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: .13em;
+  margin-top: 10px;
+  color: var(--mv3-muted);
+  font-size: 7px;
+  font-weight: 950;
+  letter-spacing: .15em;
   direction: ltr;
 }
 
-.fbl-motion-experience__footer {
+.fbl-motion-v3__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 13px;
-  margin-top: 20px;
+  gap: 14px;
+  margin-top: 23px;
 }
 
-.fbl-motion-experience__cta {
+.fbl-motion-v3__cta {
   display: inline-flex;
-  min-height: 55px;
+  min-height: 57px;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  padding: 5px 8px 5px 22px;
+  gap: 16px;
+  padding: 5px 8px 5px 23px;
   border: 1px solid rgba(255,255,255,.48);
   border-radius: 999px;
-  background: linear-gradient(115deg, var(--motion-accent), var(--motion-accent-deep));
+  background: linear-gradient(115deg, var(--mv3-accent), var(--mv3-accent-deep));
   box-shadow:
-    0 13px 28px rgba(136, 42, 85, .2),
-    inset 0 1px 0 rgba(255,255,255,.3);
+    0 14px 31px rgba(116, 37, 76, .2),
+    inset 0 1px 0 rgba(255,255,255,.25);
   color: #fff;
   font-size: 12px;
   font-weight: 950;
@@ -689,436 +787,504 @@ body.fbl-yalda-night-1405 .fbl-motion-experience__eyebrow {
   transition: transform .24s ease, box-shadow .24s ease;
 }
 
-.fbl-motion-experience__cta:hover {
+.fbl-motion-v3__cta:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 35px rgba(136, 42, 85, .27), inset 0 1px 0 rgba(255,255,255,.3);
+  box-shadow:
+    0 19px 38px rgba(116, 37, 76, .27),
+    inset 0 1px 0 rgba(255,255,255,.25);
 }
 
-.fbl-motion-experience__cta i {
+.fbl-motion-v3__cta i {
   display: grid;
-  width: 39px;
-  height: 39px;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border: 1px solid rgba(255,255,255,.28);
+  border: 1px solid rgba(255,255,255,.3);
   border-radius: 50%;
-  background: rgba(255,255,255,.14);
+  background: rgba(255,255,255,.13);
   font-style: normal;
 }
 
-.fbl-motion-experience__scroll-hint {
+.fbl-motion-v3__scroll-hint {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: var(--motion-muted);
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: .1em;
+  color: var(--mv3-muted);
+  font-size: 7px;
+  font-weight: 950;
+  letter-spacing: .13em;
   direction: ltr;
   white-space: nowrap;
 }
 
-.fbl-motion-experience__scroll-hint svg {
-  color: var(--motion-accent);
+.fbl-motion-v3__scroll-hint svg {
+  color: var(--mv3-accent);
 }
 
-.fbl-motion-experience__visual-fallback {
+.fbl-motion-v3__bottomline {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  z-index: 7;
+  right: clamp(22px, 5vw, 78px);
+  bottom: 17px;
+  left: clamp(22px, 5vw, 78px);
   display: flex;
-  width: 220px;
-  height: 285px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  border: 1px solid rgba(255,255,255,.85);
-  border-radius: 32px;
-  background: linear-gradient(145deg, #fff, #f4e2eb);
-  box-shadow: 0 24px 60px rgba(83, 46, 67, .17);
-  color: var(--motion-accent-deep);
-  transform: translate(-50%, -50%);
-}
-
-.fbl-motion-experience__visual-fallback strong {
-  font-size: 42px;
-  font-weight: 950;
-  letter-spacing: .1em;
-}
-
-.fbl-motion-experience__visual-fallback span {
-  font-size: 9px;
+  justify-content: space-between;
+  color: var(--mv3-muted);
+  font-size: 7px;
   font-weight: 900;
-  letter-spacing: .18em;
+  letter-spacing: .17em;
+  direction: ltr;
+  pointer-events: none;
 }
 
-/* ---------------- Medium desktop ---------------- */
+.fbl-motion-v3__edge-glow {
+  position: absolute;
+  z-index: 7;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--mv3-gold), var(--mv3-accent), transparent);
+  opacity: .7;
+  pointer-events: none;
+}
+
+/* ---------------- Medium screens ---------------- */
 
 @media (max-width: 1120px) and (min-width: 900px) {
-  .fbl-motion-experience__sticky {
-    gap: 24px;
-    padding: 28px;
+  .fbl-motion-v3__copy {
+    right: 4%;
+    width: 41%;
   }
 
-  .fbl-motion-experience__scene h2 {
-    font-size: clamp(32px, 4vw, 45px);
+  .fbl-motion-v3__stage {
+    left: 0;
+    width: 57%;
   }
 
-  .fbl-motion-experience__product {
-    width: clamp(220px, 35vw, 330px);
+  .fbl-motion-v3__scene h2 {
+    font-size: clamp(35px, 4.2vw, 49px);
   }
 
-  .fbl-motion-experience__stage-seal {
-    right: 13px;
-    width: 69px;
-    height: 69px;
+  .fbl-motion-v3__product {
+    width: min(47vw, 520px);
+  }
+
+  .fbl-motion-v3__stage-seal {
+    width: 72px;
+    height: 72px;
   }
 }
 
-/* ---------------- Mobile and tablet scroll experience ---------------- */
+/* ---------------- Mobile / tablet cinematic layout ---------------- */
 
 @media (max-width: 899px) {
-  .fbl-motion-experience--v2 {
-    margin: 32px 0;
-    padding: 8px 0 22px;
+  .fbl-motion-v3__track {
+    height: 280vh;
+    height: 280svh;
+    min-height: 1750px;
   }
 
-  .fbl-motion-experience__track {
-    min-height: 255svh;
-    padding: 0 11px;
+  .fbl-motion-v3__canvas {
+    top: 64px;
+    height: calc(100vh - 64px);
+    height: calc(100svh - 64px);
+    min-height: 580px;
+    max-height: none;
   }
 
-  .fbl-motion-experience__sticky {
-    top: 72px;
-    display: flex;
-    width: 100%;
-    height: min(690px, calc(100svh - 150px));
-    min-height: 510px;
-    max-height: 760px;
-    flex-direction: column;
-    gap: 13px;
-    padding: 13px;
-    border-radius: 28px;
-  }
-
-  .fbl-motion-experience__stage {
-    width: 100%;
-    height: clamp(215px, 31svh, 270px);
-    min-height: 0;
-    flex: 0 0 auto;
-    border-radius: 22px;
-  }
-
-  .fbl-motion-experience__stage-topline {
-    top: 13px;
+  .fbl-motion-v3__topbar {
+    top: 12px;
     right: 15px;
     left: 15px;
+    gap: 8px;
+  }
+
+  .fbl-motion-v3__brand-mark {
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+    font-size: 9px;
+  }
+
+  .fbl-motion-v3__brand-copy strong {
+    font-size: 9px;
+  }
+
+  .fbl-motion-v3__brand-copy span {
+    font-size: 5px;
+  }
+
+  .fbl-motion-v3__topbar-center {
+    font-size: 6px;
+    letter-spacing: .12em;
+  }
+
+  .fbl-motion-v3__topbar-side {
+    gap: 5px;
     font-size: 7px;
   }
 
-  .fbl-motion-experience__stage-topline span:first-child {
-    width: 27px;
-    height: 27px;
-    font-size: 8px;
+  .fbl-motion-v3__topbar-side i {
+    width: 18px;
   }
 
-  .fbl-motion-experience__stage-halo {
-    top: 12%;
-    left: 19%;
-    width: 62%;
+  .fbl-motion-v3__backdrop-word {
+    right: -4%;
+    bottom: auto;
+    top: 19%;
+    font-size: 29vw;
   }
 
-  .fbl-motion-experience__stage-orbit {
-    top: 14%;
+  .fbl-motion-v3__stage {
+    top: 5%;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: 45%;
+  }
+
+  .fbl-motion-v3__stage::before {
+    inset: 5% 7%;
+  }
+
+  .fbl-motion-v3__stage-glow {
+    top: 10%;
     left: 22%;
     width: 56%;
   }
 
-  .fbl-motion-experience__stage-plinth {
-    right: 16%;
-    bottom: 10%;
-    left: 16%;
-    height: 19%;
+  .fbl-motion-v3__stage-orbit {
+    top: 8%;
+    left: 24%;
+    width: 52%;
   }
 
-  .fbl-motion-experience__product {
-    width: clamp(165px, 48vw, 225px);
-    height: 88%;
-    padding: 7px;
-    border-radius: 19px;
+  .fbl-motion-v3__stage-orbit-inner {
+    top: 16%;
+    left: 29%;
+    width: 42%;
   }
 
-  .fbl-motion-experience__product-number {
-    top: 9px;
-    left: 9px;
-    width: 23px;
-    height: 23px;
-    font-size: 8px;
+  .fbl-motion-v3__stage-floor {
+    right: 18%;
+    bottom: 9%;
+    left: 18%;
+    height: 14%;
   }
 
-  .fbl-motion-experience__product-image {
-    border-radius: 14px;
+  .fbl-motion-v3__product {
+    top: 47%;
+    width: min(72vw, 390px);
+    height: 89%;
   }
 
-  .fbl-motion-experience__product-image img {
-    padding: 7px;
-  }
-
-  .fbl-motion-experience__product-caption {
-    min-height: 43px;
+  .fbl-motion-v3__product-caption {
+    right: 3%;
+    bottom: -1%;
+    left: 3%;
+    min-height: 42px;
     gap: 2px;
-    padding: 4px 6px 1px;
+    padding: 5px 3px;
   }
 
-  .fbl-motion-experience__product-caption span {
+  .fbl-motion-v3__product-caption span {
+    font-size: 6px;
+  }
+
+  .fbl-motion-v3__product-caption strong {
+    font-size: 9px;
+  }
+
+  .fbl-motion-v3__product-caption small {
+    font-size: 6px;
+  }
+
+  .fbl-motion-v3__stage-side-label {
+    top: 47%;
+    left: 10px;
+    gap: 6px;
+    font-size: 5px;
+  }
+
+  .fbl-motion-v3__stage-side-label i {
+    height: 23px;
+  }
+
+  .fbl-motion-v3__stage-seal {
+    right: 7%;
+    bottom: 18%;
+    width: 55px;
+    height: 55px;
+    gap: 1px;
+  }
+
+  .fbl-motion-v3__stage-seal span,
+  .fbl-motion-v3__stage-seal small {
+    font-size: 5px;
+  }
+
+  .fbl-motion-v3__stage-seal strong {
     font-size: 7px;
   }
 
-  .fbl-motion-experience__product-caption strong {
+  .fbl-motion-v3__stage-seal i {
     font-size: 9px;
   }
 
-  .fbl-motion-experience__stage-seal {
-    right: 13px;
-    bottom: 19%;
-    width: 56px;
-    height: 56px;
+  .fbl-motion-v3__ornament--one {
+    top: 23%;
+    right: 13%;
+    font-size: 15px;
   }
 
-  .fbl-motion-experience__stage-seal span {
-    font-size: 6px;
+  .fbl-motion-v3__ornament--two {
+    top: 60%;
+    left: 11%;
+    font-size: 20px;
   }
 
-  .fbl-motion-experience__stage-seal strong {
-    font-size: 8px;
+  .fbl-motion-v3__ornament--three {
+    right: 22%;
+    bottom: 25%;
+    font-size: 12px;
   }
 
-  .fbl-motion-experience__stage-seal i {
-    font-size: 9px;
+  .fbl-motion-v3__copy {
+    top: 50%;
+    right: 6%;
+    bottom: 5%;
+    left: 6%;
+    width: auto;
+    height: 44%;
   }
 
-  .fbl-motion-experience__stage-bottom {
-    right: 14px;
-    bottom: 10px;
-    left: 14px;
-    font-size: 6px;
-  }
-
-  .fbl-motion-experience__copy {
-    min-height: 0;
-    flex: 1;
-    justify-content: space-between;
-    padding: 1px 5px 4px;
-  }
-
-  .fbl-motion-experience__copy-top {
+  .fbl-motion-v3__copy-heading {
     min-height: 28px;
   }
 
-  .fbl-motion-experience__eyebrow {
-    min-height: 28px;
-    gap: 7px;
+  .fbl-motion-v3__eyebrow {
+    min-height: 27px;
+    gap: 6px;
     padding: 5px 9px;
-    font-size: 7px;
+    font-size: 6px;
   }
 
-  .fbl-motion-experience__eyebrow i {
+  .fbl-motion-v3__eyebrow i {
     width: 5px;
     height: 5px;
     flex-basis: 5px;
   }
 
-  .fbl-motion-experience__edition {
+  .fbl-motion-v3__edition {
     font-size: 6px;
   }
 
-  .fbl-motion-experience__scenes {
-    height: clamp(140px, 22svh, 182px);
-    margin: 2px 0 3px;
+  .fbl-motion-v3__scenes {
+    height: clamp(190px, 28svh, 250px);
+    margin: 4px 0 7px;
   }
 
-  .fbl-motion-experience__scene-number {
-    margin-bottom: 5px;
+  .fbl-motion-v3__scene-number {
+    margin-bottom: 6px;
     font-size: 11px;
   }
 
-  .fbl-motion-experience__scene-eyebrow {
-    margin-bottom: 5px;
+  .fbl-motion-v3__scene-eyebrow {
+    margin-bottom: 6px;
     font-size: 7px;
   }
 
-  .fbl-motion-experience__scene h2 {
+  .fbl-motion-v3__scene h2 {
     max-width: 100%;
-    font-size: clamp(23px, 5.8vw, 32px);
-    line-height: 1.62;
+    font-size: clamp(25px, 6.9vw, 36px);
+    line-height: 1.57;
   }
 
-  .fbl-motion-experience__scene p {
+  .fbl-motion-v3__scene p {
     max-width: 100%;
-    margin-top: 7px;
+    margin-top: 8px;
     font-size: 10px;
     line-height: 2.05;
   }
 
-  .fbl-motion-experience__progress {
-    padding-top: 5px;
+  .fbl-motion-v3__progress {
+    margin-top: auto;
   }
 
-  .fbl-motion-experience__progress-labels {
+  .fbl-motion-v3__progress-track {
+    height: 2px;
+  }
+
+  .fbl-motion-v3__progress-labels {
     margin-top: 6px;
     font-size: 6px;
   }
 
-  .fbl-motion-experience__footer {
-    margin-top: 9px;
+  .fbl-motion-v3__footer {
+    margin-top: 10px;
     gap: 8px;
   }
 
-  .fbl-motion-experience__cta {
-    min-height: 43px;
+  .fbl-motion-v3__cta {
+    min-height: 45px;
     gap: 9px;
     padding: 4px 5px 4px 13px;
-    font-size: 10px;
+    font-size: 9px;
   }
 
-  .fbl-motion-experience__cta i {
-    width: 32px;
-    height: 32px;
+  .fbl-motion-v3__cta i {
+    width: 33px;
+    height: 33px;
   }
 
-  .fbl-motion-experience__scroll-hint {
-    gap: 4px;
-    font-size: 6px;
+  .fbl-motion-v3__scroll-hint {
+    gap: 3px;
+    font-size: 5px;
   }
 
-  .fbl-motion-experience__star--one {
-    top: 28%;
-    right: 10%;
-    font-size: 16px;
-  }
-
-  .fbl-motion-experience__star--two {
-    top: 58%;
-    left: 8%;
-    font-size: 22px;
-  }
-
-  .fbl-motion-experience__star--three {
-    right: 20%;
-    bottom: 29%;
-    font-size: 12px;
-  }
-
-  .fbl-motion-experience__star--four {
-    top: 17%;
-    left: 23%;
-    font-size: 13px;
+  .fbl-motion-v3__bottomline {
+    right: 15px;
+    bottom: 8px;
+    left: 15px;
+    font-size: 5px;
+    letter-spacing: .1em;
   }
 }
 
 /* ---------------- Small phones ---------------- */
 
 @media (max-width: 480px) {
-  .fbl-motion-experience--v2 {
-    margin: 24px 0;
+  .fbl-motion-v3__topbar-center {
+    display: none;
   }
 
-  .fbl-motion-experience__track {
-    min-height: 250svh;
-    padding-inline: 8px;
+  .fbl-motion-v3__topbar {
+    justify-content: space-between;
   }
 
-  .fbl-motion-experience__sticky {
-    top: 68px;
-    height: min(680px, calc(100svh - 142px));
-    min-height: 500px;
-    gap: 10px;
-    padding: 10px;
-    border-radius: 23px;
+  .fbl-motion-v3__stage {
+    height: 44%;
   }
 
-  .fbl-motion-experience__stage {
-    height: clamp(205px, 29svh, 238px);
-    border-radius: 19px;
+  .fbl-motion-v3__product {
+    width: min(76vw, 330px);
   }
 
-  .fbl-motion-experience__stage-topline {
-    top: 10px;
-    right: 11px;
-    left: 11px;
+  .fbl-motion-v3__stage-seal {
+    right: 5%;
+    bottom: 18%;
+    width: 48px;
+    height: 48px;
   }
 
-  .fbl-motion-experience__stage-bottom {
-    right: 10px;
-    bottom: 8px;
-    left: 10px;
-    font-size: 5px;
+  .fbl-motion-v3__stage-side-label {
+    left: 6px;
+    font-size: 4px;
   }
 
-  .fbl-motion-experience__product {
-    width: min(53vw, 195px);
-    height: 88%;
+  .fbl-motion-v3__copy {
+    top: 49%;
+    right: 5%;
+    bottom: 5%;
+    left: 5%;
+    height: 46%;
   }
 
-  .fbl-motion-experience__stage-seal {
-    right: 9px;
-    width: 47px;
-    height: 47px;
+  .fbl-motion-v3__scenes {
+    height: clamp(190px, 29svh, 235px);
   }
 
-  .fbl-motion-experience__scene h2 {
-    font-size: clamp(21px, 6vw, 27px);
+  .fbl-motion-v3__scene h2 {
+    font-size: clamp(23px, 7.1vw, 30px);
   }
 
-  .fbl-motion-experience__scene p {
+  .fbl-motion-v3__scene p {
     font-size: 9px;
-    line-height: 1.95;
   }
 
-  .fbl-motion-experience__edition {
-    max-width: 96px;
-    text-align: left;
+  .fbl-motion-v3__scroll-hint {
+    font-size: 4.5px;
   }
 
-  .fbl-motion-experience__scroll-hint {
-    font-size: 5px;
+  .fbl-motion-v3__bottomline span:nth-child(2) {
+    display: none;
   }
 }
 
-/* ---------------- Short screens: natural scrolling fallback ---------------- */
+/* ---------------- Short displays: natural-flow fallback ---------------- */
 
 @media (max-height: 700px) {
-  .fbl-motion-experience__track {
-    min-height: 0;
-    padding: 0 12px;
-  }
-
-  .fbl-motion-experience__sticky {
-    position: relative;
-    top: auto;
+  .fbl-motion-v3__track {
     height: auto;
     min-height: 0;
+  }
+
+  .fbl-motion-v3__canvas {
+    position: relative;
+    top: auto;
+    display: flex;
+    min-height: 1050px;
     max-height: none;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    height: auto;
+    flex-direction: column;
+    padding: 78px 5vw 48px;
   }
 
-  .fbl-motion-experience__stage {
-    min-height: 390px;
+  .fbl-motion-v3__stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: min(100%, 800px);
+    height: 430px;
+    margin: 0 auto 30px;
   }
 
-  .fbl-motion-experience__copy {
-    min-height: 380px;
+  .fbl-motion-v3__product-deck {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 8%;
   }
 
-  .fbl-motion-experience__scenes {
+  .fbl-motion-v3__product {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(100%, 230px);
+    height: 320px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .fbl-motion-v3__copy {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: min(100%, 760px);
+    height: auto;
+    min-height: 480px;
+    margin-inline: auto;
+  }
+
+  .fbl-motion-v3__scenes {
     display: flex;
     height: auto;
     flex-direction: column;
-    gap: 22px;
+    gap: 28px;
   }
 
-  .fbl-motion-experience__scene {
+  .fbl-motion-v3__scene {
     position: relative;
     inset: auto;
     opacity: 1 !important;
@@ -1126,83 +1292,112 @@ body.fbl-yalda-night-1405 .fbl-motion-experience__eyebrow {
     transform: none !important;
   }
 
-  .fbl-motion-experience__product-stack {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-    align-items: center;
-    justify-items: center;
-    gap: 10px;
-    padding: 12%;
-  }
-
-  .fbl-motion-experience__product {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: min(100%, 190px);
-    height: 290px;
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-    translate: none;
+  .fbl-motion-v3__bottomline {
+    right: 5vw;
+    left: 5vw;
   }
 }
 
 @media (max-height: 700px) and (max-width: 899px) {
-  .fbl-motion-experience__sticky {
-    padding: 14px;
+  .fbl-motion-v3__canvas {
+    min-height: 1100px;
+    padding: 65px 16px 42px;
   }
 
-  .fbl-motion-experience__stage {
-    min-height: 245px;
+  .fbl-motion-v3__stage {
+    height: 300px;
+    margin-bottom: 18px;
   }
 
-  .fbl-motion-experience__copy {
-    min-height: 370px;
+  .fbl-motion-v3__product {
+    height: 235px;
   }
 
-  .fbl-motion-experience__scenes {
-    display: flex;
-    height: auto;
-    flex-direction: column;
-    gap: 18px;
+  .fbl-motion-v3__copy {
+    min-height: 560px;
   }
 
-  .fbl-motion-experience__product-stack {
-    padding: 10%;
+  .fbl-motion-v3__scene h2 {
+    font-size: clamp(23px, 5.8vw, 30px);
   }
 
-  .fbl-motion-experience__product {
-    height: 205px;
+  .fbl-motion-v3__scene p {
+    font-size: 10px;
   }
 }
 
-/* ---------------- Reduced motion: all content remains visible ---------------- */
+/* ---------------- Reduced motion: expose every story ---------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .fbl-motion-experience__track {
-    min-height: 0;
-  }
-
-  .fbl-motion-experience__sticky {
-    position: relative;
-    top: auto;
+  .fbl-motion-v3__track {
     height: auto;
     min-height: 0;
-    max-height: none;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
   }
 
-  .fbl-motion-experience__scenes {
+  .fbl-motion-v3__canvas {
+    position: relative;
+    top: auto;
+    display: flex;
+    height: auto;
+    min-height: 1100px;
+    max-height: none;
+    flex-direction: column;
+    padding: 85px 5vw 48px;
+  }
+
+  .fbl-motion-v3__stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: min(100%, 800px);
+    height: 450px;
+    margin: 0 auto 28px;
+  }
+
+  .fbl-motion-v3__product-deck {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 9%;
+  }
+
+  .fbl-motion-v3__product {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(100%, 220px);
+    height: 320px;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+
+  .fbl-motion-v3__copy {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: min(100%, 760px);
+    height: auto;
+    min-height: 500px;
+    margin-inline: auto;
+  }
+
+  .fbl-motion-v3__scenes {
     display: flex;
     height: auto;
     flex-direction: column;
-    gap: 22px;
+    gap: 26px;
   }
 
-  .fbl-motion-experience__scene {
+  .fbl-motion-v3__scene {
     position: relative;
     inset: auto;
     opacity: 1 !important;
@@ -1210,55 +1405,32 @@ body.fbl-yalda-night-1405 .fbl-motion-experience__eyebrow {
     transform: none !important;
   }
 
-  .fbl-motion-experience__product-stack {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-    align-items: center;
-    justify-items: center;
-    gap: 10px;
-    padding: 12%;
-  }
-
-  .fbl-motion-experience__product {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: min(100%, 190px);
-    height: 290px;
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-    translate: none;
-  }
-
-  .fbl-motion-experience__progress-track span {
+  .fbl-motion-v3__progress-track span {
     transform: scaleX(1);
   }
 
-  .fbl-motion-experience__cta,
-  .fbl-motion-experience__cta:hover {
+  .fbl-motion-v3__cta,
+  .fbl-motion-v3__cta:hover {
     transform: none;
     transition: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) and (max-width: 899px) {
-  .fbl-motion-experience__sticky {
-    display: flex;
-    flex-direction: column;
+  .fbl-motion-v3__canvas {
+    min-height: 1120px;
+    padding: 70px 15px 40px;
   }
 
-  .fbl-motion-experience__stage {
-    min-height: 270px;
+  .fbl-motion-v3__stage {
+    height: 300px;
   }
 
-  .fbl-motion-experience__copy {
-    min-height: 430px;
+  .fbl-motion-v3__product {
+    height: 225px;
   }
 
-  .fbl-motion-experience__product {
-    height: 220px;
+  .fbl-motion-v3__copy {
+    min-height: 600px;
   }
 }

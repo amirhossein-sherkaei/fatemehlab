@@ -2,10 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ChevronDown, Sparkles } from 'lucide-react';
+import Image from 'next/image';
+import {
+  ArrowLeft,
+  ChevronDown,
+  Sparkles,
+} from 'lucide-react';
+
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import SafeImage from '@/components/product/SafeImage';
 
 type MotionProduct = {
   id: string;
@@ -22,23 +27,23 @@ const stories = [
   {
     number: '01',
     eyebrow: 'THE ART OF BEAUTY',
-    title: 'زیبایی، از جزئیاتی شروع می‌شود که دیده می‌شوند.',
+    title: 'زیبایی، از جزئیاتی آغاز می‌شود که دیده می‌شوند.',
     description:
       'دنیای مراقبت و زیبایی را با نگاهی تازه کشف کنید؛ جایی که هر انتخاب، شروع یک تجربه متفاوت است.',
   },
   {
     number: '02',
     eyebrow: 'A THOUGHTFUL SELECTION',
-    title: 'برای انتخاب بهتر، کمی عمیق‌تر نگاه کنید.',
+    title: 'انتخابی که با شناخت، زیباتر می‌شود.',
     description:
-      'تصاویر، مشخصات و جزئیات محصولات را بررسی کنید و با شناخت بیشتر، انتخابی متناسب با سلیقه خود داشته باشید.',
+      'تصاویر، مشخصات و جزئیات محصولات را بررسی کنید و با آگاهی بیشتری سراغ گزینه مناسب خود بروید.',
   },
   {
     number: '03',
     eyebrow: 'YOUR BEAUTY MOMENT',
     title: 'لحظه انتخاب شما، از اینجا آغاز می‌شود.',
     description:
-      'از میان محصولات فاطمه بیوتی لند، گزینه‌های مورد علاقه‌تان را پیدا کنید و زیبایی را به سبک خودتان انتخاب کنید.',
+      'در میان محصولات فاطمه بیوتی لند جست‌وجو کنید و گزینه مورد علاقه‌تان را به سبک خودتان انتخاب کنید.',
   },
 ];
 
@@ -51,35 +56,35 @@ export default function FblMotionExperience({ products }: Props) {
     const root = sectionRef.current;
     if (!root) return;
 
-    const media = gsap.matchMedia();
+    const motion = gsap.matchMedia();
 
-    media.add(
+    motion.add(
       '(prefers-reduced-motion: no-preference) and (min-height: 701px)',
       () => {
+        const track = root.querySelector<HTMLElement>(
+          '[data-motion-track]',
+        );
+
         const scenes = gsap.utils.toArray<HTMLElement>(
           '[data-motion-scene]',
           root,
         );
 
-        const productVisuals = gsap.utils.toArray<HTMLElement>(
+        const productSlides = gsap.utils.toArray<HTMLElement>(
           '[data-motion-product]',
           root,
         );
 
-        const track = root.querySelector<HTMLElement>(
-          '[data-motion-track]',
+        const progress = root.querySelector<HTMLElement>(
+          '[data-motion-progress]',
         );
 
         const orbit = root.querySelector<HTMLElement>(
           '[data-motion-orbit]',
         );
 
-        const halo = root.querySelector<HTMLElement>(
-          '[data-motion-halo]',
-        );
-
-        const progress = root.querySelector<HTMLElement>(
-          '[data-motion-progress]',
+        const glow = root.querySelector<HTMLElement>(
+          '[data-motion-glow]',
         );
 
         const light = root.querySelector<HTMLElement>(
@@ -90,7 +95,7 @@ export default function FblMotionExperience({ products }: Props) {
 
         gsap.set(scenes, {
           autoAlpha: 0,
-          y: 38,
+          y: 48,
         });
 
         gsap.set(scenes[0], {
@@ -98,38 +103,35 @@ export default function FblMotionExperience({ products }: Props) {
           y: 0,
         });
 
-        if (productVisuals.length > 0) {
-          gsap.set(productVisuals, {
+        if (productSlides.length > 0) {
+          gsap.set(productSlides, {
             autoAlpha: 0,
+            x: 65,
+            y: 38,
             scale: 0.82,
-            y: 48,
-            rotation: 7,
+            rotation: -7,
           });
 
-          gsap.set(productVisuals[0], {
+          gsap.set(productSlides[0], {
             autoAlpha: 1,
-            scale: 1,
+            x: 0,
             y: 0,
-            rotation: -5,
+            scale: 1,
+            rotation: -3,
           });
         }
 
-        if (progress) {
-          gsap.set(progress, {
-            scaleX: 0,
-            transformOrigin: 'left center',
-          });
-        }
-
-        const totalDuration = scenes.length - 1 + 0.14;
+        const transitionStep = 1.12;
+        const totalDuration =
+          (scenes.length - 1) * transitionStep + 1;
 
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: track,
             start: () =>
-              window.matchMedia('(max-width: 899px)').matches
-                ? 'top top+=72px'
-                : 'top top+=84px',
+              window.matchMedia('(max-width: 767px)').matches
+                ? 'top top+=64px'
+                : 'top top+=74px',
             end: 'bottom bottom',
             scrub: 0.72,
             invalidateOnRefresh: true,
@@ -137,25 +139,24 @@ export default function FblMotionExperience({ products }: Props) {
         });
 
         for (let index = 0; index < scenes.length - 1; index += 1) {
-          const transitionAt = index;
-          const nextAt = index + 0.14;
+          const at = index * transitionStep;
 
           timeline
             .to(
               scenes[index],
               {
                 autoAlpha: 0,
-                y: -34,
+                y: -42,
                 duration: 0.92,
                 ease: 'power2.inOut',
               },
-              transitionAt,
+              at,
             )
             .fromTo(
               scenes[index + 1],
               {
                 autoAlpha: 0,
-                y: 48,
+                y: 58,
               },
               {
                 autoAlpha: 1,
@@ -163,13 +164,13 @@ export default function FblMotionExperience({ products }: Props) {
                 duration: 0.92,
                 ease: 'power2.out',
               },
-              nextAt,
+              at + 0.08,
             );
 
-          if (productVisuals.length > 1) {
-            const outgoing = productVisuals[index % productVisuals.length];
+          if (productSlides.length > 1) {
+            const outgoing = productSlides[index % productSlides.length];
             const incoming =
-              productVisuals[(index + 1) % productVisuals.length];
+              productSlides[(index + 1) % productSlides.length];
 
             if (outgoing !== incoming) {
               timeline
@@ -177,42 +178,44 @@ export default function FblMotionExperience({ products }: Props) {
                   outgoing,
                   {
                     autoAlpha: 0,
-                    scale: 0.82,
-                    y: -46,
-                    rotation: 9,
-                    duration: 0.92,
+                    x: -70,
+                    y: -25,
+                    scale: 0.84,
+                    rotation: 7,
+                    duration: 0.95,
                     ease: 'power2.inOut',
                   },
-                  transitionAt,
+                  at,
                 )
                 .fromTo(
                   incoming,
                   {
                     autoAlpha: 0,
-                    scale: 0.8,
-                    y: 56,
-                    rotation: -9,
+                    x: 85,
+                    y: 55,
+                    scale: 0.78,
+                    rotation: -8,
                   },
                   {
                     autoAlpha: 1,
-                    scale: 1,
+                    x: 0,
                     y: 0,
-                    rotation: index % 2 === 0 ? 5 : -5,
+                    scale: 1,
+                    rotation: index % 2 === 0 ? 3 : -3,
                     duration: 1,
                     ease: 'power2.out',
                   },
-                  nextAt,
+                  at + 0.08,
                 );
             }
           }
         }
 
-        if (orbit) {
+        if (progress) {
           timeline.to(
-            orbit,
+            progress,
             {
-              rotation: 125,
-              scale: 1.08,
+              scaleX: 1,
               duration: totalDuration,
               ease: 'none',
             },
@@ -220,12 +223,25 @@ export default function FblMotionExperience({ products }: Props) {
           );
         }
 
-        if (halo) {
+        if (orbit) {
           timeline.to(
-            halo,
+            orbit,
             {
-              rotation: -65,
-              scale: 1.12,
+              rotation: 105,
+              duration: totalDuration,
+              ease: 'none',
+            },
+            0,
+          );
+        }
+
+        if (glow) {
+          timeline.to(
+            glow,
+            {
+              scale: 1.16,
+              xPercent: 5,
+              yPercent: -7,
               duration: totalDuration,
               ease: 'none',
             },
@@ -237,21 +253,8 @@ export default function FblMotionExperience({ products }: Props) {
           timeline.to(
             light,
             {
-              yPercent: -18,
-              xPercent: 8,
-              scale: 1.14,
-              duration: totalDuration,
-              ease: 'none',
-            },
-            0,
-          );
-        }
-
-        if (progress) {
-          timeline.to(
-            progress,
-            {
-              scaleX: 1,
+              xPercent: -9,
+              yPercent: 13,
               duration: totalDuration,
               ease: 'none',
             },
@@ -271,82 +274,116 @@ export default function FblMotionExperience({ products }: Props) {
       },
     );
 
-    return () => media.revert();
+    return () => motion.revert();
   }, []);
 
-  const selectedProducts = products.slice(0, 3);
+  // Keep seasonal Yalda packs out of the evergreen beauty showcase.
+  // This changes only the visual selection, not the product catalog.
+  const selectedProducts = products
+    .filter((product) => !/(?:یلدا|yalda)/iu.test(product.name))
+    .slice(0, 3);
 
   return (
     <section
       ref={sectionRef}
-      className="fbl-motion-experience fbl-motion-experience--v2"
-      aria-label="تجربه تعاملی فاطمه بیوتی لند"
+      className="fbl-motion-experience fbl-motion-experience--v3"
+      aria-label="تجربه سینمایی فاطمه بیوتی لند"
     >
       <div
-        className="fbl-motion-experience__track"
+        className="fbl-motion-v3__track"
         data-motion-track
       >
-        <div className="fbl-motion-experience__sticky">
-          {/* Visual product stage */}
+        <div className="fbl-motion-v3__canvas">
           <div
-            className="fbl-motion-experience__stage"
+            className="fbl-motion-v3__backdrop-word"
+            aria-hidden="true"
+          >
+            BEAUTY
+          </div>
+
+          <div
+            className="fbl-motion-v3__ambient"
+            data-motion-light
+            aria-hidden="true"
+          />
+
+          <div className="fbl-motion-v3__topbar">
+            <div className="fbl-motion-v3__brand-mark">
+              FBL
+            </div>
+
+            <div className="fbl-motion-v3__brand-copy">
+              <strong>فاطمه بیوتی لند</strong>
+              <span>FATEMEH BEAUTY LAND</span>
+            </div>
+
+            <div className="fbl-motion-v3__topbar-center">
+              THE BEAUTY EDITION
+            </div>
+
+            <div className="fbl-motion-v3__topbar-side">
+              <span>01</span>
+              <i />
+              <span>03</span>
+            </div>
+          </div>
+
+          {/* Full-bleed product stage */}
+          <div
+            className="fbl-motion-v3__stage"
             aria-label="ویترین محصولات منتخب"
           >
-            <div className="fbl-motion-experience__stage-mesh" />
             <div
-              className="fbl-motion-experience__stage-halo"
-              data-motion-halo
+              className="fbl-motion-v3__stage-glow"
+              data-motion-glow
             />
+
             <div
-              className="fbl-motion-experience__stage-orbit"
+              className="fbl-motion-v3__stage-orbit"
               data-motion-orbit
             />
 
-            <div
-              className="fbl-motion-experience__stage-light"
-              data-motion-light
-            />
+            <div className="fbl-motion-v3__stage-orbit-inner" />
 
-            <div className="fbl-motion-experience__stage-plinth" />
+            <div className="fbl-motion-v3__stage-floor" />
 
-            <div className="fbl-motion-experience__stage-topline">
-              <span>FBL</span>
-              <span>BEAUTY ATELIER</span>
-            </div>
-
-            <div
-              className="fbl-motion-experience__product-stack"
-              aria-live="off"
-            >
+            <div className="fbl-motion-v3__product-deck">
               {selectedProducts.length > 0 ? (
                 selectedProducts.map((product, index) => (
                   <figure
                     key={product.id}
-                    className="fbl-motion-experience__product"
+                    className="fbl-motion-v3__product"
                     data-motion-product
                   >
-                    <span className="fbl-motion-experience__product-number">
-                      0{index + 1}
-                    </span>
-
-                    <div className="fbl-motion-experience__product-image">
-                      <SafeImage
+                    <div className="fbl-motion-v3__product-image">
+                      <Image
                         src={product.image}
-                        alt={product.name}
-                        width={800}
-                        height={800}
-                        sizes="(max-width: 899px) 58vw, 35vw"
+                        alt=""
+                        width={1200}
+                        height={1200}
+                        sizes="(max-width: 899px) 72vw, 48vw"
+                        priority={index === 0}
+                        draggable={false}
                       />
                     </div>
 
-                    <figcaption className="fbl-motion-experience__product-caption">
-                      <span>{product.brand || 'FBL SELECTED'}</span>
-                      <strong>{product.name}</strong>
+                    <figcaption className="fbl-motion-v3__product-caption">
+                      <span>
+                        FBL CURATED · 0{index + 1}
+                      </span>
+
+                      <strong>
+                        {product.name}
+                      </strong>
+
+                      <small>
+                        {product.brand || 'BEAUTY & CARE'}
+                      </small>
                     </figcaption>
                   </figure>
                 ))
               ) : (
-                <div className="fbl-motion-experience__visual-fallback">
+                <div className="fbl-motion-v3__fallback">
                   <Sparkles size={42} strokeWidth={1} />
                   <strong>FBL</strong>
                   <span>BEAUTY & CARE</span>
@@ -354,49 +391,56 @@ export default function FblMotionExperience({ products }: Props) {
               )}
             </div>
 
-            <div className="fbl-motion-experience__stage-seal">
-              <span>CURATED</span>
-              <strong>BEAUTY</strong>
-              <i>✦</i>
-            </div>
-
-            <div className="fbl-motion-experience__stage-bottom">
-              <span>FATEMEH BEAUTY LAND</span>
+            <div className="fbl-motion-v3__stage-side-label">
+              <span>CURATED BEAUTY</span>
+              <i />
               <span>EST. 2026</span>
             </div>
 
-            <span className="fbl-motion-experience__star fbl-motion-experience__star--one">✦</span>
-            <span className="fbl-motion-experience__star fbl-motion-experience__star--two">✧</span>
-            <span className="fbl-motion-experience__star fbl-motion-experience__star--three">✦</span>
-            <span className="fbl-motion-experience__star fbl-motion-experience__star--four">✧</span>
+            <div className="fbl-motion-v3__stage-seal">
+              <span>THE</span>
+              <strong>BEAUTY</strong>
+              <i>✦</i>
+              <small>COLLECTION</small>
+            </div>
+
+            <span className="fbl-motion-v3__ornament fbl-motion-v3__ornament--one">
+              ✦
+            </span>
+            <span className="fbl-motion-v3__ornament fbl-motion-v3__ornament--two">
+              ✧
+            </span>
+            <span className="fbl-motion-v3__ornament fbl-motion-v3__ornament--three">
+              ✦
+            </span>
           </div>
 
-          {/* Editorial story */}
-          <div className="fbl-motion-experience__copy">
-            <div className="fbl-motion-experience__copy-top">
-              <span className="fbl-motion-experience__eyebrow">
+          {/* Editorial copy */}
+          <div className="fbl-motion-v3__copy">
+            <div className="fbl-motion-v3__copy-heading">
+              <span className="fbl-motion-v3__eyebrow">
                 <i />
-                FBL / MOTION EXPERIENCE
+                A WORLD OF BEAUTY
               </span>
 
-              <span className="fbl-motion-experience__edition">
-                THE BEAUTY EDITION · 01
+              <span className="fbl-motion-v3__edition">
+                VOL. 01 — 2026
               </span>
             </div>
 
-            <div className="fbl-motion-experience__scenes">
+            <div className="fbl-motion-v3__scenes">
               {stories.map((story) => (
                 <article
                   key={story.number}
-                  className="fbl-motion-experience__scene"
+                  className="fbl-motion-v3__scene"
                   data-motion-scene
                 >
-                  <span className="fbl-motion-experience__scene-number">
+                  <span className="fbl-motion-v3__scene-number">
                     {story.number}
                     <i> / 03</i>
                   </span>
 
-                  <span className="fbl-motion-experience__scene-eyebrow">
+                  <span className="fbl-motion-v3__scene-eyebrow">
                     {story.eyebrow}
                   </span>
 
@@ -407,35 +451,47 @@ export default function FblMotionExperience({ products }: Props) {
               ))}
             </div>
 
-            <div className="fbl-motion-experience__progress">
-              <div className="fbl-motion-experience__progress-track">
+            <div className="fbl-motion-v3__progress">
+              <div className="fbl-motion-v3__progress-track">
                 <span data-motion-progress />
               </div>
 
-              <div className="fbl-motion-experience__progress-labels">
+              <div className="fbl-motion-v3__progress-labels">
                 <span>DISCOVER</span>
                 <span>EXPLORE</span>
                 <span>CHOOSE</span>
               </div>
             </div>
 
-            <div className="fbl-motion-experience__footer">
+            <div className="fbl-motion-v3__footer">
               <Link
                 href="/products"
-                className="fbl-motion-experience__cta"
+                className="fbl-motion-v3__cta"
               >
-                <span>کشف دنیای محصولات</span>
+                <span>ورود به دنیای محصولات</span>
+
                 <i>
-                  <ArrowLeft size={17} aria-hidden="true" />
+                  <ArrowLeft size={18} aria-hidden="true" />
                 </i>
               </Link>
 
-              <span className="fbl-motion-experience__scroll-hint">
-                SCROLL TO EXPLORE
+              <span className="fbl-motion-v3__scroll-hint">
+                SCROLL TO DISCOVER
                 <ChevronDown size={16} aria-hidden="true" />
               </span>
             </div>
           </div>
+
+          <div className="fbl-motion-v3__bottomline">
+            <span>FATEMEH BEAUTY LAND</span>
+            <span>BEAUTY · CARE · CONFIDENCE</span>
+            <span>01 — 03</span>
+          </div>
+
+          <div
+            className="fbl-motion-v3__edge-glow"
+            aria-hidden="true"
+          />
         </div>
       </div>
     </section>
