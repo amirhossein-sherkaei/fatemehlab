@@ -1434,3 +1434,602 @@ body.fbl-yalda-night-1405 .fbl-motion-v3__eyebrow {
     min-height: 600px;
   }
 }
+
+/* ==========================================================
+   FBL CINEMATIC V4 - IMAGE ART DIRECTION
+   Product composition, cinematic lighting and responsive fit
+   ========================================================== */
+
+.fbl-motion-experience--v3 {
+  --mv4-gold: #d7b77d;
+  --mv4-gold-soft: rgba(215, 183, 125, .22);
+  --mv4-light: rgba(249, 235, 213, .78);
+  --mv4-shadow: rgba(0, 0, 0, .34);
+  isolation: isolate;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__canvas {
+  background:
+    radial-gradient(ellipse at 21% 36%, rgba(211, 171, 116, .17), transparent 39%),
+    radial-gradient(ellipse at 77% 79%, rgba(160, 94, 112, .11), transparent 45%),
+    linear-gradient(124deg, var(--mv3-canvas) 0%, var(--mv3-canvas-soft) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .09),
+    inset 0 0 125px rgba(0, 0, 0, .10);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__canvas {
+  background:
+    radial-gradient(ellipse at 25% 35%, rgba(222, 184, 116, .19), transparent 40%),
+    radial-gradient(ellipse at 78% 79%, rgba(44, 104, 79, .25), transparent 48%),
+    linear-gradient(122deg, #09271f 0%, #123d31 48%, #09271f 100%);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__canvas::after {
+  opacity: .85;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, .018) 0 1px,
+      transparent 1px 4px
+    );
+  box-shadow:
+    inset 0 0 135px rgba(0, 0, 0, .25),
+    inset 0 1px rgba(255, 255, 255, .12);
+}
+
+/* The product stage becomes a real, measured display area. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage {
+  width: 57%;
+  top: 7%;
+  bottom: 6%;
+  left: 0;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage::before {
+  inset: 2% 2% 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      rgba(248, 226, 190, .30) 0%,
+      rgba(216, 182, 135, .12) 36%,
+      transparent 72%
+    );
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__stage::before {
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      rgba(250, 222, 171, .29) 0%,
+      rgba(205, 164, 101, .12) 39%,
+      transparent 73%
+    );
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 4% 5% 8%;
+  pointer-events: none;
+  border-radius: 48%;
+  background:
+    linear-gradient(
+      116deg,
+      transparent 0 34%,
+      rgba(255, 255, 255, .065) 46%,
+      transparent 58%
+    );
+  opacity: .58;
+  mix-blend-mode: screen;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage-glow {
+  width: 76%;
+  top: 7%;
+  left: 12%;
+  opacity: .88;
+  filter: blur(20px);
+  animation: fbl-v4-glow 10s ease-in-out infinite alternate;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage-orbit {
+  width: 80%;
+  top: 9%;
+  left: 10%;
+  border-color: rgba(215, 183, 125, .48);
+  box-shadow:
+    0 0 0 17px rgba(255, 255, 255, .035),
+    0 0 0 39px rgba(215, 183, 125, .035),
+    inset 0 0 45px rgba(255, 255, 255, .09);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage-orbit-inner {
+  width: 63%;
+  top: 17%;
+  left: 18.5%;
+  opacity: .65;
+  border-color: rgba(226, 198, 150, .36);
+  animation: fbl-v4-orbit 55s linear infinite;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage-floor {
+  height: 15%;
+  bottom: 8%;
+  left: 10%;
+  right: 10%;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(247, 232, 209, .92),
+      rgba(202, 169, 132, .74) 58%,
+      rgba(111, 77, 65, .56)
+    );
+  border-color: rgba(255, 255, 255, .65);
+  box-shadow:
+    0 28px 48px rgba(0, 0, 0, .25),
+    0 0 45px rgba(215, 183, 125, .12),
+    inset 0 8px 16px rgba(255, 255, 255, .56);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__stage-floor {
+  background:
+    linear-gradient(
+      180deg,
+      #e7d5ad,
+      #b99761 58%,
+      #705638
+    );
+  box-shadow:
+    0 28px 48px rgba(0, 0, 0, .43),
+    0 0 42px rgba(217, 183, 120, .16),
+    inset 0 8px 16px rgba(255, 255, 255, .40);
+}
+
+/* Main correction:
+   the image and its caption now occupy separate grid rows. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product {
+  width: min(43vw, 540px);
+  height: 82%;
+  top: 48%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 66px;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-image {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  box-sizing: border-box;
+  padding: clamp(12px, 1.8vw, 24px) clamp(12px, 2.4vw, 32px) 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      rgba(237, 220, 195, .13),
+      transparent 69%
+    );
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-image::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 7% 12% 3%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(249, 239, 222, .98) 0%,
+      rgba(224, 201, 168, .66) 35%,
+      rgba(185, 143, 96, .18) 58%,
+      transparent 76%
+    );
+  filter: blur(15px);
+  opacity: .72;
+  animation: fbl-v4-product-light 8s ease-in-out infinite alternate;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: 2%;
+  object-fit: contain;
+  object-position: center center;
+  mix-blend-mode: multiply;
+  transform: translate3d(0, -1.2%, 0) scale(.93);
+  filter:
+    drop-shadow(0 26px 28px rgba(0, 0, 0, .24))
+    drop-shadow(0 7px 12px rgba(0, 0, 0, .17));
+  transition: filter .65s ease;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__product-image img {
+  filter:
+    drop-shadow(0 30px 34px rgba(0, 0, 0, .42))
+    drop-shadow(0 8px 13px rgba(0, 0, 0, .24));
+}
+
+/* Caption is no longer absolutely positioned over the product. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption {
+  position: relative;
+  inset: auto;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  align-self: stretch;
+  min-height: 66px;
+  max-height: 66px;
+  margin: 0 7%;
+  padding: 8px 12px 7px;
+  border-top: 1px solid rgba(215, 183, 125, .54);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, .025),
+    rgba(255, 255, 255, .075)
+  );
+  backdrop-filter: blur(7px);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption span {
+  font-size: 7px;
+  letter-spacing: .22em;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption strong {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption small {
+  font-size: 8px;
+}
+
+/* Small editorial details around the display. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage-side-label {
+  left: 12px;
+  opacity: .82;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__stage-seal {
+  width: 78px;
+  height: 78px;
+  right: 4%;
+  bottom: 17%;
+  border-color: rgba(215, 183, 125, .78);
+  background: rgba(255, 250, 241, .74);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, .17),
+    0 0 30px rgba(215, 183, 125, .15),
+    inset 0 0 0 5px rgba(255, 255, 255, .30);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__stage-seal {
+  color: #f0dfb8;
+  background: rgba(10, 43, 34, .82);
+  border-color: rgba(224, 194, 139, .72);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__ornament {
+  opacity: .72;
+  text-shadow: 0 0 24px rgba(223, 188, 130, .34);
+}
+
+/* Editorial copy and controls. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy {
+  width: min(39%, 590px);
+  right: clamp(40px, 6.2vw, 100px);
+  top: 14%;
+  bottom: 12%;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__eyebrow {
+  border-color: rgba(215, 183, 125, .36);
+  background: rgba(255, 255, 255, .055);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .10);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+  max-width: 590px;
+  font-size: clamp(36px, 3.9vw, 58px);
+  line-height: 1.67;
+  letter-spacing: -.055em;
+  text-shadow: 0 5px 28px rgba(0, 0, 0, .07);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+  max-width: 510px;
+  font-size: clamp(13px, 1.08vw, 15px);
+  line-height: 2.45;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__progress-track {
+  height: 2px;
+  background: rgba(215, 183, 125, .24);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__progress-track span {
+  box-shadow: 0 0 18px rgba(215, 183, 125, .34);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta {
+  min-height: 59px;
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow:
+    0 17px 38px rgba(0, 0, 0, .19),
+    inset 0 1px rgba(255, 255, 255, .34);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta:hover {
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, .25),
+    inset 0 1px rgba(255, 255, 255, .34);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__bottomline {
+  opacity: .78;
+  letter-spacing: .20em;
+}
+
+/* Soft, slow studio-light movement. */
+
+@keyframes fbl-v4-glow {
+  from {
+    opacity: .64;
+    filter: blur(17px);
+  }
+  to {
+    opacity: .96;
+    filter: blur(25px);
+  }
+}
+
+@keyframes fbl-v4-product-light {
+  from {
+    opacity: .58;
+    filter: blur(13px);
+  }
+  to {
+    opacity: .82;
+    filter: blur(19px);
+  }
+}
+
+@keyframes fbl-v4-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Tablet and mobile: independent art direction. */
+
+@media (max-width: 1120px) and (min-width: 900px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage {
+    width: 57%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product {
+    width: min(42vw, 460px);
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy {
+    width: 40%;
+    right: 4%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    font-size: clamp(34px, 4vw, 47px);
+  }
+}
+
+@media (max-width: 899px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage {
+    width: 100%;
+    height: 45%;
+    top: 5%;
+    bottom: auto;
+    left: 0;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-glow {
+    width: 62%;
+    top: 8%;
+    left: 19%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-orbit {
+    width: 59%;
+    top: 7%;
+    left: 20.5%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-orbit-inner {
+    width: 45%;
+    top: 14%;
+    left: 27.5%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product {
+    width: min(68vw, 380px);
+    height: 84%;
+    top: 48%;
+    grid-template-rows: minmax(0, 1fr) 48px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-image {
+    padding: 8px 13px 0;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-image::before {
+    inset: 8% 12% 3%;
+    filter: blur(11px);
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-image img {
+    padding: 1%;
+    transform: translate3d(0, -1%, 0) scale(.95);
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-caption {
+    min-height: 48px;
+    max-height: 48px;
+    margin: 0 4%;
+    padding: 5px 4px;
+    gap: 1px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-caption span {
+    font-size: 6px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-caption strong {
+    font-size: 9px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-caption small {
+    font-size: 6px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-seal {
+    width: 53px;
+    height: 53px;
+    top: 11%;
+    right: 8%;
+    bottom: auto;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-seal span,
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-seal small {
+    font-size: 5px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-seal strong {
+    font-size: 7px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-seal i {
+    font-size: 9px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy {
+    width: auto;
+    height: 44%;
+    inset: 50% 6% 5%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    font-size: clamp(25px, 6.5vw, 35px);
+    line-height: 1.62;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+    font-size: 10px;
+    line-height: 2.12;
+  }
+}
+
+@media (max-width: 480px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage {
+    height: 44%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product {
+    width: min(70vw, 320px);
+    height: 84%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-seal {
+    width: 47px;
+    height: 47px;
+    top: 10%;
+    right: 6%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy {
+    height: 46%;
+    inset: 49% 5% 5%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    font-size: clamp(23px, 7vw, 30px);
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+    font-size: 9px;
+  }
+}
+
+/* Keep compact-height and reduced-motion layouts readable. */
+
+@media (max-height: 700px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__product {
+    width: min(100%, 250px);
+    height: 320px;
+    grid-template-rows: minmax(0, 1fr) 58px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-caption {
+    min-height: 58px;
+    max-height: 58px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 899px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__product {
+    width: min(100%, 210px);
+    height: 235px;
+    grid-template-rows: minmax(0, 1fr) 46px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-caption {
+    min-height: 46px;
+    max-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-glow,
+  .fbl-motion-experience--v3 .fbl-motion-v3__product-image::before,
+  .fbl-motion-experience--v3 .fbl-motion-v3__stage-orbit-inner {
+    animation: none !important;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__product {
+    width: min(100%, 250px);
+    height: 320px;
+    grid-template-rows: minmax(0, 1fr) 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 899px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__product {
+    width: min(100%, 210px);
+    height: 225px;
+    grid-template-rows: minmax(0, 1fr) 46px;
+  }
+}
+
+/* End FBL CINEMATIC V4 */
