@@ -4395,3 +4395,408 @@ body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__edge-glow {
 }
 
 /* End FBL BEAUTY MAISON - DUAL THEME FLORAL SYSTEM */
+
+
+/* ==========================================================
+   FBL BEAUTY COPY V7
+   Premium Persian typography and practical editorial content
+   ========================================================== */
+
+.fbl-motion-experience--v3 {
+  --fbl-copy-pink: #a95675;
+  --fbl-copy-pink-deep: #8d425f;
+  --fbl-copy-pink-muted: #806873;
+  --fbl-copy-pink-line: rgba(169, 86, 117, .26);
+  --fbl-copy-forest: #102a23;
+  --fbl-copy-gold: #d3b985;
+  --fbl-copy-yalda-muted: rgba(238, 225, 199, .64);
+
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+/* The copy column: controlled width, rhythm and breathing room. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy {
+  width: min(35%, 550px);
+  right: clamp(42px, 6vw, 94px);
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__copy-heading {
+  min-height: 42px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--fbl-copy-pink-line);
+  align-items: center;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__eyebrow {
+  min-height: 31px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-size: 7px;
+  font-weight: 850;
+  letter-spacing: .16em;
+  line-height: 1.4;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__edition {
+  font-size: 7px;
+  letter-spacing: .15em;
+  opacity: .8;
+}
+
+/* Better hierarchy for each chapter. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene {
+  align-items: flex-start;
+  justify-content: center;
+  text-align: right;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-number {
+  display: inline-flex;
+  align-items: baseline;
+  direction: ltr;
+  gap: 8px;
+  margin-bottom: 24px;
+  font-size: 19px;
+  line-height: 1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: .13em;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .20em;
+  line-height: 1.8;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 1px;
+  background: currentColor;
+  opacity: .65;
+}
+
+/* Persian headlines: elegant, legible and carefully wrapped. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+  width: 100%;
+  max-width: 550px;
+  margin: 0;
+  padding: 0 0 15px;
+  font-family: inherit;
+  font-size: clamp(37px, 3.65vw, 54px);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: 1.78;
+  text-wrap: pretty;
+  word-break: normal;
+  overflow-wrap: normal;
+  font-feature-settings: "kern" 1;
+  text-shadow: none;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene h2::after {
+  content: "";
+  display: block;
+  width: 39px;
+  height: 2px;
+  margin-top: 15px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--fbl-copy-pink),
+    rgba(217, 160, 179, .38)
+  );
+  opacity: .85;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+  width: 100%;
+  max-width: 470px;
+  margin: 16px 0 0;
+  font-family: inherit;
+  font-size: clamp(13px, .99vw, 15px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 2.55;
+  text-wrap: pretty;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Product captions become useful, not merely decorative. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption {
+  gap: 4px;
+  padding-top: 10px;
+  padding-bottom: 9px;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption span {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .21em;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption strong {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -.015em;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__product-caption small {
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+/* Progress now reads as a three-step journey. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__progress-labels {
+  direction: rtl;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0;
+  line-height: 1.8;
+}
+
+/* Clearer action and useful scroll cue. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__footer {
+  align-items: center;
+  gap: 17px;
+  margin-top: 23px;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta {
+  min-height: 52px;
+  padding: 5px 8px 5px 17px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1.6;
+  transition:
+    transform .28s ease,
+    box-shadow .28s ease,
+    background .28s ease;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta i {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__cta:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint {
+  font-family: inherit;
+  direction: rtl;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.8;
+  white-space: normal;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint svg {
+  flex: 0 0 auto;
+}
+
+/* DEFAULT THEME: refined pink typography. */
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-number {
+  color: #b15e7e;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow {
+  color: #a65c79;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+  color: #4a2d3a;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene h2::after {
+  background: linear-gradient(
+    90deg,
+    #ae5e7d,
+    rgba(215, 153, 175, .38)
+  );
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+  color: #806d76;
+}
+
+.fbl-motion-experience--v3 .fbl-motion-v3__progress-labels {
+  color: rgba(112, 76, 91, .62);
+}
+
+/* YALDA THEME: preserve all green and gold identity. */
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__copy-heading {
+  border-color: rgba(221, 196, 151, .20);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__eyebrow {
+  color: #e4d1aa;
+  border-color: rgba(220, 192, 143, .30);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__edition {
+  color: rgba(238, 225, 199, .48);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene-number,
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow {
+  color: #d9bd8c;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+  color: #f3ead9;
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene h2::after {
+  background: linear-gradient(
+    90deg,
+    #d9bd8c,
+    rgba(217, 189, 140, .22)
+  );
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+  color: rgba(238, 225, 199, .68);
+}
+
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__progress-labels,
+body.fbl-yalda-night-1405 .fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint {
+  color: rgba(238, 225, 199, .57);
+}
+
+/* Responsive Persian text rhythm. */
+
+@media (max-width: 1120px) and (min-width: 900px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy {
+    width: 37%;
+    right: 3.5%;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    font-size: clamp(33px, 3.8vw, 46px);
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+    font-size: 13px;
+    line-height: 2.4;
+  }
+}
+
+@media (max-width: 899px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__copy-heading {
+    padding-bottom: 7px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene-number {
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow {
+    gap: 6px;
+    font-size: 7px;
+    margin-bottom: 7px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene-eyebrow::before {
+    flex-basis: 13px;
+    width: 13px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    max-width: 100%;
+    padding-bottom: 5px;
+    font-size: clamp(25px, 6.5vw, 35px);
+    line-height: 1.72;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2::after {
+    width: 26px;
+    height: 1.5px;
+    margin-top: 8px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+    max-width: 100%;
+    margin-top: 6px;
+    font-size: 10px;
+    line-height: 2.2;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__progress-labels {
+    font-size: 7px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint {
+    font-size: 7px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__cta {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene h2 {
+    font-size: clamp(23px, 6.9vw, 30px);
+    line-height: 1.72;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scene p {
+    font-size: 9px;
+    line-height: 2.15;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__progress-labels {
+    font-size: 6px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__footer {
+    gap: 7px;
+  }
+
+  .fbl-motion-experience--v3 .fbl-motion-v3__scroll-hint {
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-motion-experience--v3 .fbl-motion-v3__cta,
+  .fbl-motion-experience--v3 .fbl-motion-v3__cta:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* End FBL BEAUTY COPY V7 */

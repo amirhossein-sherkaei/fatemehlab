@@ -26,24 +26,24 @@ type Props = {
 const stories = [
   {
     number: '01',
-    eyebrow: 'THE ART OF BEAUTY',
-    title: 'زیبایی، از جزئیاتی آغاز می‌شود که دیده می‌شوند.',
+    eyebrow: 'THE BEAUTY RITUAL',
+    title: 'زیبایی، از انتخابی آگاهانه آغاز می‌شود.',
     description:
-      'دنیای مراقبت و زیبایی را با نگاهی تازه کشف کنید؛ جایی که هر انتخاب، شروع یک تجربه متفاوت است.',
+      'از مراقبت پوست و مو تا محصولات آرایشی، انتخاب‌هایی را کشف کنید که با نیاز و سبک زندگی شما هماهنگ‌اند.',
   },
   {
     number: '02',
-    eyebrow: 'A THOUGHTFUL SELECTION',
-    title: 'انتخابی که با شناخت، زیباتر می‌شود.',
+    eyebrow: 'DETAILS THAT MATTER',
+    title: 'جزئیات را ببینید؛ با اطمینان انتخاب کنید.',
     description:
-      'تصاویر، مشخصات و جزئیات محصولات را بررسی کنید و با آگاهی بیشتری سراغ گزینه مناسب خود بروید.',
+      'تصاویر، ویژگی‌ها و مشخصات هر محصول را بررسی کنید تا پیش از خرید، شناخت روشن‌تری از انتخابتان داشته باشید.',
   },
   {
     number: '03',
-    eyebrow: 'YOUR BEAUTY MOMENT',
-    title: 'لحظه انتخاب شما، از اینجا آغاز می‌شود.',
+    eyebrow: 'MADE FOR YOUR ROUTINE',
+    title: 'روتین زیبایی شما، با انتخابی درست شکل می‌گیرد.',
     description:
-      'در میان محصولات فاطمه بیوتی لند جست‌وجو کنید و گزینه مورد علاقه‌تان را به سبک خودتان انتخاب کنید.',
+      'محصولات مورد علاقه‌تان را مرور کنید، گزینه‌ها را مقایسه کنید و با آرامش، انتخابتان را کامل کنید.',
   },
 ];
 
@@ -369,7 +369,7 @@ export default function FblMotionExperience({ products }: Props) {
 
                     <figcaption className="fbl-motion-v3__product-caption">
                       <span>
-                        FBL CURATED · 0{index + 1}
+                        BEAUTY SELECTION · 0{index + 1}
                       </span>
 
                       <strong>
@@ -420,7 +420,7 @@ export default function FblMotionExperience({ products }: Props) {
             <div className="fbl-motion-v3__copy-heading">
               <span className="fbl-motion-v3__eyebrow">
                 <i />
-                A WORLD OF BEAUTY
+                BEAUTY, WITH INTENTION
               </span>
 
               <span className="fbl-motion-v3__edition">
@@ -457,9 +457,9 @@ export default function FblMotionExperience({ products }: Props) {
               </div>
 
               <div className="fbl-motion-v3__progress-labels">
-                <span>DISCOVER</span>
-                <span>EXPLORE</span>
-                <span>CHOOSE</span>
+                <span>کشف</span>
+                <span>بررسی</span>
+                <span>انتخاب</span>
               </div>
             </div>
 
@@ -468,7 +468,7 @@ export default function FblMotionExperience({ products }: Props) {
                 href="/products"
                 className="fbl-motion-v3__cta"
               >
-                <span>ورود به دنیای محصولات</span>
+                <span>مشاهده و انتخاب محصولات</span>
 
                 <i>
                   <ArrowLeft size={18} aria-hidden="true" />
@@ -476,7 +476,7 @@ export default function FblMotionExperience({ products }: Props) {
               </Link>
 
               <span className="fbl-motion-v3__scroll-hint">
-                SCROLL TO DISCOVER
+                برای ادامه، اسکرول کنید
                 <ChevronDown size={16} aria-hidden="true" />
               </span>
             </div>
