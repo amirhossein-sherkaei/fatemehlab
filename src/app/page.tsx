@@ -20,6 +20,7 @@ import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
 import { BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from '@/components/icons/StoreIconArt';
 import Header from '@/components/storefront/Header';
 import HomeBannerCarousel from '@/components/storefront/HomeBannerCarousel';
+import FblMotionExperience from '@/components/storefront/FblMotionExperience';
 import homeBanners from '@/data/home-banners.json';
 import Footer from '@/components/storefront/Footer';
 import RecentlyViewed from '@/components/storefront/RecentlyViewed';
@@ -68,6 +69,19 @@ export default async function Home() {
   const dbProducts = await getCachedPublishedProducts();
   const newProducts = dbProducts.filter((product) => product.price > 0).slice(0, 8);
   const featuredProducts = dbProducts.filter((product) => product.isFeatured && product.price > 0).slice(0, 8);
+  const motionProducts = dbProducts
+    .filter((product) => product.price > 0 && product.stock > 0)
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      image: getPublicProductImage(product.mainImage),
+    }))
+    .filter(
+      (product): product is typeof product & { image: string } =>
+        typeof product.image === 'string' && product.image.length > 0
+    )
+    .slice(0, 3);
   const discountedProducts = dbProducts
     .filter((product) =>
       product.price > 0 &&
@@ -218,6 +232,8 @@ export default async function Home() {
           </div>
         </section>
         )}
+
+        <FblMotionExperience products={motionProducts} />
 
         <section className="container-custom px-4 pt-2 pb-6 sm:pt-4 sm:pb-8" aria-labelledby="fbl-home-yalda-title">
           <Link

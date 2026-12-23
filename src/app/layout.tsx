@@ -19,6 +19,7 @@ import "./homepage-atelier.css";
 import "./ux-polish.css";
 import "./yalda-night-1405.css";
 import "./storefront-beauty-polish.css";
+import "./fbl-motion-experience.css";
 
 const vazirmatn = Vazirmatn({
   subsets: ["arabic", "latin"],

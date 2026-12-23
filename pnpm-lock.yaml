@@ -215,6 +215,9 @@ importers:
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@upstash/redis@1.41.0)(postgres@4.1.0)
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
       jose:
         specifier: ^6.2.15
         version: 6.2.15
@@ -1621,6 +1624,9 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   htmlparser2@12.0.0:
     resolution: {integrity: sha512-Tz7u1i95/g2x2jz81+x0FBVhBhY5aRTvD3tXXdFaljuNdzDLJ8UGNRrTcj2cgQvAg3iW/h77Fz15nLW0L0CrZw==}
@@ -3166,6 +3172,8 @@ snapshots:
       resolve-pkg-maps: 1.0.0
 
   graceful-fs@4.2.11: {}
+
+  gsap@3.15.1: {}
 
   htmlparser2@12.0.0:
     dependencies:
