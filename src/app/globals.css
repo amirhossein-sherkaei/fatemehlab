@@ -36558,3 +36558,30 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fbl-product-detail-page--v32 .fbl33-purchase-actions .fbl-add-to-cart__submit { transition: none !important; }
 }
+
+
+/* FBL PRODUCT DETAIL: wider mobile information layout */
+@media (max-width: 767px) {
+  .fbl-product-detail-page--v32 .fbl33-container {
+    width: calc(100% - 12px) !important;
+  }
+
+  .fbl-product-detail-page--v32 .fbl33-hero {
+    padding: 5px;
+    border-radius: 18px;
+  }
+
+  .fbl-product-detail-page--v32 .fbl33-product-column {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 2px 4px;
+  }
+}
+
+@media (max-width: 390px) {
+  .fbl-product-detail-page--v32 .fbl33-container {
+    width: calc(100% - 10px) !important;
+  }
+}
+
+/* END FBL PRODUCT DETAIL MOBILE WIDTH */
