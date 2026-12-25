@@ -11,6 +11,7 @@ import FloatingSupportButton from "@/components/storefront/FloatingSupportButton
 import PromoBarWrapper from "@/components/storefront/PromoBarWrapper";
 import HideOnRoutes from "@/components/shared/HideOnRoutes";
 import WebVitals from "@/components/shared/WebVitals";
+import VercelTelemetry from "@/components/shared/VercelTelemetry";
 import RouteProgress from "@/components/shared/RouteProgress";
 import ScrollToTop from "@/components/shared/ScrollToTop";
 import "./globals.css";
@@ -140,6 +141,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Toaster position="top-center" richColors theme="light" closeButton />
         <AuroraBackground />
         <WebVitals />
+        <VercelTelemetry />
         <CartDrawer />
         <QuickViewModal />
         <FloatingSupportButton />
