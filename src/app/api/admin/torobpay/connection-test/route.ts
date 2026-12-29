@@ -9,7 +9,6 @@ import {
   TorobPayError,
 } from "@/lib/torobpay";
 
-export const runtime = "nodejs";
 
 const TEST_AMOUNT_RIAL = 200_000; // 20,000 Toman; read-only eligibility test.
 
