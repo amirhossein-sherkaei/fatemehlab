@@ -18,6 +18,7 @@ const orderSchema = z.object({
     lastName: z.string().trim().min(1).max(100),
     phone: z.string().regex(/^09\d{9}$/, 'شماره موبایل معتبر نیست'),
     address: z.string().trim().min(10).max(500),
+    province: z.string().trim().min(2).max(100),
     city: z.string().trim().min(2).max(100),
     postalCode: z.string().regex(/^\d{10}$/, 'کد پستی باید ۱۰ رقم باشد'),
     notes: z.string().max(1000).optional().nullable(),
@@ -48,6 +49,7 @@ function buildRequestFingerprint(input: {
       lastName: input.customer.lastName.trim(),
       phone: input.customer.phone,
       address: input.customer.address.trim(),
+      province: input.customer.province.trim(),
       city: input.customer.city.trim(),
       postalCode: input.customer.postalCode,
       notes: input.customer.notes?.trim() || null,
@@ -115,6 +117,7 @@ async function inspectIdempotentOrder(
       && customerFields.lastName === request.customer.lastName
       && customerFields.phone === request.customer.phone
       && customerFields.address === request.customer.address
+      && (customerFields.province || '') === request.customer.province
       && customerFields.city === request.customer.city
       && customerFields.postalCode === request.customer.postalCode
       && (customerFields.notes || null) === (request.customer.notes?.trim() || null)
@@ -457,6 +460,7 @@ export async function POST(req: Request) {
         lastName: customer.lastName,
         phone: customer.phone,
         address: customer.address,
+        province: customer.province,
         city: customer.city,
         postalCode: customer.postalCode,
         notes: customer.notes?.trim() || null,

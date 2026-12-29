@@ -50,14 +50,15 @@ export default function CheckoutPage() {
   const [couponError, setCouponError] = useState('');
   const [loyaltyPoints, setLoyaltyPoints] = useState(0);
   const [usePoints, setUsePoints] = useState(false);
-  const [paymentProvider, setPaymentProvider] = useState<'zibal' | 'digipay'>('zibal');
+  const [paymentProvider, setPaymentProvider] = useState<'zibal' | 'digipay' | 'torobpay'>('zibal');
   const [digipayAvailability, setDigipayAvailability] = useState<'loading' | 'available' | 'unavailable'>('loading');
+  const [torobPayAvailability, setTorobPayAvailability] = useState<'loading' | 'available' | 'unavailable'>('loading');
   const [pointsToUse, setPointsToUse] = useState(0);
   const [feeSettings, setFeeSettings] = useState(DEFAULT_CHECKOUT_FEE_SETTINGS);
   const [feeSettingsStatus, setFeeSettingsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const [formData, setFormData] = useState({
-    firstName: '', lastName: '', phone: '', address: '', city: '', postalCode: '', notes: '',
+    firstName: '', lastName: '', phone: '', address: '', province: '', city: '', postalCode: '', notes: '',
   });
 
   const couponDiscountAmount = appliedCoupon?.discount ?? 0;
@@ -107,6 +108,39 @@ export default function CheckoutPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!Number.isSafeInteger(pricing.totalAmount) || pricing.totalAmount <= 0) {
+      setTorobPayAvailability('unavailable');
+      setPaymentProvider((current) => current === 'torobpay' ? 'zibal' : current);
+      return () => { active = false; };
+    }
+
+    setTorobPayAvailability('loading');
+    const query = new URLSearchParams({ amount: String(pricing.totalAmount) });
+    fetch(`/api/torobpay/payment/availability?${query.toString()}`, {
+      method: 'GET', cache: 'no-store', credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('TOROBPAY_AVAILABILITY_UNAVAILABLE');
+        const data = await response.json();
+        return data?.success === true && data?.available === true;
+      })
+      .then((available) => {
+        if (!active) return;
+        setTorobPayAvailability(available ? 'available' : 'unavailable');
+        if (!available) setPaymentProvider((current) => current === 'torobpay' ? 'zibal' : current);
+      })
+      .catch(() => {
+        if (!active) return;
+        setTorobPayAvailability('unavailable');
+        setPaymentProvider((current) => current === 'torobpay' ? 'zibal' : current);
+      });
+
+    return () => { active = false; };
+  }, [pricing.totalAmount]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -224,6 +258,7 @@ export default function CheckoutPage() {
           lastName: addr.lastName,
           phone: addr.phone,
           address: addr.address,
+          province: addr.province || '',
           city: addr.city,
           postalCode: addr.postalCode,
           notes: '',
@@ -281,7 +316,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
     setLoading(true);
     setIsSubmitting(true);
-    const toastId = toast.loading(paymentProvider === 'digipay' ? 'در حال ثبت سفارش و اتصال به دیجی‌پی...' : 'در حال ثبت سفارش و اتصال به درگاه بانکی...');
+    const toastId = toast.loading(paymentProvider === 'digipay' ? 'در حال ثبت سفارش و اتصال به دیجی‌پی...' : paymentProvider === 'torobpay' ? 'در حال ثبت سفارش و اتصال به ترب‌پی...' : 'در حال ثبت سفارش و اتصال به درگاه بانکی...');
     let createdOrderId: string | null = null;
     const idempotencyStorageKey = 'fatemehlab:checkout-order-attempt';
     let idempotencyKey = '';
@@ -342,7 +377,9 @@ const handleSubmit = async (e: React.FormEvent) => {
 
       const paymentRequestPath = paymentProvider === 'digipay'
         ? '/api/digipay/payment/request'
-        : '/api/payment/request';
+        : paymentProvider === 'torobpay'
+          ? '/api/torobpay/payment/request'
+          : '/api/payment/request';
       const payRes = await fetch(paymentRequestPath, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -371,8 +408,13 @@ const handleSubmit = async (e: React.FormEvent) => {
         && paymentDestination.pathname.startsWith('/web-pay/')
         && !paymentDestination.username
         && !paymentDestination.password;
+      const isTrustedTorobPay = paymentProvider === 'torobpay'
+        && paymentDestination.protocol === 'https:'
+        && paymentDestination.origin === 'https://cpg.torobpay.com'
+        && !paymentDestination.username
+        && !paymentDestination.password;
       const isOwnSuccessPage = paymentDestination.origin === window.location.origin && paymentDestination.pathname === '/order/success';
-      if (!isTrustedZibal && !isTrustedDigipay && !isOwnSuccessPage) {
+      if (!isTrustedZibal && !isTrustedDigipay && !isTrustedTorobPay && !isOwnSuccessPage) {
         throw new Error('نشانی مقصد پرداخت معتبر نیست. سفارش شما در حساب کاربری باقی مانده است.');
       }
       toast.success('در حال انتقال به مقصد امن پرداخت...', { id: toastId });
@@ -405,10 +447,12 @@ const handleSubmit = async (e: React.FormEvent) => {
   );
   if (items.length === 0 && !isSubmitting) return null;
 
-  const paymentActionLabel = paymentProvider === 'digipay' ? 'ادامه به دیجی‌پی' : 'ادامه به درگاه زیبال';
+  const paymentActionLabel = paymentProvider === 'digipay' ? 'ادامه به دیجی‌پی' : paymentProvider === 'torobpay' ? 'ادامه به ترب‌پی' : 'ادامه به درگاه زیبال';
   const paymentActionHint = paymentProvider === 'digipay'
     ? 'پس از ثبت سفارش، ادامهٔ فرایند و بررسی شرایط اعتبار در دیجی‌پی انجام می‌شود.'
-    : 'پس از ثبت سفارش، به درگاه بانکی امن زیبال منتقل می‌شوید.';
+    : paymentProvider === 'torobpay'
+      ? 'پس از ثبت سفارش، شرایط خرید اعتباری در ترب‌پی بررسی می‌شود.'
+      : 'پس از ثبت سفارش، به درگاه بانکی امن زیبال منتقل می‌شوید.';
 
   return (
     <div className="fbl-checkout min-h-screen bg-[#fafafc] flex flex-col">
@@ -493,6 +537,31 @@ const handleSubmit = async (e: React.FormEvent) => {
                     if (digipayAvailability === 'available') setPaymentProvider('digipay');
                   }}
                 />
+
+                <label className={`fbl-checkout-payment__option ${paymentProvider === 'torobpay' ? 'is-selected' : ''} ${torobPayAvailability !== 'available' ? 'opacity-60' : ''}`}>
+                  <input
+                    form="checkout-form"
+                    type="radio"
+                    name="paymentProvider"
+                    value="torobpay"
+                    checked={paymentProvider === 'torobpay'}
+                    disabled={torobPayAvailability !== 'available'}
+                    onChange={() => {
+                      if (torobPayAvailability === 'available') setPaymentProvider('torobpay');
+                    }}
+                  />
+                  <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--zibal">
+                    <CreditCard size={22} aria-hidden="true" />
+                  </span>
+                  <span className="fbl-checkout-payment__option-copy">
+                    <span className="fbl-checkout-payment__option-title">پرداخت اعتباری <small>ترب‌پی</small></span>
+                    <span className="fbl-checkout-payment__option-description">خرید اعتباری با بررسی صلاحیت مبلغ سفارش.</span>
+                    <span className="fbl-checkout-payment__option-meta">
+                      {torobPayAvailability === 'loading' ? 'در حال بررسی امکان خرید اعتباری…' : torobPayAvailability === 'available' ? 'انتقال امن به ترب‌پی' : 'در حال حاضر برای این مبلغ در دسترس نیست'}
+                    </span>
+                  </span>
+                  <span className="fbl-checkout-payment__selected" aria-hidden="true"><Check size={15} /></span>
+                </label>
               </fieldset>
 
               <p id="checkout-payment-help" className="fbl-checkout-payment__footnote">
@@ -567,6 +636,11 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </div>
 
                   <div className="space-y-2">
+                    <label className="text-sm font-bold text-[#28242b]">استان *</label>
+                    <input type="text" name="province" value={formData.province} onChange={handleChange} required maxLength={100} className="w-full px-4 py-3 bg-[#f8f7fa] border border-[#e9e5eb] rounded-xl focus:bg-white focus:border-[#c61d70] focus:ring-2 focus:ring-[#c61d70]/20 outline-none text-base" />
+                  </div>
+
+                  <div className="space-y-2">
                     <label className="text-sm font-bold text-[#28242b]">شهر *</label>
                     <input type="text" name="city" value={formData.city} onChange={handleChange} required className="w-full px-4 py-3 bg-[#f8f7fa] border border-[#e9e5eb] rounded-xl focus:bg-white focus:border-[#c61d70] focus:ring-2 focus:ring-[#c61d70]/20 outline-none text-base" />
                   </div>
@@ -592,7 +666,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               <h3 className="text-lg font-black text-[#28242b] mb-4 pb-4 border-b border-[#e9e5eb]">خلاصه سفارش</h3>
               <div className="fbl-checkout-summary__payment">
                 <span>روش انتخابی</span>
-                <strong>{paymentProvider === 'digipay' ? 'پرداخت اعتباری دیجی‌پی' : 'پرداخت بانکی زیبال'}</strong>
+                <strong>{paymentProvider === 'digipay' ? 'پرداخت اعتباری دیجی‌پی' : paymentProvider === 'torobpay' ? 'پرداخت اعتباری ترب‌پی' : 'پرداخت بانکی زیبال'}</strong>
               </div>
 
               <div className="fbl-checkout-summary__items space-y-3 mb-6">
