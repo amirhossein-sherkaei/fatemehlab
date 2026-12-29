@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { Save, Loader2, Store, ShieldCheck, CreditCard, Info, Sparkles, Trash2, Truck, PlugZap, CheckCircle2, XCircle } from 'lucide-react';
 import PersianDatePicker from '@/components/shared/PersianDatePicker';
+import TorobPayLogo from '@/components/storefront/TorobPayLogo';
 
 /** Accepts Persian/Arabic digits in text inputs and normalizes them for the API. */
 function normalizeNumericSettingInput(value: string, allowDecimal = false): string {
@@ -269,8 +270,7 @@ export default function SettingsPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-sm font-black text-[#342633]">
-              <PlugZap size={18} className="text-[#80634e]" />
-              اتصال به ترب‌پی (CPG)
+              <TorobPayLogo width={68} height={38} /> اتصال به ترب‌پی (CPG)
             </h2>
             <p className="mt-2 text-xs leading-6 text-[#716a63]">
               این آزمایش ورود امن به API ترب‌پی و استعلام واجدشرایط‌بودن مبلغ نمونهٔ ۲۰٬۰۰۰ تومان را بررسی می‌کند.
@@ -278,7 +278,7 @@ export default function SettingsPage() {
             </p>
             <p className="mt-2 text-[10px] leading-5 text-[#918a95]">
               متغیرهای TOROBPAY_CLIENT_ID، TOROBPAY_CLIENT_SECRET، TOROBPAY_USERNAME،
-              TOROBPAY_PASSWORD و TOROBPAY_BASE_URL باید در Environment محیط Preview در Vercel تنظیم باشند.
+              TOROBPAY_PASSWORD و TOROBPAY_BASE_URL باید در Environment همان محیط در Vercel تنظیم باشند.
               مقادیر محرمانه را در پنل فروشگاه یا کد سایت وارد نکن.
             </p>
           </div>

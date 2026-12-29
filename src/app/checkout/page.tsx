@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import Footer from '@/components/storefront/Footer';
 import DigipayCreditBanner from '@/components/storefront/DigipayCreditBanner';
+import TorobPayLogo from '@/components/storefront/TorobPayLogo';
 import { calculateCheckoutPricing, DEFAULT_CHECKOUT_FEE_SETTINGS } from '@/lib/order-pricing';
 
 function CheckoutBrand() {
@@ -457,17 +458,29 @@ const handleSubmit = async (e: React.FormEvent) => {
   return (
     <div className="fbl-checkout min-h-screen bg-[#fafafc] flex flex-col">
       <CheckoutBrand />
-      <div className="fbl-checkout-digipay-notice container-custom" role="note" aria-label="اطلاع‌رسانی پرداخت اعتباری دیجی‌پی">
-        <span className="fbl-checkout-digipay-notice__mark">
-          <Image src="/images/partners/digipay-mark.svg" alt="نشان دیجی‌پی" width={43} height={43} sizes="43px" />
-        </span>
-        <span className="fbl-checkout-digipay-notice__copy">
-          <strong>امکان پرداخت اعتباری با دیجی‌پی</strong>
-          <small>وضعیت دسترسی برای این سفارش در بخش انتخاب روش پرداخت مشخص می‌شود.</small>
-        </span>
-        <Link href="#checkout-payment-method-title" className="fbl-checkout-digipay-notice__action">
-          مشاهده روش پرداخت <ArrowRight size={14} aria-hidden="true" />
-        </Link>
+      <div className="fbl-checkout-credit-notices">
+        <div className="fbl-checkout-digipay-notice" role="note" aria-label="اطلاع‌رسانی پرداخت اعتباری دیجی‌پی">
+          <span className="fbl-checkout-digipay-notice__mark">
+            <Image src="/images/partners/digipay-mark.svg" alt="نشان دیجی‌پی" width={43} height={43} sizes="43px" />
+          </span>
+          <span className="fbl-checkout-digipay-notice__copy">
+            <strong>امکان پرداخت اعتباری با دیجی‌پی</strong>
+            <small>وضعیت دسترسی برای این سفارش در بخش انتخاب روش پرداخت مشخص می‌شود.</small>
+          </span>
+          <Link href="#checkout-payment-method-title" className="fbl-checkout-digipay-notice__action">
+            مشاهده روش پرداخت <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="fbl-checkout-torobpay-notice" role="note" aria-label="اطلاع‌رسانی پرداخت اعتباری ترب‌پی">
+          <span className="fbl-checkout-torobpay-notice__mark"><TorobPayLogo width={54} height={38} /></span>
+          <span className="fbl-checkout-torobpay-notice__copy">
+            <strong>امکان پرداخت اعتباری با ترب‌پی</strong>
+            <small>واجد شرایط بودن سفارش برای این روش در بخش انتخاب درگاه بررسی می‌شود.</small>
+          </span>
+          <Link href="#checkout-payment-method-title" className="fbl-checkout-torobpay-notice__action">
+            مشاهده روش پرداخت <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
       <main className="fbl-checkout__main flex-1 container-custom py-6 md:py-10 pb-32 md:pb-10">
         <div className="mb-6 flex items-center justify-between gap-3">

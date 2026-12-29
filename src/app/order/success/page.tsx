@@ -18,7 +18,7 @@ const TRACKING_PATTERN = /^FL-[A-Z0-9-]{6,36}$/i;
 
 export default async function OrderSuccessPage({ searchParams }: { searchParams: Promise<{ id?: string; code?: string }> }) {
   const { id, code } = await searchParams;
-  let matchedOrder: { id: string; trackingCode: string; status: string; totalAmount: number } | undefined;
+  let matchedOrder: { id: string; trackingCode: string; status: string; totalAmount: number; province: string | null } | undefined;
 
   if (id && code && ORDER_ID_PATTERN.test(id) && TRACKING_PATTERN.test(code)) {
     const [order] = await db.select({
@@ -26,6 +26,7 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
       trackingCode: orders.trackingCode,
       status: orders.status,
       totalAmount: orders.totalAmount,
+      province: orders.province,
     }).from(orders)
       .where(and(eq(orders.id, id), eq(orders.trackingCode, code)))
       .limit(1);
@@ -72,7 +73,7 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
           {isPending && matchedOrder && (
             <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-right">
               <p className="mb-2 text-xs font-black text-amber-900">پیش‌فاکتور — رسید پرداخت نیست</p>
-              <p className="text-[11px] leading-6 text-amber-800">در صورت قطع اینترنت یا بسته‌شدن درگاه، ابتدا تراکنش قبلی از زیبال استعلام می‌شود. تا تعیین نتیجه، پرداخت جدیدی ساخته نخواهد شد.</p>
+              <p className="text-[11px] leading-6 text-amber-800">در صورت قطع اینترنت یا بسته‌شدن صفحه پرداخت، ابتدا وضعیت تراکنش قبلی از همان درگاه بررسی می‌شود. تا تعیین نتیجه، پرداخت جدیدی ساخته نخواهد شد.</p>
             </div>
           )}
 
@@ -93,6 +94,8 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
                 orderId={matchedOrder.id}
                 label="استعلام و ادامه پرداخت امن"
                 digipayEnabled={isDigipayPaymentsEnabled()}
+                torobpayEnabled={Boolean(matchedOrder.province?.trim())}
+                province={matchedOrder.province || ""}
               />
             ) : isConfirmed ? (
               <Link href="/track" className="btn-primary w-full justify-center">پیگیری سفارش <ArrowRight size={16} /></Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import TorobPayLogo from "@/components/storefront/TorobPayLogo";
 import { Loader2 } from "lucide-react";
 import { CreditCard, ShieldCheck, WalletCards } from '@/components/icons/StoreIconArt';
 
@@ -10,6 +11,8 @@ type Props = {
   className?: string;
   label?: string;
   digipayEnabled?: boolean;
+  torobpayEnabled?: boolean;
+  province?: string;
 };
 
 function validatePaymentDestination(rawUrl: string): URL {
@@ -47,13 +50,27 @@ function validateDigipayDestination(rawUrl: string): URL {
   }
   return destination;
 }
-
+function validateTorobPayDestination(rawUrl: string): URL {
+  const destination = new URL(rawUrl);
+  if (
+    destination.protocol !== "https:"
+    || destination.hostname.toLowerCase() !== "cpg.torobpay.com"
+    || (destination.port !== "" && destination.port !== "443")
+    || destination.username
+    || destination.password
+  ) {
+    throw new Error("نشانی مقصد ترب‌پی معتبر نیست؛ انتقال برای امنیت شما متوقف شد.");
+  }
+  return destination;
+}
 export default function PaymentActionButton({
   orderId,
   compact = false,
   className = "",
   label = "ادامه پرداخت امن",
   digipayEnabled = false,
+  torobpayEnabled = false,
+  province = "",
 }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -61,9 +78,12 @@ export default function PaymentActionButton({
   const [digipayLoading, setDigipayLoading] = useState(false);
   const [digipayError, setDigipayError] = useState("");
   const [digipayUncertain, setDigipayUncertain] = useState(false);
+  const [torobpayLoading, setTorobpayLoading] = useState(false);
+  const [torobpayError, setTorobpayError] = useState("");
+  const [torobpayUncertain, setTorobpayUncertain] = useState(false);
 
   const continueZibalPayment = async () => {
-    if (loading || digipayLoading) return;
+    if (loading || digipayLoading || torobpayLoading) return;
     setLoading(true);
     setError("");
     setIsUncertain(false);
@@ -90,7 +110,7 @@ export default function PaymentActionButton({
   };
 
   const continueDigipayPayment = async () => {
-    if (loading || digipayLoading) return;
+    if (loading || digipayLoading || torobpayLoading) return;
     setDigipayLoading(true);
     setDigipayError("");
     setDigipayUncertain(false);
@@ -116,6 +136,37 @@ export default function PaymentActionButton({
     }
   };
 
+
+  const continueTorobPayPayment = async () => {
+    if (loading || digipayLoading || torobpayLoading) return;
+    if (!province?.trim()) {
+      setTorobpayError("استان سفارش ذخیره نشده است؛ برای ادامه پرداخت با پشتیبانی تماس بگیرید.");
+      return;
+    }
+    setTorobpayLoading(true);
+    setTorobpayError("");
+    setTorobpayUncertain(false);
+
+    try {
+      const response = await fetch("/api/torobpay/payment/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ orderId, province }),
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success || typeof data?.redirectUrl !== "string") {
+        setTorobpayUncertain(Boolean(data?.uncertain) || response.status >= 500);
+        throw new Error(data?.message || "امکان ایجاد پرداخت ترب‌پی وجود ندارد. وضعیت سفارش را بررسی کنید.");
+      }
+      const destination = validateTorobPayDestination(data.redirectUrl);
+      window.location.replace(destination.toString());
+    } catch (cause) {
+      setTorobpayError(cause instanceof Error ? cause.message : "ارتباط با ترب‌پی برقرار نشد. دوباره وضعیت سفارش را بررسی کنید.");
+      setTorobpayLoading(false);
+    }
+  };
   const buttonWidth = compact ? "whitespace-nowrap" : "w-full sm:w-auto";
 
   return (
@@ -124,7 +175,7 @@ export default function PaymentActionButton({
         <button
           type="button"
           onClick={continueZibalPayment}
-          disabled={loading || digipayLoading}
+          disabled={loading || digipayLoading || torobpayLoading}
           aria-busy={loading}
           className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#c61d70] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#a9155d] disabled:cursor-not-allowed disabled:opacity-60 ${buttonWidth}`}
         >
@@ -136,13 +187,25 @@ export default function PaymentActionButton({
           type="button"
           hidden={!digipayEnabled}
           onClick={continueDigipayPayment}
-          disabled={loading || digipayLoading}
+          disabled={loading || digipayLoading || torobpayLoading}
           aria-busy={digipayLoading}
           className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#d8b6c8] bg-white px-4 py-2.5 text-xs font-bold text-[#7d2850] shadow-sm transition-colors hover:border-[#bd6a91] hover:bg-[#fff5f9] disabled:cursor-not-allowed disabled:opacity-60 ${buttonWidth}`}
         >
           {digipayLoading ? <Loader2 size={15} className="animate-spin" /> : <WalletCards size={15} />}
           {digipayLoading ? "در حال اتصال به دیجی‌پی..." : "اعتباری و اقساطی با دیجی‌پی"}
           {!digipayLoading && <ShieldCheck size={14} aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          hidden={!torobpayEnabled || !province?.trim()}
+          onClick={continueTorobPayPayment}
+          disabled={loading || digipayLoading || torobpayLoading}
+          aria-busy={torobpayLoading}
+          className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#d7e9ca] bg-[#f7fff1] px-4 py-2.5 text-xs font-bold text-[#3d6332] shadow-sm transition-colors hover:border-[#9bc77c] hover:bg-[#effbe6] disabled:cursor-not-allowed disabled:opacity-60 ${buttonWidth} fbl-torobpay-retry`}
+        >
+          {torobpayLoading ? <Loader2 size={15} className="animate-spin" /> : <TorobPayLogo width={54} height={28} />}
+          {torobpayLoading ? "در حال اتصال به ترب‌پی..." : "پرداخت اعتباری با ترب‌پی"}
+          {!torobpayLoading && <ShieldCheck size={14} aria-hidden="true" />}
         </button>
       </div>
       {error && (
@@ -151,7 +214,12 @@ export default function PaymentActionButton({
           {isUncertain && " تا مشخص‌شدن نتیجه، پرداخت تازه‌ای انجام ندهید."}
         </p>
       )}
-      {digipayError && (
+      {torobpayError && (
+        <p role="alert" aria-live="polite" className={`mt-2 max-w-sm text-right text-[11px] leading-6 ${torobpayUncertain ? "text-amber-700" : "text-rose-600"}`}>
+          {torobpayError}
+          {torobpayUncertain && " تا مشخص‌شدن نتیجه، پرداخت تازه‌ای انجام ندهید."}
+        </p>
+      )}      {digipayError && (
         <p role="alert" aria-live="polite" className={`mt-2 max-w-sm text-right text-[11px] leading-6 ${digipayUncertain ? "text-amber-700" : "text-rose-600"}`}>
           {digipayError}
           {digipayUncertain && " تا مشخص‌شدن نتیجه، پرداخت تازه‌ای انجام ندهید."}

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import TorobPayLogo from '@/components/storefront/TorobPayLogo';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
@@ -165,7 +166,19 @@ export default function Footer() {
                   </span>
                   <span className="fbl-signature-footer-v3__digipay-footer-cta">مشاهده محصولات <ArrowUpLeft size={15} aria-hidden="true" /></span>
                 </Link>
-              </span>
+                <Link
+                  href="/products"
+                  className="fbl-signature-footer-v3__torobpay-footer-option"
+                  aria-label="آشنایی با امکان پرداخت اعتباری ترب‌پی و مشاهده محصولات"
+                >
+                  <span className="fbl-signature-footer-v3__torobpay-footer-mark"><TorobPayLogo width={58} height={48} /></span>
+                  <span className="fbl-signature-footer-v3__torobpay-footer-copy">
+                    <span className="fbl-signature-footer-v3__torobpay-footer-kicker">BUY NOW · PAY LATER</span>
+                    <strong>امکان پرداخت اعتباری با ترب‌پی</strong>
+                    <small>روش پرداخت اعتباری را در مرحلهٔ تسویه‌حساب بررسی و انتخاب کنید؛ تأیید نهایی به شرایط سفارش و پاسخ ترب‌پی بستگی دارد.</small>
+                  </span>
+                  <span className="fbl-signature-footer-v3__torobpay-footer-cta">مشاهده محصولات <ArrowUpLeft size={15} aria-hidden="true" /></span>
+                </Link>              </span>
             </div>
             <div className="fbl-signature-footer-v3__certificate">
               <span>نماد اعتماد الکترونیکی</span>

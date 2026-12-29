@@ -1102,3 +1102,35 @@ body:has(.fbl-home-premium) .fl-faq-item {
   }
 }
 /* END FBL UX REFINEMENT V3.3 */
+
+/* Paired credit-payment announcements. Existing DigiPay styling remains intact. */
+.fbl-checkout-credit-notices { width:min(calc(100% - 28px),1180px); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:15px auto 0; }
+.fbl-checkout-credit-notices .fbl-checkout-digipay-notice { width:100%; min-width:0; margin:0; }
+.fbl-checkout-torobpay-notice { display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:13px; min-width:0; padding:12px 16px; border:1px solid #dcebd2; border-radius:18px; background:radial-gradient(ellipse at 100% 0,rgba(156,231,106,.14),transparent 42%),linear-gradient(110deg,#f8fff4,#fff 55%,#f4faef); box-shadow:0 8px 24px rgba(58,103,43,.055),inset 0 1px rgba(255,255,255,.98); }
+.fbl-checkout-torobpay-notice__mark { display:grid; width:48px; height:48px; place-items:center; padding:3px; border:1px solid #e2edd9; border-radius:14px; background:#fff; box-shadow:0 5px 15px rgba(58,103,43,.07); }
+.fbl-checkout-torobpay-notice__copy { display:flex; min-width:0; flex-direction:column; gap:2px; }
+.fbl-checkout-torobpay-notice__copy strong { color:#36582d; font-size:12px; font-weight:950; line-height:1.8; }
+.fbl-checkout-torobpay-notice__copy small { color:#6b8164; font-size:9px; line-height:1.9; }
+.fbl-checkout-torobpay-notice__action { display:inline-flex; min-height:39px; align-items:center; justify-content:center; gap:6px; padding:0 11px; border:1px solid #dcebd2; border-radius:11px; background:#fff; color:#527943; font-size:9px; font-weight:900; white-space:nowrap; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+.fbl-checkout-torobpay-notice__action:hover { transform:translateY(-1px); border-color:#a9ce8d; box-shadow:0 6px 15px rgba(67,112,46,.09); }
+.fbl-signature-footer-v3__torobpay-footer-option { position:relative; display:flex; width:100%; max-width:680px; min-height:112px; align-items:center; gap:15px; margin-top:10px; padding:16px 18px; overflow:hidden; border:1px solid rgba(190,221,169,.78); border-radius:19px; background:radial-gradient(ellipse at 100% 0,rgba(255,255,255,.82),transparent 40%),linear-gradient(112deg,#f5fbed 0%,#fff 57%,#edf7e6 100%); box-shadow:0 13px 31px rgba(58,103,43,.12),inset 0 1px rgba(255,255,255,.95); color:#36582d; text-decoration:none; transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.fbl-signature-footer-v3__torobpay-footer-option:hover { transform:translateY(-2px); border-color:#a9ce8d; box-shadow:0 18px 36px rgba(58,103,43,.17),inset 0 1px rgba(255,255,255,.96); }
+.fbl-signature-footer-v3__torobpay-footer-mark { display:grid; width:56px; height:56px; flex:0 0 56px; place-items:center; padding:3px; border:1px solid rgba(255,255,255,.9); border-radius:17px; background:rgba(255,255,255,.94); box-shadow:0 6px 18px rgba(58,103,43,.08); }
+.fbl-signature-footer-v3__torobpay-footer-copy { display:flex; min-width:0; flex:1; flex-direction:column; gap:3px; }
+.fbl-signature-footer-v3__torobpay-footer-kicker { color:#648b4c; font-size:8px; font-weight:950; letter-spacing:.16em; direction:ltr; }
+.fbl-signature-footer-v3__torobpay-footer-option strong { color:#36582d; font-size:13px; font-weight:950; line-height:1.8; }
+.fbl-signature-footer-v3__torobpay-footer-option small { color:#637b5c; font-size:10px; line-height:1.9; }
+.fbl-signature-footer-v3__torobpay-footer-cta { display:inline-flex; min-height:38px; flex:0 0 auto; align-items:center; justify-content:center; gap:6px; padding:0 12px; border:1px solid #dcebd2; border-radius:11px; background:rgba(255,255,255,.88); color:#527943; font-size:9px; font-weight:900; white-space:nowrap; }
+@media (max-width: 767px) {
+  .fbl-checkout-credit-notices { width:calc(100% - 20px); grid-template-columns:1fr; gap:9px; margin-top:10px; }
+  .fbl-checkout-torobpay-notice { grid-template-columns:42px minmax(0,1fr); gap:9px; padding:10px; border-radius:15px; }
+  .fbl-checkout-torobpay-notice__mark { width:42px; height:42px; border-radius:12px; }
+  .fbl-checkout-torobpay-notice__copy strong { font-size:10.5px; }
+  .fbl-checkout-torobpay-notice__copy small { font-size:8px; }
+  .fbl-checkout-torobpay-notice__action { grid-column:1 / -1; min-height:36px; }
+  .fbl-signature-footer-v3__torobpay-footer-option { display:grid; grid-template-columns:48px minmax(0,1fr); gap:10px; min-height:0; padding:13px; border-radius:16px; }
+  .fbl-signature-footer-v3__torobpay-footer-mark { width:48px; height:48px; }
+  .fbl-signature-footer-v3__torobpay-footer-option strong { font-size:11px; }
+  .fbl-signature-footer-v3__torobpay-footer-option small { font-size:9px; line-height:1.85; }
+  .fbl-signature-footer-v3__torobpay-footer-cta { grid-column:1 / -1; }
+}

@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 };
 import Link from 'next/link';
 import Image from 'next/image';
+import TorobPayLogo from '@/components/storefront/TorobPayLogo';
 import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
 import { BadgeCheck, BookOpenText, PackageCheck, Search, Sparkles, Droplets, Flame, Heart, Wind, Star } from '@/components/icons/StoreIconArt';
 import Header from '@/components/storefront/Header';
@@ -220,7 +221,8 @@ export default async function Home() {
         )}
 
 
-        <section className="container-custom fbl-home-digipay-wrap" aria-labelledby="fbl-home-digipay-title">
+        <section className="container-custom fbl-home-digipay-wrap" aria-label="معرفی روش‌های پرداخت اعتباری">
+          <div className="fbl-home-credit-grid">
           <div className="fbl-home-digipay">
             <span className="fbl-home-digipay__mark">
               <Image
@@ -240,6 +242,19 @@ export default async function Home() {
               مشاهده محصولات <ArrowLeft size={16} aria-hidden="true" />
             </Link>
             <span className="fbl-home-digipay__ornament" aria-hidden="true" />
+          </div>
+          <div className="fbl-home-torobpay">
+            <span className="fbl-home-torobpay__mark"><TorobPayLogo width={62} height={48} /></span>
+            <span className="fbl-home-torobpay__copy">
+              <span className="fbl-home-torobpay__kicker">BUY NOW · PAY LATER</span>
+              <strong>امکان پرداخت اعتباری با ترب‌پی</strong>
+              <small>برای سفارش‌های واجد شرایط، امکان انتخاب ترب‌پی در مرحلهٔ تسویه‌حساب بررسی می‌شود؛ تأیید نهایی به شرایط سفارش و پاسخ ترب‌پی بستگی دارد.</small>
+            </span>
+            <Link href="/products" className="fbl-home-torobpay__action">
+              مشاهده محصولات <ArrowLeft size={16} aria-hidden="true" />
+            </Link>
+            <span className="fbl-home-torobpay__ornament" aria-hidden="true" />
+          </div>
           </div>
         </section>
 
