@@ -25,6 +25,7 @@ import {
   TorobPayError,
   type TorobPayCartItem,
 } from "@/lib/torobpay";
+import { isExpiredUnopenedTorobPayAttempt } from "@/lib/torobpay-attempt-recovery";
 
 const bodySchema = z.object({ orderId: z.string().uuid() });
 const AUTHORITY_PREFIX = "torobpay:";
@@ -135,22 +136,74 @@ async function reserveOrInspect(orderId: string, customerId: string): Promise<Re
         provider: paymentAttempts.provider,
         status: paymentAttempts.status,
         gatewayMessage: paymentAttempts.gatewayMessage,
+        updatedAt: paymentAttempts.updatedAt,
       }).from(paymentAttempts)
-        .where(and(eq(paymentAttempts.orderId, order.id), eq(paymentAttempts.authority, order.paymentAuthority)))
+        .where(and(
+          eq(paymentAttempts.orderId, order.id),
+          eq(paymentAttempts.authority, order.paymentAuthority),
+        ))
         .limit(1);
 
-      if (activeAttempt?.provider === "torobpay" && activeAttempt.status === "awaiting_customer") {
-        const saved = parsePaymentMetadata(activeAttempt.gatewayMessage);
-        if (saved.redirectUrl) {
-          return { kind: "existing", orderId: order.id, trackingCode: order.trackingCode, redirectUrl: saved.redirectUrl };
-        }
-      }
-      return {
-        kind: "blocked", status: 409, uncertain: true,
-        message: "برای این سفارش یک تلاش پرداخت فعال یا تعیین‌تکلیف‌نشده وجود دارد. برای جلوگیری از پرداخت تکراری، ابتدا وضعیت همان پرداخت باید بررسی شود.",
-      };
-    }
+      const canRecoverExpiredUnopenedAttempt = Boolean(activeAttempt) && isExpiredUnopenedTorobPayAttempt({
+        provider: activeAttempt!.provider,
+        status: activeAttempt!.status,
+        gatewayMessage: activeAttempt!.gatewayMessage,
+        updatedAt: activeAttempt!.updatedAt,
+      });
 
+      if (activeAttempt && canRecoverExpiredUnopenedAttempt) {
+        const recoveredAt = new Date();
+        const [failedAttempt] = await tx.update(paymentAttempts).set({
+          status: "failed",
+          gatewayMessage: JSON.stringify({
+            errorCode: "TOROBPAY_UNTRUSTED_PAYMENT_URL",
+            recoveredAsExpiredUnopened: true,
+          }),
+          lastCheckedAt: recoveredAt,
+          updatedAt: recoveredAt,
+        }).where(and(
+          eq(paymentAttempts.id, activeAttempt.id),
+          eq(paymentAttempts.orderId, order.id),
+          eq(paymentAttempts.authority, order.paymentAuthority),
+          eq(paymentAttempts.status, "unknown"),
+        )).returning({ id: paymentAttempts.id });
+
+        if (!failedAttempt) {
+          return {
+            kind: "blocked", status: 409, uncertain: true,
+            message: "وضعیت تلاش قبلی هم‌زمان تغییر کرد؛ برای جلوگیری از پرداخت تکراری، دوباره وضعیت سفارش را بررسی کنید.",
+          };
+        }
+
+        const [released] = await tx.update(orders).set({ paymentAuthority: null })
+          .where(and(eq(orders.id, order.id), eq(orders.paymentAuthority, order.paymentAuthority)))
+          .returning({ id: orders.id });
+        if (!released) {
+          throw new Error("TorobPay recovery lost the matching order payment authority; transaction rolled back.");
+        }
+
+        await appendOrderEvent(tx, {
+          orderId: order.id,
+          actorType: "system",
+          eventType: "payment.torobpay_unopened_attempt_expired",
+          summary: "تلاش قبلی ترب‌پی به صفحه پرداخت منتقل نشده بود و پس از پایان مهلت درگاه، برای تلاش تازه تعیین‌تکلیف شد.",
+          metadata: { provider: "torobpay", attemptId: activeAttempt.id, recoveredAfterMinutes: 20 },
+        });
+      } else {
+        if (activeAttempt?.provider === "torobpay" && activeAttempt.status === "awaiting_customer") {
+          const saved = parsePaymentMetadata(activeAttempt.gatewayMessage);
+          const redirectUrl = typeof saved.redirectUrl === "string" ? saved.redirectUrl : "";
+          if (redirectUrl) {
+            return { kind: "existing", orderId: order.id, trackingCode: order.trackingCode, redirectUrl };
+          }
+        }
+
+        return {
+          kind: "blocked", status: 409, uncertain: true,
+          message: "برای این سفارش یک تلاش پرداخت فعال یا تعیین‌تکلیف‌نشده وجود دارد. برای جلوگیری از پرداخت تکراری، ابتدا وضعیت همان پرداخت باید بررسی شود.",
+        };
+      }
+    }
     const [latest] = await tx.select({
       attemptNumber: paymentAttempts.attemptNumber,
       provider: paymentAttempts.provider,

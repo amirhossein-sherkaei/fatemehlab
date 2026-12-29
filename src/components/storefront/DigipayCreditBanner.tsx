@@ -26,7 +26,7 @@ export default function DigipayCreditBanner({
 
   return (
     <label
-      className={`fbl-digipay-credit-banner ${selected ? 'is-selected' : ''} ${!isAvailable ? 'is-disabled' : ''} ${isLoading ? 'is-loading' : ''}`}
+      className={`fbl-digipay-credit-banner fbl-payment-choice fbl-payment-choice--digipay ${selected ? 'is-selected' : ''} ${!isAvailable ? 'is-disabled' : ''} ${isLoading ? 'is-loading' : ''}`}
       aria-disabled={!isAvailable}
       title={!isAvailable ? 'درگاه اعتباری دیجی‌پی در حال حاضر قابل انتخاب نیست.' : 'انتخاب پرداخت اعتباری دیجی‌پی'}
     >

@@ -1134,3 +1134,361 @@ body:has(.fbl-home-premium) .fl-faq-item {
   .fbl-signature-footer-v3__torobpay-footer-option small { font-size:9px; line-height:1.85; }
   .fbl-signature-footer-v3__torobpay-footer-cta { grid-column:1 / -1; }
 }
+/* FBL CHECKOUT PAYMENT CARDS V4 */
+.fbl-checkout-payment {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(226, 218, 229, .96);
+  border-radius: 28px;
+  padding: clamp(20px, 2.7vw, 30px);
+  background: linear-gradient(145deg, #fff 0%, #fffafd 58%, #f7faff 100%);
+  box-shadow: 0 20px 54px rgba(48, 34, 52, .075), inset 0 1px rgba(255,255,255,.98);
+}
+.fbl-checkout-payment::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(90deg, #1736b8 0%, #3974f6 37%, #9ce76a 72%, #a52c67 100%);
+  opacity: .82;
+  content: "";
+  pointer-events: none;
+}
+.fbl-checkout-payment__heading { gap: 10px 16px; margin-bottom: 22px; }
+.fbl-checkout-payment__eyebrow { color: #9c7890; font-size: 9px; letter-spacing: .19em; }
+.fbl-checkout-payment__heading h2 { color: #302530; font-size: clamp(18px, 2vw, 22px); letter-spacing: -.025em; }
+.fbl-checkout-payment__heading p { color: #837783; font-size: 11px; line-height: 2; }
+.fbl-checkout-payment__secure { min-height: 36px; border-color: #dcebe1; background: linear-gradient(135deg,#f8fcf8,#f0f8f2); color: #477a59; font-size: 10px; }
+.fbl-checkout-payment__options { display: grid; gap: 13px; min-width: 0; border: 0; margin: 0; padding: 0; }
+
+.fbl-checkout-payment__option,
+.fbl-digipay-credit-banner,
+.fbl-torobpay-credit-banner__choice {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 22px 60px minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 128px;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 18px;
+  overflow: hidden;
+  border: 1px solid #e9e4eb;
+  border-radius: 23px;
+  background: linear-gradient(135deg, #fff 0%, #fff 66%, #fcfbfd 100%);
+  box-shadow: 0 7px 23px rgba(43, 31, 48, .045), inset 0 1px rgba(255,255,255,.98);
+  cursor: pointer;
+  font: inherit;
+  text-align: right;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fbl-checkout-payment__option::before,
+.fbl-digipay-credit-banner::before,
+.fbl-torobpay-credit-banner__choice::before {
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 3px;
+  border-radius: 0 8px 8px 0;
+  background: #d9d4df;
+  content: "";
+  opacity: .7;
+  transition: background .2s ease, opacity .2s ease;
+}
+.fbl-checkout-payment__option:hover,
+.fbl-digipay-credit-banner:hover,
+.fbl-torobpay-credit-banner__choice:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: #d8cbd9;
+  box-shadow: 0 13px 30px rgba(43, 31, 48, .085);
+}
+.fbl-checkout-payment__option:focus-within,
+.fbl-digipay-credit-banner:focus-within,
+.fbl-torobpay-credit-banner__choice:focus-visible {
+  outline: 3px solid rgba(90, 87, 190, .17);
+  outline-offset: 3px;
+}
+.fbl-checkout-payment__option.is-selected {
+  border-color: #5368d7;
+  background: linear-gradient(118deg, #f3f5ff 0%, #fff 62%, #f6f7ff 100%);
+  box-shadow: 0 0 0 3px rgba(67, 91, 205, .085), 0 13px 30px rgba(50, 67, 156, .075);
+}
+.fbl-checkout-payment__option.is-selected::before { background: #2948cc; opacity: 1; }
+.fbl-checkout-payment__option input,
+.fbl-digipay-credit-banner > input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #324fc5;
+  cursor: pointer;
+}
+.fbl-checkout-payment__provider-mark,
+.fbl-digipay-credit-banner__mark,
+.fbl-torobpay-credit-banner__mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(226, 224, 238, .88);
+  border-radius: 18px;
+  background: linear-gradient(145deg,#fff,#f8f8fc);
+  box-shadow: 0 5px 14px rgba(38, 38, 72, .055), inset 0 1px #fff;
+}
+.fbl-checkout-payment__provider-mark--zibal {
+  color: #172fba;
+  border-color: #dfe4ff;
+  background: linear-gradient(145deg,#fff,#f0f3ff);
+}
+.fbl-checkout-payment__provider-mark--zibal svg { width: 36px; height: 36px; }
+.fbl-checkout-payment__option-copy,
+.fbl-digipay-credit-banner__copy,
+.fbl-torobpay-credit-banner__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.fbl-checkout-payment__option-title,
+.fbl-digipay-credit-banner__title-row strong,
+.fbl-torobpay-credit-banner__title-row strong {
+  color: #302b3b;
+  font-size: 14px;
+  font-weight: 950;
+  line-height: 1.8;
+}
+.fbl-checkout-payment__option-title small { color: #4a56a9; font-size: 11px; font-weight: 900; }
+.fbl-checkout-payment__option-description,
+.fbl-digipay-credit-banner__description,
+.fbl-torobpay-credit-banner__description {
+  color: #777181;
+  font-size: 10px;
+  line-height: 2;
+}
+.fbl-checkout-payment__option-meta,
+.fbl-digipay-credit-banner__meta,
+.fbl-torobpay-credit-banner__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8d8292;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.8;
+}
+.fbl-checkout-payment__selected {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid #e4e1ea;
+  border-radius: 50%;
+  background: #fff;
+  color: transparent;
+}
+.fbl-checkout-payment__option.is-selected .fbl-checkout-payment__selected { border-color: #2948cc; background: #2948cc; color: #fff; }
+
+/* DigiPay: its blue identity remains visible while matching the shared geometry. */
+.fbl-digipay-credit-banner {
+  border-color: #dce5ff;
+  background: radial-gradient(circle at 100% 0, rgba(75,125,255,.1), transparent 40%), linear-gradient(120deg,#f4f7ff,#fff 62%,#f8faff);
+  box-shadow: 0 7px 23px rgba(35,78,164,.05), inset 0 1px #fff;
+}
+.fbl-digipay-credit-banner::before { background: #346ff0; }
+.fbl-digipay-credit-banner.is-selected {
+  border-color: #3974f6;
+  background: radial-gradient(circle at 100% 0, rgba(75,125,255,.16), transparent 40%), linear-gradient(120deg,#edf3ff,#fff 62%,#f2f6ff);
+  box-shadow: 0 0 0 3px rgba(45,101,231,.09), 0 13px 30px rgba(35,78,164,.08);
+}
+.fbl-digipay-credit-banner.is-selected::before { background: #1755e8; opacity: 1; }
+.fbl-digipay-credit-banner__mark { border-color: #dce6ff; background: #fff; }
+.fbl-digipay-credit-banner__mark img { width: 52px; height: 52px; object-fit: contain; }
+.fbl-digipay-credit-banner__eyebrow { color: #6178ad; font-size: 9px; }
+.fbl-digipay-credit-banner__title-row { gap: 8px; }
+.fbl-digipay-credit-banner__title-row strong { color: #1f3156; }
+.fbl-digipay-credit-banner__selection {
+  display: inline-flex;
+  min-width: 112px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #d5e0ff;
+  border-radius: 13px;
+  background: rgba(255,255,255,.88);
+  color: #315fc3;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.fbl-digipay-credit-banner.is-selected .fbl-digipay-credit-banner__selection { border-color: #1755e8; background: #1755e8; color: #fff; }
+.fbl-digipay-credit-banner.is-disabled { cursor: not-allowed; filter: saturate(.72); }
+
+/* TorobPay: local wordmark fallback plus a calm green brand accent. */
+.fbl-torobpay-credit-banner { display: grid; gap: 10px; min-width: 0; }
+.fbl-torobpay-credit-banner__choice {
+  width: 100%;
+  border-color: #e0ead9;
+  background: radial-gradient(circle at 100% 0, rgba(156,231,106,.13), transparent 39%), linear-gradient(120deg,#f8fff4 0%,#fff 61%,#fbfff8 100%);
+  box-shadow: 0 7px 23px rgba(60,108,43,.05), inset 0 1px #fff;
+}
+.fbl-torobpay-credit-banner__choice::before { background: #8acb57; }
+.fbl-torobpay-credit-banner__choice.is-selected {
+  border-color: #7fbd4b;
+  background: radial-gradient(circle at 100% 0, rgba(156,231,106,.2), transparent 39%), linear-gradient(120deg,#f1ffe8 0%,#fff 61%,#f7fff0 100%);
+  box-shadow: 0 0 0 3px rgba(126,189,75,.12), 0 13px 30px rgba(60,108,43,.075);
+}
+.fbl-torobpay-credit-banner__choice.is-selected::before { background: #66a83d; opacity: 1; }
+.fbl-torobpay-credit-banner__choice:disabled { cursor: wait; opacity: .82; }
+.fbl-torobpay-credit-banner__radio {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1.5px solid #b8c5ae;
+  border-radius: 50%;
+  background: #fff;
+}
+.fbl-torobpay-credit-banner__choice.is-selected .fbl-torobpay-credit-banner__radio { border-color: #5e9d39; }
+.fbl-torobpay-credit-banner__radio > span { width: 9px; height: 9px; border-radius: 50%; background: #5e9d39; }
+.fbl-torobpay-credit-banner__mark { border-color: #e1ecd9; background: #fff; }
+.fbl-torobpay-credit-banner__mark img { width: 52px !important; height: 48px !important; object-fit: contain; }
+.fbl-torobpay-credit-banner__eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #64834e; font-size: 9px; font-weight: 850; }
+.fbl-torobpay-credit-banner__status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid #dcebd4; border-radius: 999px; background: #fff; color: #5c8744; font-size: 9px; font-weight: 850; }
+.fbl-torobpay-credit-banner__status > span { width: 6px; height: 6px; border-radius: 50%; background: #73b74e; box-shadow: 0 0 0 3px rgba(115,183,78,.12); }
+.fbl-torobpay-credit-banner__title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fbl-torobpay-credit-banner__title-row > span { padding: 2px 8px; border: 1px solid #d9ebce; border-radius: 999px; background: #f5ffef; color: #5a8b3d; font-size: 8px; font-weight: 900; }
+.fbl-torobpay-credit-banner__meta { color: #6d8b5a; }
+.fbl-torobpay-credit-banner__meta svg { color: #69a746; }
+.fbl-torobpay-credit-banner__selection {
+  display: inline-flex;
+  min-width: 112px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #dcebd4;
+  border-radius: 13px;
+  background: rgba(255,255,255,.9);
+  color: #5d8c43;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.fbl-torobpay-credit-banner__choice.is-selected .fbl-torobpay-credit-banner__selection { border-color: #5f9e3b; background: #5f9e3b; color: #fff; }
+.fbl-torobpay-credit-banner__province {
+  display: block;
+  margin: 0 0 0 0;
+  padding: 14px 16px 15px;
+  border: 1px solid #e0ead9;
+  border-radius: 17px;
+  background: linear-gradient(135deg,#fbfff8,#fff);
+  color: #4f6744;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: inset 0 1px #fff;
+}
+.fbl-torobpay-credit-banner__province-input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 10px 13px;
+  border: 1px solid #dbe7d4;
+  border-radius: 12px;
+  background: #fff;
+  color: #303b2b;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.fbl-torobpay-credit-banner__province-input:focus { border-color: #7ebd4c; box-shadow: 0 0 0 3px rgba(126,189,76,.14); }
+.fbl-torobpay-credit-banner__province-help { display: block; margin-top: 6px; color: #84937a; font-size: 9px; font-weight: 500; line-height: 1.9; }
+.fbl-torobpay-logo-fallback {
+  display: inline-flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: #315b2d;
+  direction: rtl;
+  font-size: 10px;
+  font-weight: 950;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.fbl-torobpay-logo-fallback svg { display: block; width: min(30px, 72%); height: min(30px, 68%); }
+.fbl-torobpay-logo-fallback strong { display: block; font-size: 9px; letter-spacing: -.02em; }
+
+.fbl-checkout-payment__footnote { margin-top: 17px; color: #837b88; font-size: 10px; line-height: 2.05; }
+
+@media (max-width: 640px) {
+  .fbl-checkout-payment { padding: 19px 13px; border-radius: 23px; }
+  .fbl-checkout-payment__heading { gap: 8px 10px; margin-bottom: 16px; }
+  .fbl-checkout-payment__heading h2 { font-size: 18px; }
+  .fbl-checkout-payment__heading p { font-size: 9px; }
+  .fbl-checkout-payment__options { gap: 10px; }
+  .fbl-checkout-payment__option {
+    grid-template-columns: 18px 48px minmax(0,1fr) 22px;
+    min-height: 98px;
+    gap: 8px;
+    padding: 13px 10px;
+    border-radius: 19px;
+  }
+  .fbl-digipay-credit-banner,
+  .fbl-torobpay-credit-banner__choice {
+    grid-template-columns: 18px 48px minmax(0,1fr);
+    min-height: 104px;
+    gap: 8px;
+    padding: 13px 10px;
+    border-radius: 19px;
+  }
+  .fbl-checkout-payment__provider-mark,
+  .fbl-digipay-credit-banner__mark,
+  .fbl-torobpay-credit-banner__mark { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
+  .fbl-checkout-payment__provider-mark--zibal svg { width: 31px; height: 31px; }
+  .fbl-digipay-credit-banner__mark img { width: 43px; height: 43px; }
+  .fbl-torobpay-credit-banner__mark img { width: 43px !important; height: 43px !important; }
+  .fbl-checkout-payment__option-title,
+  .fbl-digipay-credit-banner__title-row strong,
+  .fbl-torobpay-credit-banner__title-row strong { font-size: 11.5px; }
+  .fbl-checkout-payment__option-description,
+  .fbl-digipay-credit-banner__description,
+  .fbl-torobpay-credit-banner__description { font-size: 9px; line-height: 1.85; }
+  .fbl-checkout-payment__option-meta,
+  .fbl-digipay-credit-banner__meta,
+  .fbl-torobpay-credit-banner__meta { font-size: 8px; }
+  .fbl-digipay-credit-banner__selection,
+  .fbl-torobpay-credit-banner__selection { grid-column: 2 / -1; justify-self: stretch; min-height: 34px; margin-top: 1px; font-size: 9px; }
+  .fbl-torobpay-credit-banner__province { padding: 12px; font-size: 10px; }
+  .fbl-checkout-payment__footnote { margin-top: 13px; font-size: 9px; }
+}
+
+@media (max-width: 380px) {
+  .fbl-checkout-payment { padding-inline: 10px; }
+  .fbl-checkout-payment__option { grid-template-columns: 17px 43px minmax(0,1fr) 20px; gap: 7px; padding-inline: 8px; }
+  .fbl-digipay-credit-banner,
+  .fbl-torobpay-credit-banner__choice { grid-template-columns: 17px 43px minmax(0,1fr); gap: 7px; padding-inline: 8px; }
+  .fbl-checkout-payment__provider-mark,
+  .fbl-digipay-credit-banner__mark,
+  .fbl-torobpay-credit-banner__mark { width: 43px; height: 43px; flex-basis: 43px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-checkout-payment__option,
+  .fbl-digipay-credit-banner,
+  .fbl-torobpay-credit-banner__choice,
+  .fbl-torobpay-credit-banner__province-input { transition-duration: .01ms !important; }
+}
+/* END FBL CHECKOUT PAYMENT CARDS V4 */

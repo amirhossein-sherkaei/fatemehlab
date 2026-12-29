@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useCartStore } from '@/store/cart';
 import { formatToman } from '@/lib/currency';
 import { Loader2, ArrowRight, Check, Plus, X } from 'lucide-react';
-import { ShieldCheck, MapPin, User, Phone, Home, TicketPercent, AlertCircle, CreditCard } from '@/components/icons/StoreIconArt';
+import { ShieldCheck, MapPin, User, Phone, Home, TicketPercent, AlertCircle } from '@/components/icons/StoreIconArt';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import Footer from '@/components/storefront/Footer';
 import DigipayCreditBanner from '@/components/storefront/DigipayCreditBanner';
 import TorobPayLogo from '@/components/storefront/TorobPayLogo';
+import ZibalLogo from '@/components/storefront/ZibalLogo';
 import { calculateCheckoutPricing, DEFAULT_CHECKOUT_FEE_SETTINGS } from '@/lib/order-pricing';
 
 function CheckoutBrand() {
@@ -533,7 +534,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     onChange={() => setPaymentProvider('zibal')}
                   />
                   <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--zibal">
-                    <CreditCard size={22} aria-hidden="true" />
+                    <ZibalLogo size={34} />
                   </span>
                   <span className="fbl-checkout-payment__option-copy">
                     <span className="fbl-checkout-payment__option-title">پرداخت آنلاین بانکی <small>زیبال</small></span>
@@ -564,7 +565,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     }}
                   />
                   <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--zibal">
-                    <CreditCard size={22} aria-hidden="true" />
+                    <ZibalLogo size={34} />
                   </span>
                   <span className="fbl-checkout-payment__option-copy">
                     <span className="fbl-checkout-payment__option-title">پرداخت اعتباری <small>ترب‌پی</small></span>

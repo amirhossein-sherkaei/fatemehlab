@@ -1,4 +1,5 @@
 import 'server-only';
+import { getTrustedTorobPayPaymentUrl } from "@/lib/torobpay-url";
 
 type TorobPayEnvelope<T> = {
   successful?: boolean;
@@ -342,24 +343,22 @@ export async function createTorobPayPayment(
     throw new TorobPayError('Invalid TorobPay payment response', 'TOROBPAY_INVALID_PAYMENT_RESPONSE', true);
   }
 
-  let redirect: URL;
-
+  let trustedPaymentPageUrl: string;
   try {
-    redirect = new URL(result.paymentPageUrl);
+    trustedPaymentPageUrl = getTrustedTorobPayPaymentUrl(result.paymentPageUrl);
   } catch {
-    throw new TorobPayError('Invalid TorobPay payment URL', 'TOROBPAY_INVALID_PAYMENT_URL', true);
-  }
-
-  if (
-    redirect.protocol !== 'https:' ||
-    redirect.hostname !== 'cpg.torobpay.com'
-  ) {
-    throw new TorobPayError('Untrusted TorobPay payment URL', 'TOROBPAY_UNTRUSTED_PAYMENT_URL', true);
+    // Log only the hostname; never emit a full payment URL or payment token.
+    const rejectedHost = (() => {
+      try { return new URL(result.paymentPageUrl).hostname.toLowerCase(); }
+      catch { return "invalid-url"; }
+    })();
+    console.error("[TorobPay Redirect Host Rejected]", { hostname: rejectedHost });
+    throw new TorobPayError("Untrusted TorobPay payment URL", "TOROBPAY_UNTRUSTED_PAYMENT_URL", true);
   }
 
   return {
     paymentToken: result.paymentToken,
-    paymentPageUrl: redirect.toString(),
+    paymentPageUrl: trustedPaymentPageUrl,
   };
 }
 

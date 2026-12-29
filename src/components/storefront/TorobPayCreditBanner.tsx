@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from "react";
+import { Check, ChevronLeft, Loader2, ShieldCheck } from "lucide-react";
 import TorobPayLogo from "@/components/storefront/TorobPayLogo";
 
 type Props = {
@@ -70,47 +71,49 @@ export default function TorobPayCreditBanner({
   return (
     <div
       dir="rtl"
-      className={[
-        "mt-3 rounded-2xl border p-4 transition-colors",
-        selected
-          ? "border-[#9a765d] bg-[#f7f2ec] shadow-sm"
-          : "border-[#e8e2db] bg-white hover:border-[#cfc2b5]",
-      ].join(" ")}
+      className={`fbl-torobpay-credit-banner ${selected ? "is-selected" : ""}`}
     >
       <button
         type="button"
         onClick={onSelect}
         disabled={availability !== "available"}
         aria-pressed={selected}
-        className="flex w-full items-start gap-3 text-right disabled:cursor-wait disabled:opacity-70"
+        className={`fbl-torobpay-credit-banner__choice ${selected ? "is-selected" : ""}`}
       >
         <span
           aria-hidden="true"
-          className={[
-            "mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
-            selected ? "border-[#795a44]" : "border-[#bdb5ad]",
-          ].join(" ")}
+          className="fbl-torobpay-credit-banner__radio"
         >
           {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#795a44]" /> : null}
         </span>
-        <span className="mt-1 flex h-12 w-[88px] shrink-0 items-center justify-center rounded-xl border border-[#d9e8d0] bg-white px-2">
-          <TorobPayLogo width={78} height={42} />
+        <span className="fbl-torobpay-credit-banner__mark">
+          <TorobPayLogo width={54} height={50} />
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-[#292521]">پرداخت اعتباری ترب‌پی</span>
-          <span className="mt-1 block text-xs leading-6 text-[#716a63]">
+        <span className="fbl-torobpay-credit-banner__copy">
+          <span className="fbl-torobpay-credit-banner__eyebrow">
+            <span>روش پرداخت اعتباری</span>
+            <span className="fbl-torobpay-credit-banner__status">
+              {availability === "loading" ? <><Loader2 size={12} className="animate-spin" aria-hidden="true" /> در حال بررسی</> : <><span aria-hidden="true" /> قابل انتخاب</>}
+            </span>
+          </span>
+          <span className="fbl-torobpay-credit-banner__title-row">
+            <strong>پرداخت اعتباری با ترب‌پی</strong>
+            <span>خرید اعتباری</span>
+          </span>
+          <span className="fbl-torobpay-credit-banner__description">
             {availability === "loading"
               ? "در حال بررسی امکان خرید اعتباری برای مبلغ سفارش..."
-              : "شرایط خرید اعتباری برای مبلغ فعلی تأیید شده است."}
+              : "پس از ثبت سفارش، ادامه فرایند و بررسی شرایط اعتبار در محیط ترب‌پی انجام می‌شود."}
           </span>
+          <span className="fbl-torobpay-credit-banner__meta"><ShieldCheck size={14} aria-hidden="true" /> بررسی شرایط اعتبار در محیط ترب‌پی</span>
         </span>
-        <span className="shrink-0 rounded-full bg-[#eee6dc] px-2.5 py-1 text-[10px] font-semibold text-[#71563f]">
-          خرید اعتباری
+        <span className="fbl-torobpay-credit-banner__selection" aria-hidden="true">
+          {selected ? <><Check size={15} /> انتخاب شده</> : availability === "loading" ? <>در حال بررسی <Loader2 size={13} className="animate-spin" /></> : <>انتخاب این روش <ChevronLeft size={15} /></>}
         </span>
       </button>
 
       {selected ? (
-        <label className="mt-4 block text-xs font-semibold text-[#514a43]">
+        <label className="fbl-torobpay-credit-banner__province">
           استان محل دریافت سفارش
           <input
             type="text"
@@ -120,9 +123,9 @@ export default function TorobPayCreditBanner({
             maxLength={80}
             autoComplete="address-level1"
             placeholder="مثلاً تهران"
-            className="mt-2 w-full rounded-xl border border-[#d8cec4] bg-white px-3 py-3 text-sm font-normal text-[#292521] outline-none transition focus:border-[#9a765d] focus:ring-2 focus:ring-[#9a765d]/15"
+            className="fbl-torobpay-credit-banner__province-input"
           />
-          <span className="mt-1 block font-normal leading-5 text-[#817970]">
+          <span className="fbl-torobpay-credit-banner__province-help">
             این اطلاعات برای ثبت درخواست ترب‌پی لازم است.
           </span>
         </label>
