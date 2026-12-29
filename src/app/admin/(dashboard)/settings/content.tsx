@@ -33,6 +33,15 @@ export default function SettingsPage() {
   const [promoLink, setPromoLink] = useState('/products');
   const [promoExpiresAt, setPromoExpiresAt] = useState<Date | null>(null);
   const [promoActive, setPromoActive] = useState(true);
+  const [torobpayTesting, setTorobpayTesting] = useState(false);
+  const [torobpayConnection, setTorobpayConnection] = useState<{
+    status: 'idle' | 'success' | 'error';
+    message: string;
+    eligible?: boolean;
+    eligibilityMessage?: string | null;
+    eligibilityDescription?: string | null;
+    testAmountToman?: number;
+  }>({ status: 'idle', message: '' });
   const [digipayTesting, setDigipayTesting] = useState(false);
   const [digipayConnection, setDigipayConnection] = useState<{
     status: 'idle' | 'success' | 'error';
@@ -152,6 +161,43 @@ export default function SettingsPage() {
     }
   };
 
+  const handleTorobPayConnectionTest = async () => {
+    if (torobpayTesting) return;
+    setTorobpayTesting(true);
+    setTorobpayConnection({ status: 'idle', message: '' });
+    try {
+      const response = await fetch('/api/admin/torobpay/connection-test', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success) {
+        const message = data?.message || 'اتصال به سرویس ترب‌پی برقرار نشد.';
+        setTorobpayConnection({ status: 'error', message });
+        toast.error(message);
+        return;
+      }
+
+      setTorobpayConnection({
+        status: 'success',
+        message: data.message || 'ارتباط با ترب‌پی موفق بود.',
+        eligible: data.eligible === true,
+        eligibilityMessage: data.eligibilityMessage ?? null,
+        eligibilityDescription: data.eligibilityDescription ?? null,
+        testAmountToman: Number(data.testAmountToman) || 20_000,
+      });
+      toast.success('آزمایش اتصال ترب‌پی موفق بود');
+    } catch {
+      const message = 'ارتباط با سرور فروشگاه برقرار نشد؛ وضعیت اتصال بررسی نشد.';
+      setTorobpayConnection({ status: 'error', message });
+      toast.error(message);
+    } finally {
+      setTorobpayTesting(false);
+    }
+  };
+
   if (loading) return <div className="p-12 text-center text-[#77717b] flex flex-col items-center"><Loader2 className="w-8 h-8 animate-spin text-[#c61d70] mb-4" /><span>در حال بارگذاری...</span></div>;
 
   return (
@@ -215,6 +261,72 @@ export default function SettingsPage() {
           <div role="alert" className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs leading-6 text-rose-800">
             <XCircle size={18} className="mt-0.5 shrink-0" />
             <span>{digipayConnection.message}</span>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-3xl border border-[#e6e1d9] bg-white p-5 shadow-sm md:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-sm font-black text-[#342633]">
+              <PlugZap size={18} className="text-[#80634e]" />
+              اتصال به ترب‌پی (CPG)
+            </h2>
+            <p className="mt-2 text-xs leading-6 text-[#716a63]">
+              این آزمایش ورود امن به API ترب‌پی و استعلام واجدشرایط‌بودن مبلغ نمونهٔ ۲۰٬۰۰۰ تومان را بررسی می‌کند.
+              هیچ سفارش، توکن پرداخت یا تراکنشی ایجاد نمی‌شود.
+            </p>
+            <p className="mt-2 text-[10px] leading-5 text-[#918a95]">
+              متغیرهای TOROBPAY_CLIENT_ID، TOROBPAY_CLIENT_SECRET، TOROBPAY_USERNAME،
+              TOROBPAY_PASSWORD و TOROBPAY_BASE_URL باید در Environment محیط Preview در Vercel تنظیم باشند.
+              مقادیر محرمانه را در پنل فروشگاه یا کد سایت وارد نکن.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleTorobPayConnectionTest}
+            disabled={torobpayTesting}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#4b4038] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#352d28] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {torobpayTesting ? <Loader2 size={15} className="animate-spin" /> : <PlugZap size={15} />}
+            {torobpayTesting ? 'در حال آزمایش اتصال...' : 'آزمایش اتصال ترب‌پی'}
+          </button>
+        </div>
+
+        {torobpayConnection.status === 'success' && (
+          <div role="status" className="mt-4 flex flex-col gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
+            <div className="flex items-start gap-2">
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+              <div>
+                <p className="font-bold">{torobpayConnection.message}</p>
+                <p className="mt-1 text-[10px]">
+                  OAuth و استعلام فقط‌خواندنی مبلغ {Number(torobpayConnection.testAmountToman || 20_000).toLocaleString('fa-IR')} تومان بررسی شدند.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 pr-6 text-[10px] font-bold">
+              <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-800">
+                احراز هویت موفق
+              </span>
+              <span
+                className={torobpayConnection.eligible
+                  ? "rounded-full bg-emerald-100 px-2 py-1 text-emerald-800"
+                  : "rounded-full bg-amber-100 px-2 py-1 text-amber-800"}
+              >
+                {torobpayConnection.eligible ? 'مبلغ نمونه واجد شرایط است' : 'مبلغ نمونه واجد شرایط اعلام نشد'}
+              </span>
+            </div>
+            {(torobpayConnection.eligibilityMessage || torobpayConnection.eligibilityDescription) && (
+              <p className="pr-6 text-[10px] leading-5 text-emerald-900">
+                {torobpayConnection.eligibilityMessage || torobpayConnection.eligibilityDescription}
+              </p>
+            )}
+          </div>
+        )}
+        {torobpayConnection.status === 'error' && (
+          <div role="alert" className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs leading-6 text-rose-800">
+            <XCircle size={18} className="mt-0.5 shrink-0" />
+            <span>{torobpayConnection.message}</span>
           </div>
         )}
       </section>
