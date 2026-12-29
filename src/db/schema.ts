@@ -124,6 +124,7 @@ export const orders = pgTable("orders", {
   lastName: text("last_name").notNull(),
   phone: text("phone").notNull(),
   address: text("address").notNull(),
+  province: text("province"),
   city: text("city").notNull(),
   postalCode: text("postal_code").notNull(),
   notes: text("notes"),
