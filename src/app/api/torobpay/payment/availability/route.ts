@@ -35,7 +35,16 @@ export async function GET(req: Request) {
       description: typeof result.description === "string" ? result.description : null,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("[TorobPay Availability]", error instanceof TorobPayError ? error.code || "TOROBPAY_ERROR" : "Unexpected error");
+    console.error("[TorobPay Availability]", error instanceof TorobPayError
+      ? {
+          code: error.code,
+          retryable: error.retryable,
+          message: error.message.slice(0, 200),
+        }
+      : {
+          name: error instanceof Error ? error.name : "UnknownError",
+          message: error instanceof Error ? error.message.slice(0, 200) : "Unexpected error",
+        });
     return NextResponse.json({ success: false, available: false, reason: "provider_unavailable" }, { status: 503 });
   }
 }

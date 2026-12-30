@@ -412,7 +412,7 @@ const handleSubmit = async (e: React.FormEvent) => {
         && !paymentDestination.password;
       const isTrustedTorobPay = paymentProvider === 'torobpay'
         && paymentDestination.protocol === 'https:'
-        && paymentDestination.origin === 'https://cpg.torobpay.com'
+        && ((paymentDestination.hostname.toLowerCase() === "torobpay.com" || paymentDestination.hostname.toLowerCase().endsWith(".torobpay.com")) && (paymentDestination.port === "" || paymentDestination.port === "443"))
         && !paymentDestination.username
         && !paymentDestination.password;
       const isOwnSuccessPage = paymentDestination.origin === window.location.origin && paymentDestination.pathname === '/order/success';
@@ -564,9 +564,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       if (torobPayAvailability === 'available') setPaymentProvider('torobpay');
                     }}
                   />
-                  <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--zibal">
-                    <ZibalLogo size={34} />
-                  </span>
+                  <span className="fbl-checkout-payment__provider-mark fbl-checkout-payment__provider-mark--torobpay"><TorobPayLogo width={54} height={50} /></span>
                   <span className="fbl-checkout-payment__option-copy">
                     <span className="fbl-checkout-payment__option-title">پرداخت اعتباری <small>ترب‌پی</small></span>
                     <span className="fbl-checkout-payment__option-description">خرید اعتباری با بررسی صلاحیت مبلغ سفارش.</span>

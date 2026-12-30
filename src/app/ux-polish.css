@@ -1492,3 +1492,13 @@ body:has(.fbl-home-premium) .fl-faq-item {
   .fbl-torobpay-credit-banner__province-input { transition-duration: .01ms !important; }
 }
 /* END FBL CHECKOUT PAYMENT CARDS V4 */
+/* FBL CHECKOUT TOROBPAY PROVIDER MARK V1 */
+.fbl-checkout-payment__provider-mark--torobpay {
+  border-color: #e1ecd9;
+  background: #fff;
+}
+.fbl-checkout-payment__provider-mark--torobpay img {
+  width: 52px !important;
+  height: 48px !important;
+  object-fit: contain;
+}
