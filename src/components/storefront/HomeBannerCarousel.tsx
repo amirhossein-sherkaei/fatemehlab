@@ -43,6 +43,8 @@ export default function HomeBannerCarousel({
   autoPlay = true,
 }: HomeBannerCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  // FBL_HOME_BANNER_RESPONSIVE_V30: preserve each slide's real desktop/mobile artwork ratio.
+  const [slideAspectRatios, setSlideAspectRatios] = useState<Record<string, number>>({});
   const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -144,6 +146,8 @@ export default function HomeBannerCarousel({
     >
       <div
         className="fbl-home-banner-v24__stage"
+        id="fbl-home-banner-v24-stage"
+        style={{ aspectRatio: String(slideAspectRatios[String(slides[activeIndex]?.id)] ?? 16 / 9) }}
         role="group"
         aria-roledescription="اسلایدر"
         aria-label={`بنر ${currentNumber} از ${totalNumber}`}
@@ -204,6 +208,16 @@ export default function HomeBannerCarousel({
                     {...desktopImage.props}
                     className="fbl-home-banner-v24__image"
                     style={{ objectPosition: slide.objectPosition || 'center center' }}
+                    onLoad={(event) => {
+                      const image = event.currentTarget;
+                      if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+                        const ratio = image.naturalWidth / image.naturalHeight;
+                        setSlideAspectRatios((current) => ({
+                          ...current,
+                          [slide.id]: ratio,
+                        }));
+                      }
+                    }}
                     loading={index === 0 ? 'eager' : 'lazy'}
                     fetchPriority={index === 0 ? 'high' : 'auto'}
                     decoding="async"

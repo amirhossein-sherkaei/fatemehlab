@@ -36585,3 +36585,136 @@ body {
 }
 
 /* END FBL PRODUCT DETAIL MOBILE WIDTH */
+
+
+/* ========================================================================== */
+/* FBL_HOME_BANNER_RESPONSIVE_V30                                             */
+/* Match the stage to the loaded artwork; never crop campaign copy or faces.  */
+/* ========================================================================== */
+.fbl-home-banner-v24 {
+  width: min(calc(100% - 40px), 1600px);
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.fbl-home-banner-v24__stage {
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  border: 1px solid rgba(232, 207, 222, .78);
+  border-radius: clamp(14px, 1.6vw, 24px);
+  background: linear-gradient(145deg, #fffafd, #f8edf3);
+  box-shadow: 0 14px 38px rgba(73, 32, 57, .075);
+}
+
+.fbl-home-banner-v24__image {
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+
+.fbl-home-banner-v24__controlbar {
+  display: grid;
+  width: min(calc(100% - 24px), 560px);
+  min-height: 58px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(7px, 1.2vw, 14px);
+  margin: 13px auto 0;
+  padding: 6px 10px;
+  border: 1px solid #f0e4eb;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 8px 26px rgba(66, 39, 57, .065);
+}
+
+.fbl-home-banner-v24__pagination {
+  max-width: min(44vw, 320px);
+  min-width: 0;
+  justify-content: center;
+  gap: 0;
+}
+
+.fbl-home-banner-v24__dot {
+  width: 36px;
+  min-width: 36px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.fbl-home-banner-v24__actions { gap: 5px; }
+
+.fbl-home-banner-v24__action {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  border-radius: 50%;
+}
+
+@media (max-width: 767px) {
+  .fbl-home-banner-v24 {
+    width: calc(100% - 24px);
+  }
+
+  .fbl-home-banner-v24__stage {
+    border-radius: 15px;
+  }
+
+  .fbl-home-banner-v24__controlbar {
+    width: 100%;
+    min-height: 54px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    margin-top: 9px;
+    padding: 5px 7px;
+    border-radius: 17px;
+  }
+
+  .fbl-home-banner-v24__counter { gap: 4px; font-size: 9px; }
+  .fbl-home-banner-v24__counter .is-current { font-size: 11px; }
+  .fbl-home-banner-v24__pagination {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    justify-content: center;
+  }
+  .fbl-home-banner-v24__dot {
+    width: 30px;
+    min-width: 30px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .fbl-home-banner-v24__dot.is-active > span { width: 17px; }
+  .fbl-home-banner-v24__actions { gap: 3px; }
+  .fbl-home-banner-v24__action {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .fbl-home-banner-v24__controlbar { gap: 2px; padding-inline: 5px; }
+  .fbl-home-banner-v24__counter { gap: 3px; font-size: 8px; }
+  .fbl-home-banner-v24__dot { width: 26px; min-width: 26px; }
+  .fbl-home-banner-v24__action {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fbl-home-banner-v24__slide,
+  .fbl-home-banner-v24__dot > span,
+  .fbl-home-banner-v24__action {
+    transition: none !important;
+  }
+}
